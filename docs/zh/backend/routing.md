@@ -100,16 +100,6 @@ g.MapGet("public-data", ...)
 
 后台接口须在路由或分组上声明访问规则。漏配时普通管理员收到 403。仅登录及匿名接口还须登记到架构测试白名单，详见[认证鉴权](./authentication#接口权限)。
 
-### Swagger 分组
-
-每个路由接口对应一个 Swagger 文档分组：
-
-| 接口 | Swagger 分组 | URL |
-| --- | --- | --- |
-| `IAdminRouterBase` | 管理端 | `/swagger/admin/swagger.json` |
-| `IAppRouterBase` | 应用端 | `/swagger/app/swagger.json` |
-| `ICommonRouterBase` | 公共端 | `/swagger/common/swagger.json` |
-
 ### 所有列表查询用 POST
 
 为什么？因为列表查询通常需要传递复杂的筛选条件和分页参数，GET 请求的 QueryString 不适合传递复杂对象。

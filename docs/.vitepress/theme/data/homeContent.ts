@@ -1,163 +1,93 @@
 export type LocaleKey = 'zh' | 'en'
 
-export interface CodeTab {
-  id: string
-  filename: string
-  layer: string
-  badge: string
-  summary: string
-  docLink: string
-  docLabel: string
-  code: string
-}
-
-export interface ArchLayer {
-  id: string
-  name: string
-  role: string
-  detail: string
-  tabId: string
-  accent: string
-}
-
-export interface PhilosophyItem {
-  versus: string
-  title: string
-  detail: string
-}
-
-export interface TechItem {
-  name: string
-  version: string
-  role: string
-}
-
-export interface QuickStep {
-  step: string
-  title: string
-  command: string
-  note: string
+interface Link {
+  text: string
+  link: string
 }
 
 export interface HomeLocaleContent {
   hero: {
-    badge: string
-    badgeLink: string
-    titlePrefix: string
-    titleHighlight: string
-    subtitle: string
-    primaryCta: { text: string; link: string }
-    secondaryCta: { text: string; link: string }
-    githubCta: { text: string; link: string }
-    cloneCmd: string
-    copiedText: string
-    copyText: string
-    specs: Array<{ label: string; value: string }>
-    visualCaption: string
-    visualAlt: string
+    title: [string, string]
+    lead: string
+    demo: Link
+    start: Link
+    note: string
   }
-  bento: {
-    eyebrow: string
-    title: string
-    subtitle: string
-    aiCard: {
-      tag: string
-      title: string
-      details: string
-      pills: string[]
-      linkText: string
-      link: string
-    }
-    uiCard: {
-      tag: string
-      title: string
-      details: string
-      demoLabel: string
-      demoAccount: string
-      linkText: string
-      link: string
-    }
-    minimalApiCard: {
-      title: string
-      details: string
-      highlights: string[]
-      link: string
-    }
-    authCard: {
-      title: string
-      details: string
-      routes: Array<{ prefix: string; scope: string }>
-      link: string
-    }
-    tenantCard: {
-      title: string
-      details: string
-      codeLine: string
-      note: string
-      link: string
-    }
-    infraCard: {
-      tag: string
-      title: string
-      details: string
-      items: Array<{ name: string; desc: string }>
-      linkText: string
-      link: string
-    }
+  stage: {
+    screens: Array<{ id: 'home' | 'log' | 'role' | 'lock'; name: string; text: string; alt: string }>
   }
-  architecture: {
-    eyebrow: string
+  rules: {
     title: string
-    subtitle: string
-    layers: ArchLayer[]
-    tabs: CodeTab[]
-    copyLabel: string
-    copiedLabel: string
+    lead: string
+    source: string
+    /** lines 为右侧代码行号（router 与 service 各自从 1 开始） */
+    items: Array<{ text: string; file: 'router' | 'service'; lines: number[] }>
+    link: Link
   }
-  engineering: {
-    eyebrow: string
+  layers: {
     title: string
-    subtitle: string
-    items: PhilosophyItem[]
-    docLinkText: string
-    docLink: string
-    swaggerCard: {
-      badge: string
+    lead: string
+    database: string
+    items: Array<{ name: string; text: string; code: string }>
+    domain: { name: string; text: string; code: string }
+    link: Link
+  }
+  infra: {
+    title: string
+    lead: string
+    lock: {
       title: string
-      details: string
-      primaryText: string
-      primaryLink: string
-      secondaryText: string
-      secondaryLink: string
-      alt: string
+      text: string
+      speed: string
+      holding: string
+      waiting: string
+      down: string
+      crash: string
+      crashed: string
+      log: { acquire: string; renew: string; release: string; crash: string; expire: string }
+      link: string
     }
+    delay: {
+      title: string
+      text: string
+      now: string
+      add: string
+      consumed: string
+      waitingCount: string
+      link: string
+    }
+    queue: { title: string; text: string; action: string; length: string; link: string }
+    id: { title: string; text: string; action: string; time: string; seq: string; link: string }
+    task: { title: string; text: string; items: [string, string]; link: string }
+    log: { title: string; text: string; today: string; link: string }
+    moreTitle: string
+    more: Array<{ name: string; text: string; link: string }>
   }
-  techStack: {
-    eyebrow: string
+  choices: {
     title: string
-    subtitle: string
-    backendTitle: string
-    backendSub: string
-    frontendTitle: string
-    frontendSub: string
-    backend: TechItem[]
-    frontend: TechItem[]
+    items: Array<{ title: string; text: string }>
+    link: Link
   }
-  quickStart: {
-    eyebrow: string
+  start: {
     title: string
-    subtitle: string
-    steps: QuickStep[]
-    ctaTitle: string
-    ctaSubtitle: string
-    demoHint: string
-    primaryCta: { text: string; link: string }
-    secondaryCta: { text: string; link: string }
-    swaggerCta: { text: string; link: string }
+    lead: string
+    copy: string
+    copied: string
+    steps: Array<{ title: string; command: string; note: string }>
+    stack: Array<{ name: string; items: string[] }>
+    link: Link
+  }
+  final: {
+    title: string
+    lead: string
   }
 }
 
-const SHARED_CODE_ROUTER = `public class SysRoleRouter : IAdminRouterBase
+const DEMO_URL = 'https://admin.aftbay.com'
+const REPO_URL = 'https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture'
+
+/** 摘自 backend/Art.Api/Routes/Admin/System/SysRoleRouter.cs */
+export const ROUTER_CODE = `public class SysRoleRouter : IAdminRouterBase
 {
     public void AddRoutes(RouteGroupBuilder group)
     {
@@ -165,655 +95,444 @@ const SHARED_CODE_ROUTER = `public class SysRoleRouter : IAdminRouterBase
             .WithGroupName(ApiGroups.Admin)
             .WithTags("角色管理");
 
-        roleGroup.MapPost("list", async (RoleListRequest req, SysRoleService svc) =>
-            await svc.GetRoleListAsync(req))
+        // 获取角色列表
+        roleGroup.MapPost("list", async (RoleListRequest request, SysRoleService service) =>
+            await service.GetRoleListAsync(request))
             .RequireMenu(PermissionCodes.RolePage)
-            .WithSummary("获取角色列表");
+            .WithSummary("获取角色列表");`
 
-        roleGroup.MapPost("update", async (UpdateRoleRequest req, SysRoleService svc) =>
-            await svc.UpdateRoleAsync(req))
-            .RequirePermission(PermissionCodes.RoleAdd, PermissionCodes.RoleEdit)
-            .WithSummary("新增/更新角色");
-    }
-}`
-
-const SHARED_CODE_SERVICE = `[Service(ServiceLifetime.Scoped)]
-public class SysRoleService(ArtDbContext context)
+/** 摘自 backend/Art.Core/Services/Admin/System/SysRoleService.cs，⋯ 处有省略 */
+export const SERVICE_CODE = `[Service(ServiceLifetime.Scoped)]
+public class SysRoleService
 {
-    public async Task<RoleListResponse> GetRoleListAsync(RoleListRequest req)
+    ⋯
+    public async Task<RoleListResponse> GetRoleListAsync(RoleListRequest request)
     {
         var predicate = PredicateBuilder.New<SysRole>(true);
 
-        if (!string.IsNullOrWhiteSpace(req.Name))
-            predicate = predicate.And(x => x.Name.Contains(req.Name));
-
-        if (req.Status.HasValue)
-            predicate = predicate.And(x => x.Status == req.Status.Value);
-
-        var query = context.SysRole.AsExpandable()
+        if (!string.IsNullOrWhiteSpace(request.Name))
+            predicate = predicate.And(x => x.Name.Contains(request.Name));
+        ⋯
+        var query = _context.SysRole
+            .AsExpandable()
             .Where(predicate)
             .OrderByDescending(x => x.CreatedTime)
-            .ThenByDescending(x => x.Id);
+            .ThenByDescending(x => x.Id);`
 
-        var total = await query.CountAsync();
-        var (page, size) = Paging.Normalize(req.PageIndex, req.PageSize);
-        var list = await query
-            .Skip(Paging.Skip(page, size))
-            .Take(size)
-            .ToListAsync();
-        return new RoleListResponse { Total = total, List = list };
-    }
-}`
-
-const SHARED_CODE_DOMAIN = `public abstract class EntityBase
-{
-    [Key]
-    public long Id { get; set; } = IdGen.NextId();
-
-    public DateTime CreatedTime { get; set; } = DateTime.Now;
+const SETUP_COMMANDS = {
+  database: `git clone ${REPO_URL}.git
+cd dotnet10-vue3-admin-clean-architecture
+mysql -u root -p -e "CREATE DATABASE art DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -u root -p art < database/schemas/01_core_tables.sql
+mysql -u root -p art < database/seeds/01_sys_user.sql`,
+  backend: `cd backend/Art.Api
+ASPNETCORE_ENVIRONMENT=Development dotnet run`,
+  frontend: `cd web-admin
+pnpm install
+pnpm dev`,
 }
 
-// 实现 ITenantEntity 即自动开启 EF Core 租户过滤与写入填充
-public class BizOrder : EntityBaseWithUpdate, ITenantEntity
-{
-    public long TenantId { get; set; }
-    public string OrderNo { get; set; } = string.Empty;
-    public decimal Amount { get; set; }
-}`
-
-const SHARED_CODE_INFRA = `public void ConfigureTasks(ITaskScheduler taskScheduler)
-{
-    // 定时任务：凌晨 2-3 点运行，分布式锁防重
-    taskScheduler.AddRecurringTask(
-        _dailyWorker.ClearLogs,
-        TimeSpan.FromMinutes(21),
-        allowedHours: [2, 3],
-        preventDuplicateInterval: TimeSpan.FromHours(12),
-        useDistributedLock: true);
-
-    // 持续长任务：抢锁消费 + 优雅退出
-    taskScheduler.AddLongRunningTask(
-        _worker.ProcessMessages,
-        TimeSpan.FromSeconds(1),
-        processingInterval: TimeSpan.FromMilliseconds(100),
-        runDuration: TimeSpan.FromMinutes(1));
-}`
-
-const SHARED_CODE_ROUTER_EN = `public class SysRoleRouter : IAdminRouterBase
-{
-    public void AddRoutes(RouteGroupBuilder group)
-    {
-        var roleGroup = group.MapGroup("system/role")
-            .WithGroupName(ApiGroups.Admin)
-            .WithTags("Role Management");
-
-        roleGroup.MapPost("list", async (RoleListRequest req, SysRoleService svc) =>
-            await svc.GetRoleListAsync(req))
-            .RequireMenu(PermissionCodes.RolePage)
-            .WithSummary("Get role list");
-
-        roleGroup.MapPost("update", async (UpdateRoleRequest req, SysRoleService svc) =>
-            await svc.UpdateRoleAsync(req))
-            .RequirePermission(PermissionCodes.RoleAdd, PermissionCodes.RoleEdit)
-            .WithSummary("Create or update role");
-    }
-}`
-
-const SHARED_CODE_DOMAIN_EN = `public abstract class EntityBase
-{
-    [Key]
-    public long Id { get; set; } = IdGen.NextId();
-
-    public DateTime CreatedTime { get; set; } = DateTime.Now;
+const STACK = {
+  backend: ['.NET 10 Minimal API', 'EF Core 9', 'MySQL 8', 'FreeRedis', 'Serilog', 'LinqKit'],
+  frontend: ['Vue 3.5', 'TypeScript', 'Element Plus', 'Tailwind CSS 4', 'Vite 7', 'Pinia 3'],
 }
-
-// Implement ITenantEntity for automatic EF Core QueryFilter & TenantId fill
-public class BizOrder : EntityBaseWithUpdate, ITenantEntity
-{
-    public long TenantId { get; set; }
-    public string OrderNo { get; set; } = string.Empty;
-    public decimal Amount { get; set; }
-}`
-
-const SHARED_CODE_INFRA_EN = `public void ConfigureTasks(ITaskScheduler taskScheduler)
-{
-    // Recurring job: 2-3 AM window with Redis distributed lock deduplication
-    taskScheduler.AddRecurringTask(
-        _dailyWorker.ClearLogs,
-        TimeSpan.FromMinutes(21),
-        allowedHours: [2, 3],
-        preventDuplicateInterval: TimeSpan.FromHours(12),
-        useDistributedLock: true);
-
-    // Long-running worker: lock-guarded batch loop + graceful shutdown
-    taskScheduler.AddLongRunningTask(
-        _worker.ProcessMessages,
-        TimeSpan.FromSeconds(1),
-        processingInterval: TimeSpan.FromMilliseconds(100),
-        runDuration: TimeSpan.FromMinutes(1));
-}`
 
 export const homeContent: Record<LocaleKey, HomeLocaleContent> = {
   zh: {
     hero: {
-      badge: '.NET 10 Minimal API + Vue 3 · MIT 开源',
-      badgeLink: '/zh/guide/introduction',
-      titlePrefix: '为 AI 协作而生的',
-      titleHighlight: '全栈后台框架',
-      subtitle:
-        '基于 .NET 10 Minimal API、EF Core 9 与 Vue 3 构建。四层清洁架构、约定优于配置、开箱即用的 Redis 分布式基础设施与松林青石全幅工作台，让团队与 AI 助手都能写出一致、可维护的生产级代码。',
-      primaryCta: { text: '快速开始', link: '/zh/guide/quick-start' },
-      secondaryCta: { text: '在线演示', link: 'https://admin.aftbay.com' },
-      githubCta: { text: 'GitHub', link: 'https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture' },
-      cloneCmd: 'git clone https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture.git',
-      copiedText: '已复制',
-      copyText: '复制命令',
-      specs: [
-        { label: '后端运行时', value: '.NET 10 Minimal API' },
-        { label: '前端界面', value: 'Vue 3 + Element Plus' },
-        { label: '演示账号', value: 'admin / 123456' },
-        { label: '开源协议', value: 'MIT 免费商用' },
-      ],
-      visualCaption: '四层清洁架构 · Api → Core → Domain ← Infra',
-      visualAlt: 'Art Admin 四层清洁架构 3D 光学玻璃分层示意',
+      title: ['为 AI 协作而生的', '全栈后台框架'],
+      lead: '.NET 10 与 Vue 3 写成的后台底座。权限、日志、队列和分布式锁都已就绪，人和 AI 照着同一套约定写代码。',
+      demo: { text: '进入在线演示', link: DEMO_URL },
+      start: { text: '快速开始', link: '/zh/guide/quick-start' },
+      note: '演示账号 admin / 123456，只读。MIT 开源，可商用。',
     },
-    bento: {
-      eyebrow: '核心能力',
-      title: '每一层，都为工程确定性而设计',
-      subtitle: '摒弃冗长样板与隐式黑魔法，把 AI 协作规范、权限安全与分布式基础设施做成开箱即用的标准件。',
-      aiCard: {
-        tag: 'AI-NATIVE',
-        title: 'AI 友好架构，上下文零负担',
-        details:
-          '内置完整 AGENTS.md 工程指令，所有 Router、Service、Entity 遵循高度一致的显式约定。无论是 Claude、Cursor 还是 Antigravity，都能直接读懂并生成符合项目规范的生产代码。',
-        pills: ['内置 AGENTS.md 规范', '约定优于配置', '显式 [Service] 生命周期', '无隐式魔法字符串'],
-        linkText: '阅读设计理念',
-        link: '/zh/guide/design-philosophy',
-      },
-      uiCard: {
-        tag: 'NORDIC EMERALD SLATE',
-        title: '松林青石全幅工作台',
-        details:
-          '轻量化自研全幅无框发丝线中后台界面，基于 Vue 3、Element Plus 与 TailwindCSS 4 构建。内置真实遥测总览指挥舱、Code-First 菜单编排、自适应筛选栏与发版无感更新能力。',
-        demoLabel: '在线体验（Demo 只读保护）',
-        demoAccount: 'admin / 123456',
-        linkText: '打开管理后台',
-        link: 'https://admin.aftbay.com',
-      },
-      minimalApiCard: {
-        title: '.NET 10 Minimal API',
-        details: '自研四层分层（Api → Core → Domain ← Infra），自动扫描注入服务与自动路由注册，告别冗长 Controller 样板。',
-        highlights: ['[Service] 自动 DI', '接口自动发现路由', '全局异常自动转 JSON'],
-        link: '/zh/backend/architecture',
-      },
-      authCard: {
-        title: '多端 API 隔离与 RBAC',
-        details: 'Reference Token + Redis 实时会话，支持即时吊销与菜单/按钮级细粒度权限，天然支持多端扩展。',
-        routes: [
-          { prefix: '/admin/*', scope: '管理端 Token' },
-          { prefix: '/app/*', scope: '应用端 Token' },
-          { prefix: '/common/*', scope: '公开无鉴权' },
-        ],
-        link: '/zh/backend/authentication',
-      },
-      tenantCard: {
-        title: '零侵入多租户',
-        details: '实体只需实现 ITenantEntity 接口，查询自动注入 TenantId 过滤条件，SaveChanges 自动填充租户归属。',
-        codeLine: 'class Order : EntityBase, ITenantEntity',
-        note: '自动 QueryFilter · 自动填充 TenantId',
-        link: '/zh/backend/multi-tenancy',
-      },
-      infraCard: {
-        tag: 'REDIS INFRASTRUCTURE',
-        title: '开箱即用的企业级基础设施',
-        details: '无需额外引入繁重中间件，全部基于 Redis 与 .NET 原生能力深度打磨，覆盖高并发业务核心场景，并内置容器优雅退出机制。',
-        items: [
-          { name: '分布式锁', desc: 'SetNx + 看门狗自动续期' },
-          { name: '消息队列', desc: 'Redis List 轻量异步削峰' },
-          { name: '延迟队列', desc: 'Sorted Set + Lua 原子消费' },
-          { name: '雪花 ID', desc: 'Yitter + Redis 自动分配 WorkerId' },
-          { name: '任务调度', desc: '定时任务 / 长任务 + 集群防重' },
-          { name: '按天分表日志', desc: 'Serilog 结构化自动写入 MySQL' },
-        ],
-        linkText: '探索后端能力',
-        link: '/zh/backend/cache',
-      },
-    },
-    architecture: {
-      eyebrow: '真实代码 · 零样板',
-      title: '清晰的四层边界，一眼看懂全貌',
-      subtitle: '点击左侧架构层或右侧代码标签，直接预览仓库中的真实生产代码。',
-      layers: [
+    stage: {
+      screens: [
+        { id: 'home', name: '总览', text: '请求趋势、健康状态和队列，打开就能看到。', alt: '管理后台总览页' },
+        { id: 'log', name: '系统日志', text: '每天一张表，多个条件一起查。', alt: '管理后台系统日志页' },
         {
-          id: 'api',
-          name: 'Art.Api',
-          role: 'API 入口层',
-          detail: '极薄路由映射与中间件编排，实现 IAdminRouterBase 自动注册，无业务逻辑侵入。',
-          tabId: 'router',
-          accent: '#3b82f6',
+          id: 'role',
+          name: '角色权限',
+          text: '授权细到每个按钮，保存后立即生效。',
+          alt: '管理后台角色权限抽屉',
         },
         {
-          id: 'core',
-          name: 'Art.Core',
-          role: '核心业务层',
-          detail: '专注纯业务编排，[Service] 自动注入，PredicateBuilder 动态构建类型安全查询。',
-          tabId: 'service',
-          accent: '#06b6d4',
-        },
-        {
-          id: 'domain',
-          name: 'Art.Domain',
-          role: '领域模型层',
-          detail: '零外部框架依赖，沉淀实体基类、雪花 ID、多租户接口、枚举与业务异常定义。',
-          tabId: 'domain',
-          accent: '#6366f1',
-        },
-        {
-          id: 'infra',
-          name: 'Art.Infra',
-          role: '基础设施层',
-          detail: '封装 DbContext、Redis 缓存/锁/队列、后台任务调度器与 Serilog 分表日志。',
-          tabId: 'infra',
-          accent: '#10b981',
+          id: 'lock',
+          name: '分布式实验室',
+          text: '锁和队列可以在页面上直接动手试。',
+          alt: '管理后台分布式锁实验页',
         },
       ],
-      tabs: [
+    },
+    rules: {
+      title: '规则写进仓库，AI 照着写',
+      lead: '仓库里有四份 AGENTS.md，按目录生效，写明用哪个基类、参考哪段实现。下面每条都是规则原文，点一条，就能看到它在真实代码里的落点。',
+      source: '摘自 backend/AGENTS.md',
+      items: [
+        { text: 'Router 只负责映射、绑定和元数据，业务放 Service', file: 'router', lines: [11] },
+        { text: '列表查询统一 POST，筛选和分页放请求体', file: 'router', lines: [10] },
+        { text: '后台接口必须显式声明访问规则', file: 'router', lines: [12] },
         {
-          id: 'router',
-          filename: 'SysRoleRouter.cs',
-          layer: 'Art.Api',
-          badge: '自动路由 + 权限',
-          summary: '实现 IAdminRouterBase 自动挂载至 /admin/*，链式声明接口权限与 Swagger 摘要。',
-          docLink: '/zh/backend/routing',
-          docLabel: '查看路由系统文档',
-          code: SHARED_CODE_ROUTER,
+          text: '常规 Service 使用 [Service(ServiceLifetime.Scoped)] 自动注册',
+          file: 'service',
+          lines: [1, 2],
         },
         {
-          id: 'service',
-          filename: 'SysRoleService.cs',
-          layer: 'Art.Core',
-          badge: '自动 DI + 动态查询',
-          summary: '[Service] 自动完成依赖注入，PredicateBuilder 让复杂条件分页查询保持极简清晰。',
-          docLink: '/zh/backend/ef-core/dynamic-query',
-          docLabel: '查看动态查询文档',
-          code: SHARED_CODE_SERVICE,
-        },
-        {
-          id: 'domain',
-          filename: 'EntityBase.cs',
-          layer: 'Art.Domain',
-          badge: '雪花 ID + 多租户',
-          summary: '继承 EntityBase 即享分布式雪花主键；附加 ITenantEntity 零侵入开启多租户隔离。',
-          docLink: '/zh/backend/multi-tenancy',
-          docLabel: '查看多租户文档',
-          code: SHARED_CODE_DOMAIN,
-        },
-        {
-          id: 'infra',
-          filename: 'TaskConfiguration.cs',
-          layer: 'Art.Infra',
-          badge: '分布式任务调度',
-          summary: '原生支持周期性定时任务与持续消费长任务，内置分布式锁防重与容器优雅停机。',
-          docLink: '/zh/backend/task-scheduler',
-          docLabel: '查看任务调度文档',
-          code: SHARED_CODE_INFRA,
+          text: '多条件查询沿用 PredicateBuilder + AsExpandable',
+          file: 'service',
+          lines: [7, 9, 10, 13, 14],
         },
       ],
-      copyLabel: '复制',
-      copiedLabel: '已复制',
+      link: { text: '阅读设计理念', link: '/zh/guide/design-philosophy' },
     },
-    engineering: {
-      eyebrow: '务实工程哲学',
-      title: '克制选型，拒绝为复杂度买单',
-      subtitle: '不盲目堆砌“简历驱动”的重型组件，每一项技术取舍都围绕真实交付效率与长期可维护性。',
+    layers: {
+      title: '一个请求，穿过四层',
+      lead: '每层只做一件事。引用方向写在项目文件里，写反了编译就不会通过。',
+      database: 'MySQL',
+      items: [
+        { name: 'Art.Api', text: '匹配路由，校验登录与权限', code: 'SysRoleRouter' },
+        { name: 'Art.Core', text: '拼条件、排序、分页', code: 'SysRoleService' },
+        { name: 'Art.Infra', text: '访问数据库与 Redis，记录请求日志', code: 'ArtDbContext' },
+      ],
+      domain: {
+        name: 'Art.Domain',
+        text: '实体、枚举与业务异常。上面三层都用它，它不依赖任何一层。',
+        code: 'SysRole',
+      },
+      link: { text: '查看架构总览', link: '/zh/backend/architecture' },
+    },
+    infra: {
+      title: '最难写对的部分，已经写好了',
+      lead: '分布式锁、延迟队列、雪花 ID 这些容易出错的代码，仓库里都有现成实现。下面的演示按源码规则在浏览器里模拟，可以动手试。',
+      lock: {
+        title: '分布式锁',
+        text: '持有者每隔三分之一有效期自动续期。一旦宕机，续期停止，锁到期后由下一个实例接手。',
+        speed: '演示为 6 倍速',
+        holding: '持有锁',
+        waiting: '等待',
+        down: '宕机',
+        crash: '让持有者宕机',
+        crashed: '等待锁到期',
+        log: {
+          acquire: '{pod} 拿到锁',
+          renew: '{pod} 自动续期到 30 秒',
+          release: '{pod} 处理完成，释放锁',
+          crash: '{pod} 宕机，不再续期',
+          expire: '锁到期，自动释放',
+        },
+        link: '/zh/backend/distributed-lock',
+      },
+      delay: {
+        title: '延迟队列',
+        text: '消息按到期时间排队。到点后由一段 Lua 脚本取出并删除，多个消费者也不会重复拿到。',
+        now: '现在',
+        add: '{n} 秒后',
+        consumed: '已消费',
+        waitingCount: '等待中',
+        link: '/zh/backend/delay-queue',
+      },
+      queue: {
+        title: '消息队列',
+        text: 'Redis List 先进先出，用来削峰。',
+        action: '投递 8 条',
+        length: '队列长度',
+        link: '/zh/backend/message-queue',
+      },
+      id: {
+        title: '雪花 ID',
+        text: 'WorkerId 由 Redis 自动分配，不用手工配置。',
+        action: '生成一个',
+        time: '时间',
+        seq: '序号',
+        link: '/zh/backend/snowflake-id',
+      },
+      task: {
+        title: '任务调度',
+        text: '限定时段执行，多个实例同时在线也只跑一次。',
+        items: ['清理日志', '清理过期令牌'],
+        link: '/zh/backend/task-scheduler',
+      },
+      log: {
+        title: '按天分表日志',
+        text: '每天一张表，清理旧日志只需删表。',
+        today: '今天',
+        link: '/zh/backend/logging',
+      },
+      moreTitle: '这些也不用再写一遍',
+      more: [
+        { name: '多端隔离', text: '管理端、应用端各用各的令牌', link: '/zh/backend/authentication' },
+        {
+          name: '多租户',
+          text: '实体实现 ITenantEntity，过滤与填充自动完成',
+          link: '/zh/backend/multi-tenancy',
+        },
+        { name: '动态查询', text: '条件按需拼接，保持类型安全', link: '/zh/backend/ef-core/dynamic-query' },
+        { name: '乐观锁', text: '并发更新时，后写的一方会得到提示', link: '/zh/backend/ef-core/concurrency' },
+        { name: '统一异常', text: '抛出业务异常，中间件转成统一格式', link: '/zh/backend/exception' },
+        { name: 'JSON 序列化', text: '超长整数自动转字符串，前端不丢精度', link: '/zh/backend/json' },
+      ],
+    },
+    choices: {
+      title: '三个刻意的选择',
       items: [
         {
-          versus: 'Reference Token > JWT',
-          title: '服务端可控会话，随时即时吊销',
-          detail: 'Token 存于 Redis，踢人下线、禁用账号与权限变更立即生效，兼顾安全与多端隔离。',
+          title: '用 Reference Token，不用 JWT',
+          text: '令牌存在 Redis，踢人下线、禁用账号、修改权限都立即生效。',
         },
         {
-          versus: 'Direct Service > MediatR',
-          title: '去掉冗余间接层，调用链直达核心',
-          detail: 'Router 直接注入 Service，IDE 跳转与 AI 上下文检索一步到位，告别满屏 Handler 样板。',
+          title: 'Router 直接调用 Service，不经 MediatR',
+          text: '跳转一次就到业务代码，人和 AI 都少绕一层。',
         },
-        {
-          versus: 'Modular Monolith > Microservices',
-          title: '先赢交付速度，保留随时拆分能力',
-          detail: '四层清洁架构让业务域边界清晰，验证期免于分布式事务内耗，高增长期平滑拆服务。',
-        },
+        { title: '先做模块化单体，不急着上微服务', text: '四层边界保持清楚，等业务真的长大了再拆。' },
       ],
-      docLinkText: '了解为什么不用微服务',
-      docLink: '/zh/guide/why-not-microservices',
-      swaggerCard: {
-        badge: '自研开源 · SwaggerSloop',
-        title: '高颜值 API 文档与在线调试',
-        details:
-          '深度集成作者自研开源项目 SwaggerSloop，支持管理端 / 应用端 / 公共端多分组切换、快捷键全局搜索、请求响应结构预览与 Token 一键鉴权调试。',
-        primaryText: '在线体验 Swagger',
-        primaryLink: 'https://api.aftbay.com/swagger',
-        secondaryText: 'SwaggerSloop 仓库',
-        secondaryLink: 'https://github.com/rain7788/SwaggerSloop',
-        alt: 'Art Admin 集成的 SwaggerSloop 在线 API 文档界面预览',
-      },
+      link: { text: '为什么不用微服务', link: '/zh/guide/why-not-microservices' },
     },
-    techStack: {
-      eyebrow: '现代技术栈',
-      title: '经受生产验证的前后端核心组合',
-      subtitle: '拥抱最新 LTS 与社区主流生态，升级路径清晰、社区资料完善、招聘与协作零门槛。',
-      backendTitle: '后端技术栈',
-      backendSub: '.NET 10 Clean Architecture',
-      frontendTitle: '前端与工程栈',
-      frontendSub: 'Vue 3 · Obsidian Precision',
-      backend: [
-        { name: '.NET 10', version: '10.0', role: 'Minimal API 高性能运行时' },
-        { name: 'EF Core + MySQL', version: '9.0', role: 'Pomelo ORM 与迁移体系' },
-        { name: 'FreeRedis', version: '1.5', role: '缓存 / 分布式锁 / 队列' },
-        { name: 'Serilog', version: '4.3', role: '结构化日志按天分表入库' },
-        { name: 'LinqKit', version: 'Predicate', role: '类型安全动态条件构建' },
-        { name: 'Yitter Snowflake', version: '1.0', role: 'Redis 分布式雪花 ID' },
-      ],
-      frontend: [
-        { name: 'Vue 3', version: '3.5', role: 'Composition API + TypeScript' },
-        { name: 'Element Plus', version: '2.11', role: '成熟企业级中后台组件库' },
-        { name: 'TailwindCSS', version: '4.1', role: '新一代高性能原子化 CSS' },
-        { name: 'Vite', version: '7.x', role: '毫秒级冷启动与极速热更新' },
-        { name: 'Pinia', version: 'Store', role: '类型安全状态管理与持久化' },
-        { name: 'Axios + useTable', version: 'Custom', role: '统一拦截器与列表表格方案' },
-      ],
-    },
-    quickStart: {
-      eyebrow: '5 分钟上手',
-      title: '三步在本地跑起完整全栈环境',
-      subtitle: '只需准备好 .NET 10 SDK、Node.js 20+、MySQL 8.0 与 Redis 6.0+，即可开箱运行。',
+    start: {
+      title: '三步跑起来',
+      lead: '先准备好 .NET 10 SDK、Node.js 20、pnpm、MySQL 8.0 和 Redis 6.0，或更新的版本。',
+      copy: '复制',
+      copied: '已复制',
       steps: [
         {
-          step: '01',
-          title: '克隆仓库并初始化数据库',
-          command:
-            'git clone https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture.git\nmysql -u root -p art < database/schemas/01_core_tables.sql\nmysql -u root -p art < database/seeds/01_sys_user.sql',
-          note: 'schemas/ 与 seeds/ 始终保持最新全量结构',
+          title: '克隆仓库，导入数据库',
+          command: SETUP_COMMANDS.database,
+          note: '全新安装只需要这些，不用逐个执行迁移。',
         },
+        { title: '启动后端', command: SETUP_COMMANDS.backend, note: '接口运行在 :5055。' },
         {
-          step: '02',
-          title: '启动 .NET 10 后端服务',
-          command: 'cd backend/Art.Api\nASPNETCORE_ENVIRONMENT=Development dotnet run',
-          note: 'API 运行于 :5055 · Swagger 地址 /swagger',
-        },
-        {
-          step: '03',
-          title: '启动 Vue 3 管理后台',
-          command: 'cd web-admin\npnpm install && pnpm dev',
-          note: '前端运行于 :5173 · 默认账号 admin / 123456',
+          title: '启动管理端',
+          command: SETUP_COMMANDS.frontend,
+          note: '打开 :5173，用 admin / 123456 登录。',
         },
       ],
-      ctaTitle: '准备好用更优雅的方式构建后台了吗？',
-      ctaSubtitle: 'MIT 开源协议，免费用于个人与商业项目。提供完整 Docker 与 Kubernetes 生产部署配置。',
-      demoHint: '公开演示站已开启 Demo 模式只读保护 · 登录账号 admin / 123456',
-      primaryCta: { text: '阅读完整文档', link: '/zh/guide/quick-start' },
-      secondaryCta: { text: '体验在线后台', link: 'https://admin.aftbay.com' },
-      swaggerCta: { text: '浏览 Swagger API', link: 'https://api.aftbay.com/swagger' },
+      stack: [
+        { name: '后端', items: STACK.backend },
+        { name: '管理端', items: STACK.frontend },
+      ],
+      link: { text: '阅读完整步骤', link: '/zh/guide/quick-start' },
+    },
+    final: {
+      title: '进去看看',
+      lead: '演示站开着只读保护，每个页面都可以随便点。',
     },
   },
   en: {
     hero: {
-      badge: '.NET 10 Minimal API + Vue 3 · MIT Open Source',
-      badgeLink: '/en/guide/introduction',
-      titlePrefix: 'The AI-Native',
-      titleHighlight: 'Full-Stack Admin Framework',
-      subtitle:
-        'Built with .NET 10 Minimal API, EF Core 9, and Vue 3. Clean 4-layer architecture, convention over configuration, Redis-powered infrastructure, and a lightweight full-bleed admin workspace designed for both senior engineers and AI coding agents.',
-      primaryCta: { text: 'Get Started', link: '/en/guide/quick-start' },
-      secondaryCta: { text: 'Live Demo', link: 'https://admin.aftbay.com' },
-      githubCta: { text: 'GitHub', link: 'https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture' },
-      cloneCmd: 'git clone https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture.git',
-      copiedText: 'Copied',
-      copyText: 'Copy',
-      specs: [
-        { label: 'Backend Runtime', value: '.NET 10 Minimal API' },
-        { label: 'Frontend UI', value: 'Vue 3 + Element Plus' },
-        { label: 'Demo Login', value: 'admin / 123456' },
-        { label: 'License', value: 'MIT Commercial-Free' },
-      ],
-      visualCaption: '4-Layer Clean Architecture · Api → Core → Domain ← Infra',
-      visualAlt: 'Art Admin 4-layer clean architecture 3D optical glass illustration',
+      title: ['The full-stack admin', 'built for AI teamwork'],
+      lead: 'An admin foundation written in .NET 10 and Vue 3. Permissions, logging, queues, and distributed locks are ready to use, and people and AI write code by the same conventions.',
+      demo: { text: 'Open the live demo', link: DEMO_URL },
+      start: { text: 'Get started', link: '/en/guide/quick-start' },
+      note: 'Demo login admin / 123456, read-only. MIT licensed for commercial use.',
     },
-    bento: {
-      eyebrow: 'Core Capabilities',
-      title: 'Engineered for clarity across every layer',
-      subtitle: 'Zero boilerplate and zero hidden magic — combining AI-ready conventions, fine-grained RBAC, and production Redis primitives out of the box.',
-      aiCard: {
-        tag: 'AI-NATIVE',
-        title: 'AI-Friendly Architecture with Zero Ambiguity',
-        details:
-          'Ships with structured AGENTS.md conventions and uniform Router, Service, and Entity patterns. AI coding assistants understand the codebase immediately and ship framework-compliant features on the first pass.',
-        pills: ['Built-in AGENTS.md', 'Convention over Config', 'Explicit [Service] DI', 'Consistent Code Patterns'],
-        linkText: 'Design Philosophy',
-        link: '/en/guide/design-philosophy',
-      },
-      uiCard: {
-        tag: 'NORDIC EMERALD SLATE',
-        title: 'Full-Bleed Admin Workspace',
-        details:
-          'Lightweight full-bleed hairline admin UI built with Vue 3, Element Plus, and TailwindCSS 4. Features a live engineering cockpit, Code-First menu orchestration, an adaptive filter bar, and seamless release updates.',
-        demoLabel: 'Live Sandbox (Read-Only Demo Mode)',
-        demoAccount: 'admin / 123456',
-        linkText: 'Launch Live Demo',
-        link: 'https://admin.aftbay.com',
-      },
-      minimalApiCard: {
-        title: '.NET 10 Minimal API',
-        details: 'Custom 4-layer separation (Api → Core → Domain ← Infra) with automatic DI scanning and interface-driven route registration.',
-        highlights: ['[Service] Auto DI', 'Auto Route Discovery', 'Exception-to-JSON Middleware'],
-        link: '/en/backend/architecture',
-      },
-      authCard: {
-        title: 'Multi-Client API & RBAC',
-        details: 'Redis-backed Reference Tokens with instant revocation, button-level RBAC permissions, and cleanly isolated API groups.',
-        routes: [
-          { prefix: '/admin/*', scope: 'Admin Token' },
-          { prefix: '/app/*', scope: 'App Client Token' },
-          { prefix: '/common/*', scope: 'Public Endpoints' },
-        ],
-        link: '/en/backend/authentication',
-      },
-      tenantCard: {
-        title: 'Zero-Intrusion Multi-Tenancy',
-        details: 'Simply implement ITenantEntity on any entity to auto-apply EF Core query filters and auto-populate TenantId on SaveChanges.',
-        codeLine: 'class Order : EntityBase, ITenantEntity',
-        note: 'Auto QueryFilter · Auto TenantId Fill',
-        link: '/en/backend/multi-tenancy',
-      },
-      infraCard: {
-        tag: 'REDIS INFRASTRUCTURE',
-        title: 'Batteries-Included Production Infrastructure',
-        details: 'No heavy extra brokers required. Built natively on Redis and .NET 10 with graceful container shutdown so background workloads finish cleanly.',
-        items: [
-          { name: 'Distributed Lock', desc: 'SetNx + Watchdog auto-renewal' },
-          { name: 'Message Queue', desc: 'Lightweight Redis List async pipeline' },
-          { name: 'Delay Queue', desc: 'Sorted Set + atomic Lua consumption' },
-          { name: 'Snowflake ID', desc: 'Yitter + Redis WorkerId allocation' },
-          { name: 'Task Scheduler', desc: 'Recurring & long-running locked jobs' },
-          { name: 'Daily Log Sharding', desc: 'Serilog structured logs into MySQL' },
-        ],
-        linkText: 'Explore Backend Docs',
-        link: '/en/backend/cache',
-      },
-    },
-    architecture: {
-      eyebrow: 'Real Production Code',
-      title: 'Clean boundaries you can read in seconds',
-      subtitle: 'Select an architectural layer or code tab to inspect authentic production code straight from the repository.',
-      layers: [
+    stage: {
+      screens: [
         {
-          id: 'api',
-          name: 'Art.Api',
-          role: 'API Entry Layer',
-          detail: 'Ultra-thin Minimal API route mapping and middleware. Implement IAdminRouterBase for automatic registration.',
-          tabId: 'router',
-          accent: '#3b82f6',
+          id: 'home',
+          name: 'Overview',
+          text: 'Request trend, health, and queues at a glance.',
+          alt: 'Admin overview page',
         },
         {
-          id: 'core',
-          name: 'Art.Core',
-          role: 'Core Business Layer',
-          detail: 'Pure domain workflows with [Service] auto DI and type-safe PredicateBuilder dynamic queries.',
-          tabId: 'service',
-          accent: '#06b6d4',
+          id: 'log',
+          name: 'System logs',
+          text: 'One table per day, searchable by several filters.',
+          alt: 'Admin system log page',
         },
         {
-          id: 'domain',
-          name: 'Art.Domain',
-          role: 'Domain Layer',
-          detail: 'Zero framework dependencies. Houses EntityBase, Snowflake IDs, multi-tenancy contracts, enums, and exceptions.',
-          tabId: 'domain',
-          accent: '#6366f1',
+          id: 'role',
+          name: 'Role permissions',
+          text: 'Grant access down to each button, effective on save.',
+          alt: 'Admin role permission drawer',
         },
         {
-          id: 'infra',
-          name: 'Art.Infra',
-          role: 'Infrastructure Layer',
-          detail: 'Encapsulates EF Core DbContext, Redis cache/lock/queues, background scheduler, and Serilog sharding.',
-          tabId: 'infra',
-          accent: '#10b981',
+          id: 'lock',
+          name: 'Distributed lab',
+          text: 'Try locks and queues right on the page.',
+          alt: 'Admin distributed lock lab',
         },
       ],
-      tabs: [
-        {
-          id: 'router',
-          filename: 'SysRoleRouter.cs',
-          layer: 'Art.Api',
-          badge: 'Auto Routing + RBAC',
-          summary: 'Implementing IAdminRouterBase auto-mounts endpoints under /admin/* with declarative permission checks.',
-          docLink: '/en/backend/routing',
-          docLabel: 'Routing Docs',
-          code: SHARED_CODE_ROUTER_EN,
-        },
-        {
-          id: 'service',
-          filename: 'SysRoleService.cs',
-          layer: 'Art.Core',
-          badge: 'Auto DI + Dynamic Query',
-          summary: '[Service] wires DI automatically while PredicateBuilder keeps multi-filter pagination concise and readable.',
-          docLink: '/en/backend/ef-core/dynamic-query',
-          docLabel: 'Dynamic Query Docs',
-          code: SHARED_CODE_SERVICE,
-        },
-        {
-          id: 'domain',
-          filename: 'EntityBase.cs',
-          layer: 'Art.Domain',
-          badge: 'Snowflake ID + Tenant',
-          summary: 'Inherit EntityBase for distributed Snowflake keys and add ITenantEntity for automatic tenant isolation.',
-          docLink: '/en/backend/multi-tenancy',
-          docLabel: 'Multi-Tenancy Docs',
-          code: SHARED_CODE_DOMAIN_EN,
-        },
-        {
-          id: 'infra',
-          filename: 'TaskConfiguration.cs',
-          layer: 'Art.Infra',
-          badge: 'Distributed Scheduler',
-          summary: 'First-class recurring and long-running workers with distributed lock deduplication and graceful shutdown.',
-          docLink: '/en/backend/task-scheduler',
-          docLabel: 'Scheduler Docs',
-          code: SHARED_CODE_INFRA_EN,
-        },
-      ],
-      copyLabel: 'Copy',
-      copiedLabel: 'Copied',
     },
-    engineering: {
-      eyebrow: 'Pragmatic Engineering',
-      title: 'Opinionated choices without over-engineering',
-      subtitle: 'Every architectural decision prioritizes delivery speed, operational clarity, and effortless AI collaboration.',
+    rules: {
+      title: 'Rules live in the repo, so AI follows them',
+      lead: 'Four AGENTS.md files apply by directory and name the base class to use and the code to follow. Pick a rule to see where it lands in the real code.',
+      source: 'Translated from backend/AGENTS.md',
       items: [
         {
-          versus: 'Reference Token > JWT',
-          title: 'Server-controlled sessions with instant revocation',
-          detail: 'Redis-backed tokens make forced logout, account bans, and role updates take effect immediately.',
+          text: 'Routers only map, bind, and add metadata. Business logic goes in services',
+          file: 'router',
+          lines: [11],
+        },
+        { text: 'List queries use POST, with filters and paging in the body', file: 'router', lines: [10] },
+        { text: 'Admin endpoints must declare their access rule', file: 'router', lines: [12] },
+        {
+          text: 'Services register themselves with [Service(ServiceLifetime.Scoped)]',
+          file: 'service',
+          lines: [1, 2],
         },
         {
-          versus: 'Direct Service > MediatR',
-          title: 'Zero indirection tax in your call graph',
-          detail: 'Routers inject Services directly — instant Go-to-Definition for humans and crystal-clear context for AI.',
-        },
-        {
-          versus: 'Modular Monolith > Microservices',
-          title: 'Ship fast today, split cleanly tomorrow',
-          detail: 'Strict four-layer boundaries keep domain modules decoupled without paying distributed-system overhead early.',
+          text: 'Multi-filter queries use PredicateBuilder + AsExpandable',
+          file: 'service',
+          lines: [7, 9, 10, 13, 14],
         },
       ],
-      docLinkText: 'Why Not Microservices',
-      docLink: '/en/guide/why-not-microservices',
-      swaggerCard: {
-        badge: 'Open Source · SwaggerSloop',
-        title: 'High-Craft API Docs & Live Debugger',
-        details:
-          'Powered by our open-source SwaggerSloop UI: multi-group switching (Admin / App / Common), keyboard search, clean schema inspection, and built-in Token auth debugging.',
-        primaryText: 'Open Live Swagger',
-        primaryLink: 'https://api.aftbay.com/swagger',
-        secondaryText: 'SwaggerSloop Repo',
-        secondaryLink: 'https://github.com/rain7788/SwaggerSloop',
-        alt: 'SwaggerSloop live API documentation interface preview for Art Admin',
+      link: { text: 'Read the design philosophy', link: '/en/guide/design-philosophy' },
+    },
+    layers: {
+      title: 'One request, four layers',
+      lead: 'Each layer does one job. Project files fix the direction of references, so a wrong one does not compile.',
+      database: 'MySQL',
+      items: [
+        { name: 'Art.Api', text: 'Matches the route, checks login and permissions', code: 'SysRoleRouter' },
+        { name: 'Art.Core', text: 'Builds filters, sorting, and paging', code: 'SysRoleService' },
+        { name: 'Art.Infra', text: 'Talks to the database and Redis, logs requests', code: 'ArtDbContext' },
+      ],
+      domain: {
+        name: 'Art.Domain',
+        text: 'Entities, enums, and business exceptions. All three layers use it, and it depends on none of them.',
+        code: 'SysRole',
       },
+      link: { text: 'See the architecture', link: '/en/backend/architecture' },
     },
-    techStack: {
-      eyebrow: 'Modern Stack',
-      title: 'Battle-tested technologies across the stack',
-      subtitle: 'Built on current LTS runtimes and mature ecosystems with clean upgrade paths and zero exotic lock-in.',
-      backendTitle: 'Backend Core',
-      backendSub: '.NET 10 Clean Architecture',
-      frontendTitle: 'Frontend & Tooling',
-      frontendSub: 'Vue 3 · Obsidian Precision',
-      backend: [
-        { name: '.NET 10', version: '10.0', role: 'High-throughput Minimal API runtime' },
-        { name: 'EF Core + MySQL', version: '9.0', role: 'Pomelo ORM & SQL migrations' },
-        { name: 'FreeRedis', version: '1.5', role: 'Cache, locks & queue primitives' },
-        { name: 'Serilog', version: '4.3', role: 'Daily-sharded structured MySQL logs' },
-        { name: 'LinqKit', version: 'Predicate', role: 'Composable type-safe dynamic queries' },
-        { name: 'Yitter Snowflake', version: '1.0', role: 'Redis-assigned distributed IDs' },
-      ],
-      frontend: [
-        { name: 'Vue 3', version: '3.5', role: 'Composition API + TypeScript' },
-        { name: 'Element Plus', version: '2.11', role: 'Enterprise admin UI components' },
-        { name: 'TailwindCSS', version: '4.1', role: 'Next-gen utility-first styling' },
-        { name: 'Vite', version: '7.x', role: 'Instant dev server & fast builds' },
-        { name: 'Pinia', version: 'Store', role: 'Typed reactive state management' },
-        { name: 'Axios + useTable', version: 'Custom', role: 'Unified HTTP client & table workflow' },
+    infra: {
+      title: 'The hard parts are already written',
+      lead: 'Distributed locks, delay queues, and snowflake IDs are easy to get wrong, so the repo ships working versions. These demos simulate the source code’s rules in your browser. Try them.',
+      lock: {
+        title: 'Distributed lock',
+        text: 'The holder renews after every third of the expiry time. If it crashes, renewal stops and the next instance takes over once the lock expires.',
+        speed: 'Shown at 6× speed',
+        holding: 'Holds the lock',
+        waiting: 'Waiting',
+        down: 'Down',
+        crash: 'Crash the holder',
+        crashed: 'Waiting for expiry',
+        log: {
+          acquire: '{pod} got the lock',
+          renew: '{pod} renewed to 30 s',
+          release: '{pod} finished and released it',
+          crash: '{pod} crashed, no more renewals',
+          expire: 'Lock expired and was released',
+        },
+        link: '/en/backend/distributed-lock',
+      },
+      delay: {
+        title: 'Delay queue',
+        text: 'Messages line up by due time. A Lua script takes and removes them in one step, so consumers never get the same one twice.',
+        now: 'Now',
+        add: 'In {n} s',
+        consumed: 'Consumed',
+        waitingCount: 'Waiting',
+        link: '/en/backend/delay-queue',
+      },
+      queue: {
+        title: 'Message queue',
+        text: 'A first-in, first-out Redis List that absorbs spikes.',
+        action: 'Push 8',
+        length: 'Queue length',
+        link: '/en/backend/message-queue',
+      },
+      id: {
+        title: 'Snowflake ID',
+        text: 'Redis assigns the WorkerId, so there is nothing to configure.',
+        action: 'Generate one',
+        time: 'Time',
+        seq: 'Sequence',
+        link: '/en/backend/snowflake-id',
+      },
+      task: {
+        title: 'Task scheduler',
+        text: 'Runs in a set time window, once, however many instances are up.',
+        items: ['Clean up logs', 'Clean up expired tokens'],
+        link: '/en/backend/task-scheduler',
+      },
+      log: {
+        title: 'Daily log tables',
+        text: 'One table per day. Cleaning up means dropping old ones.',
+        today: 'Today',
+        link: '/en/backend/logging',
+      },
+      moreTitle: 'You can skip writing these too',
+      more: [
+        {
+          name: 'Client isolation',
+          text: 'Admin and app clients use separate tokens',
+          link: '/en/backend/authentication',
+        },
+        {
+          name: 'Multi-tenancy',
+          text: 'Implement ITenantEntity for automatic filtering',
+          link: '/en/backend/multi-tenancy',
+        },
+        {
+          name: 'Dynamic queries',
+          text: 'Combine filters as needed and stay type-safe',
+          link: '/en/backend/ef-core/dynamic-query',
+        },
+        {
+          name: 'Optimistic locking',
+          text: 'The later of two conflicting writes is told',
+          link: '/en/backend/ef-core/concurrency',
+        },
+        {
+          name: 'Unified errors',
+          text: 'Throw an exception, get one response format',
+          link: '/en/backend/exception',
+        },
+        {
+          name: 'JSON',
+          text: 'Oversized integers become strings to keep precision',
+          link: '/en/backend/json',
+        },
       ],
     },
-    quickStart: {
-      eyebrow: '5-Minute Setup',
-      title: 'Launch the full stack locally in three steps',
-      subtitle: 'Requires .NET 10 SDK, Node.js 20+, MySQL 8.0, and Redis 6.0+. Docker and Kubernetes manifests included.',
+    choices: {
+      title: 'Three deliberate choices',
+      items: [
+        {
+          title: 'Reference tokens over JWT',
+          text: 'Tokens live in Redis, so sign-outs, bans, and permission changes apply at once.',
+        },
+        {
+          title: 'Routers call services directly, no MediatR',
+          text: 'One jump reaches the business code, for people and for AI.',
+        },
+        {
+          title: 'A modular monolith before microservices',
+          text: 'The four layers keep boundaries clear until growth calls for a split.',
+        },
+      ],
+      link: { text: 'Why not microservices', link: '/en/guide/why-not-microservices' },
+    },
+    start: {
+      title: 'Running in three steps',
+      lead: 'You need .NET 10 SDK, Node.js 20, pnpm, MySQL 8.0, and Redis 6.0, or newer.',
+      copy: 'Copy',
+      copied: 'Copied',
       steps: [
         {
-          step: '01',
-          title: 'Clone & initialize MySQL',
-          command:
-            'git clone https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture.git\nmysql -u root -p art < database/schemas/01_core_tables.sql\nmysql -u root -p art < database/seeds/01_sys_user.sql',
-          note: 'schemas/ & seeds/ always reflect the latest full schema',
+          title: 'Clone and import the database',
+          command: SETUP_COMMANDS.database,
+          note: 'A fresh install needs no migrations.',
         },
         {
-          step: '02',
-          title: 'Run the .NET 10 API',
-          command: 'cd backend/Art.Api\nASPNETCORE_ENVIRONMENT=Development dotnet run',
-          note: 'Runs on :5055 · Swagger UI at /swagger',
+          title: 'Start the backend',
+          command: SETUP_COMMANDS.backend,
+          note: 'The API runs on :5055.',
         },
         {
-          step: '03',
-          title: 'Start the Vue 3 Admin UI',
-          command: 'cd web-admin\npnpm install && pnpm dev',
-          note: 'Runs on :5173 · Default login admin / 123456',
+          title: 'Start the admin',
+          command: SETUP_COMMANDS.frontend,
+          note: 'Open :5173 and sign in with admin / 123456.',
         },
       ],
-      ctaTitle: 'Ready to ship your next admin platform faster?',
-      ctaSubtitle: 'MIT licensed and free for commercial use. Includes ready-to-deploy Docker and Kubernetes templates.',
-      demoHint: 'Public demo runs with read-only Demo Mode enabled · Account: admin / 123456',
-      primaryCta: { text: 'Read Full Docs', link: '/en/guide/quick-start' },
-      secondaryCta: { text: 'Try Live Demo', link: 'https://admin.aftbay.com' },
-      swaggerCta: { text: 'Explore Swagger API', link: 'https://api.aftbay.com/swagger' },
+      stack: [
+        { name: 'Backend', items: STACK.backend },
+        { name: 'Admin', items: STACK.frontend },
+      ],
+      link: { text: 'Read the full guide', link: '/en/guide/quick-start' },
+    },
+    final: {
+      title: 'Take a look inside',
+      lead: 'The demo is read-only, so click anything you like.',
     },
   },
 }

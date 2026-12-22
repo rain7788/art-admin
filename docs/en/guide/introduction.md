@@ -31,7 +31,7 @@ Traditional admin frameworks have redundant code, inconsistent styles, and many 
 
 ### Lightweight Modern Frontend
 
-The frontend is built with Vue 3 + TypeScript + Element Plus + TailwindCSS 4 as a **Nordic Emerald Slate full-bleed hairline workspace** (auto light/dark) with zero template bloat — featuring a live backend telemetry cockpit, Code-First 3-level grouped sidebar, a filter bar that collapses to fit, flush right drawers, and seamless release update detection.
+The frontend is built with Vue 3 + TypeScript + Element Plus + TailwindCSS 4 as a **Nordic Emerald Slate full-bleed hairline workspace** (dark by default, with light and follow-system options) with zero template bloat — featuring a live backend telemetry cockpit, Code-First 3-level grouped sidebar, a filter bar that collapses to fit, flush right drawers, and seamless release update detection.
 
 ### Multi-Client API Support
 
@@ -54,7 +54,6 @@ The framework provides three independent API groups that can be freely extended:
 | FreeRedis | 1.5.5 | Redis client |
 | Serilog | 4.3.0 | Structured logging |
 | Yitter.IdGenerator | 1.0.14 | Snowflake ID generator |
-| Swashbuckle | 10.1.0 | Swagger docs |
 | Flurl.Http | 4.0.2 | HTTP client |
 | Vue 3 | 3.x | Frontend framework (Composition API) |
 | Element Plus | - | UI components |
@@ -65,14 +64,6 @@ The framework provides three independent API groups that can be freely extended:
 ## Live Demo
 
 - **Admin Panel**: [https://admin.aftbay.com](https://admin.aftbay.com)
-- **Swagger API**: [https://api.aftbay.com/swagger](https://api.aftbay.com/swagger)
-
-### API Docs (SwaggerSloop)
-
-The Swagger UI in this project is powered by **SwaggerSloop**, an open-source Swagger enhancement middleware developed by the Art Admin author, providing a **beautiful** API docs experience with multi-group navigation and auth debugging:
-
-- Project repo: [https://github.com/rain7788/SwaggerSloop](https://github.com/rain7788/SwaggerSloop)
-- Usage guide: [/en/backend/swagger](/en/backend/swagger)
 
 > Demo account: `admin` / `123456`
 >

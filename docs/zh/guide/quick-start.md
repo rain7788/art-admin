@@ -44,7 +44,7 @@ cd backend/Art.Api
 ASPNETCORE_ENVIRONMENT=Development dotnet run
 ```
 
-后端运行在 `http://localhost:5055`，Swagger UI 地址 `http://localhost:5055/swagger`。
+后端运行在 `http://localhost:5055`。
 
 ## 4. 启动前端
 

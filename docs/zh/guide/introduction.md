@@ -31,7 +31,7 @@ Art Admin 是一个 **AI 友好的全栈后台管理框架**，基于 **.NET 10 
 
 ### 轻量现代管理端
 
-前端基于 Vue 3 + TypeScript + Element Plus + TailwindCSS 4 打造 **松林青石（Nordic Emerald Slate）全幅发丝线工作台**（自动跟随系统深浅色），零冗余模板负担，内置真实后端遥测总览指挥舱、Code-First 三层静态分组导航、自适应收起的筛选栏、右侧贴边抽屉与前端发版无感更新检测。
+前端基于 Vue 3 + TypeScript + Element Plus + TailwindCSS 4 打造 **松林青石（Nordic Emerald Slate）全幅发丝线工作台**（默认深色，可切换亮色或跟随系统），零冗余模板负担，内置真实后端遥测总览指挥舱、Code-First 三层静态分组导航、自适应收起的筛选栏、右侧贴边抽屉与前端发版无感更新检测。
 
 ### 多端 API 支持
 
@@ -54,7 +54,6 @@ Art Admin 是一个 **AI 友好的全栈后台管理框架**，基于 **.NET 10 
 | FreeRedis | 1.5.5 | Redis 客户端 |
 | Serilog | 4.3.0 | 结构化日志 |
 | Yitter.IdGenerator | 1.0.14 | 雪花 ID 生成 |
-| Swashbuckle | 10.1.0 | Swagger 文档 |
 | Flurl.Http | 4.0.2 | HTTP 客户端 |
 | Vue 3 | 3.x | 前端框架（Composition API） |
 | Element Plus | - | UI 组件库 |
@@ -65,14 +64,6 @@ Art Admin 是一个 **AI 友好的全栈后台管理框架**，基于 **.NET 10 
 ## 在线体验
 
 - **管理后台**: [https://admin.aftbay.com](https://admin.aftbay.com)
-- **Swagger API**: [https://api.aftbay.com/swagger](https://api.aftbay.com/swagger)
-
-### API 文档（SwaggerSloop）
-
-本项目的 Swagger UI 基于作者自研开源项目 **SwaggerSloop**，提供**高颜值**的 API 文档体验，并支持多分组与鉴权调试：
-
-- 项目地址：[https://github.com/rain7788/SwaggerSloop](https://github.com/rain7788/SwaggerSloop)
-- 使用说明：[/zh/backend/swagger](/zh/backend/swagger)
 
 > 演示账号：`admin` / `123456`
 >

@@ -35,7 +35,7 @@ cd backend/Art.Api
 ASPNETCORE_ENVIRONMENT=Development dotnet run
 ```
 
-Backend runs at `http://localhost:5055`, Swagger UI at `http://localhost:5055/swagger`.
+Backend runs at `http://localhost:5055`.
 
 ## 4. Start Frontend
 

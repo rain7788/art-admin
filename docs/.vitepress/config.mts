@@ -7,9 +7,12 @@ export default defineConfig({
     // 自定义域名部署，base 设为 /
     base: '/',
 
+    // 默认深色，访客可自行切换
+    appearance: 'dark',
+
     head: [
         ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
-        ['meta', { name: 'theme-color', content: '#090b10' }],
+        ['meta', { name: 'theme-color', content: '#050d0f' }],
         ['meta', { property: 'og:type', content: 'website' }],
         ['meta', { property: 'og:title', content: 'Art Admin — AI 友好的全栈后台框架' }],
         ['meta', { property: 'og:description', content: '基于 .NET 10 Minimal API + Vue 3 + Element Plus，清洁架构、开箱即用、为 AI 协作开发而设计' }],
@@ -26,7 +29,6 @@ export default defineConfig({
                 nav: [
                     { text: '文档', link: '/zh/guide/introduction' },
                     { text: '在线演示', link: 'https://admin.aftbay.com' },
-                    { text: 'Swagger', link: 'https://api.aftbay.com/swagger' },
                 ],
                 sidebar: {
                     '/zh/': [
@@ -65,7 +67,6 @@ export default defineConfig({
                                 { text: '延迟队列', link: '/zh/backend/delay-queue' },
                                 { text: '定时任务与长任务', link: '/zh/backend/task-scheduler' },
                                 { text: 'Serilog 日志', link: '/zh/backend/logging' },
-                                { text: 'Swagger UI', link: '/zh/backend/swagger' },
                                 { text: 'JSON 序列化', link: '/zh/backend/json' },
                             ]
                         },
@@ -125,7 +126,6 @@ export default defineConfig({
                 nav: [
                     { text: 'Docs', link: '/en/guide/introduction' },
                     { text: 'Live Demo', link: 'https://admin.aftbay.com' },
-                    { text: 'Swagger', link: 'https://api.aftbay.com/swagger' },
                 ],
                 sidebar: {
                     '/en/': [
@@ -164,7 +164,6 @@ export default defineConfig({
                                 { text: 'Delay Queue', link: '/en/backend/delay-queue' },
                                 { text: 'Task Scheduler', link: '/en/backend/task-scheduler' },
                                 { text: 'Serilog Logging', link: '/en/backend/logging' },
-                                { text: 'Swagger UI', link: '/en/backend/swagger' },
                                 { text: 'JSON Serialization', link: '/en/backend/json' },
                             ]
                         },

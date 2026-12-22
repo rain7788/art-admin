@@ -2,6 +2,7 @@ import DefaultTheme from 'vitepress/theme'
 import type { Theme } from 'vitepress'
 import HomePage from './components/HomePage.vue'
 import './custom.css'
+import './home.css'
 
 export default {
   extends: DefaultTheme,

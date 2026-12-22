@@ -12,7 +12,6 @@
 - **Token 认证** - 引用令牌鉴权，支持多端独立认证
 - **RBAC 权限** - 用户-角色-权限-菜单完整权限体系
 - **MySQL + Redis** - 数据持久化与缓存支持
-- **Swagger UI** - 自动生成 API 文档
 - **Serilog 日志** - 按日分表写入 MySQL
 
 ## 🌐 在线演示
@@ -21,7 +20,6 @@
 | --- | --- |
 | 项目主页 | [https://www.aftbay.com](https://www.aftbay.com) |
 | 管理后台 | [https://admin.aftbay.com](https://admin.aftbay.com) |
-| Swagger API 文档 | [https://api.aftbay.com/swagger](https://api.aftbay.com/swagger) |
 
 > 演示账号：`admin` / `123456`
 >
@@ -90,7 +88,6 @@ backend/
 | FreeRedis                        | 1.5.5  | Redis 客户端 |
 | Serilog                          | 4.3.0  | 结构化日志   |
 | Yitter.IdGenerator               | 1.0.14 | 雪花 ID 生成 |
-| Swashbuckle                      | 10.1.0 | Swagger 文档 |
 | Flurl.Http                       | 4.0.2  | HTTP 客户端  |
 
 ## 🚀 快速开始
@@ -133,7 +130,7 @@ cd backend/Art.Api
 dotnet run
 ```
 
-访问 Swagger UI: `http://localhost:5000/swagger`
+接口运行在 `http://localhost:5055`
 
 ### Docker 部署
 
