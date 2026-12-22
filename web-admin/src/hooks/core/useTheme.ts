@@ -138,6 +138,7 @@ export function useTheme() {
 const LEGACY_DEFAULT_THEME_COLORS = ['#5D87FF', '#2563EB', '#6366F1', '#4F46E5']
 const OBSIDIAN_MIGRATION_KEY = 'art-obsidian-precision-v1'
 const STARFIELD_MIGRATION_KEY = 'art-starfield-v1'
+const DARK_DEFAULT_MIGRATION_KEY = 'art-dark-default-v1'
 
 export function initializeTheme() {
   const settingStore = useSettingStore()
@@ -161,6 +162,13 @@ export function initializeTheme() {
       // 旧默认的横移切页会让文字来回错位
       if (settingStore.pageTransition === 'slide-left') settingStore.setPageTransition('fade')
       localStorage.setItem(STARFIELD_MIGRATION_KEY, '1')
+    }
+    // 默认主题由跟随系统改为深色，仅执行一次；手动选过亮色的用户保持亮色
+    if (!localStorage.getItem(DARK_DEFAULT_MIGRATION_KEY)) {
+      if (settingStore.systemThemeMode === SystemThemeEnum.AUTO) {
+        settingStore.setGlopTheme(SystemThemeEnum.DARK, SystemThemeEnum.DARK)
+      }
+      localStorage.setItem(DARK_DEFAULT_MIGRATION_KEY, '1')
     }
   } catch {
     // 隐私模式忽略

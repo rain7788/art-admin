@@ -23,19 +23,16 @@
     </style>
 
     <script>
-      // 初始化 html class 主题属性
+      // 默认深色，仅在选择亮色后使用亮色；赶在应用加载前设置，避免闪白
       ;(function () {
+        let theme
         try {
-          if (typeof Storage === 'undefined' || !window.localStorage) {
-            return
-          }
-
-          const themeType = localStorage.getItem('sys-theme')
-          if (themeType === 'dark') {
-            document.documentElement.classList.add('dark')
-          }
+          theme = localStorage.getItem('sys-theme')
         } catch (e) {
-          console.warn('Failed to apply initial theme:', e)
+          console.warn('Failed to read saved theme:', e)
+        }
+        if (theme !== 'light') {
+          document.documentElement.classList.add('dark')
         }
       })()
     </script>

@@ -5,6 +5,8 @@
  * - 星云以 1/4 分辨率离屏渲染后放大，避免高分屏全屏噪声带来的 GPU 压力
  * - 速度带惯性：setSpeed 平滑加减速，jump 立即设定当前速度
  *
+ * 文档站首页有一份副本 docs/.vitepress/theme/utils/starfield.ts，修改时一并同步
+ *
  * @module utils/ui/starfield
  */
 
