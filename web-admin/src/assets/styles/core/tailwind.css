@@ -48,10 +48,10 @@
 
   /* Surfaces — Nordic Mineral Light */
   --art-shell-bg: #eef7f6;
-  --art-surface-subtle: #f8faf9;
+  --art-surface-subtle: #eaf4f2;
   --art-surface-elev: #ffffff;
   --art-glass-bg: rgba(255, 255, 255, 0.62);
-  --art-table-row-hover: #f1faf8;
+  --art-table-row-hover: #e7f4f1;
   --art-ambient-glow:
     radial-gradient(900px 340px at 78% -60px, rgb(96 165 250 / 24%), transparent 72%),
     radial-gradient(980px 360px at 30% -80px, rgb(45 212 191 / 26%), transparent 72%),
@@ -64,13 +64,17 @@
     radial-gradient(34% 52% at -4% 72%, rgb(96 165 250 / 24%), transparent 74%),
     radial-gradient(48% 40% at 22% 108%, rgb(45 212 191 / 24%), transparent 74%),
     radial-gradient(44% 60% at 104% 104%, rgb(96 165 250 / 30%), transparent 72%), #eff8f7;
+  /* 内容区底部的余光，让留白处不显得死白 */
+  --art-canvas-glow:
+    radial-gradient(56% 64% at 104% 106%, rgb(96 165 250 / 17%), transparent 72%),
+    radial-gradient(46% 50% at 46% 112%, rgb(45 212 191 / 13%), transparent 74%);
   --art-window-shadow: none;
   --art-popover-shadow:
     0 12px 36px rgba(16, 23, 24, 0.1), 0 2px 8px rgba(16, 23, 24, 0.05);
 
   --art-full-height: calc(100vh - 70px);
   --art-header-height: 3.375rem;
-  --default-bg-color: #ffffff;
+  --default-bg-color: #f3f9f8;
   --default-box-color: #ffffff;
 
   /* Hover & Active Colors */
@@ -131,6 +135,7 @@
     radial-gradient(34% 52% at -4% 72%, rgb(28 66 140 / 36%), transparent 74%),
     radial-gradient(48% 40% at 22% 108%, rgb(22 128 115 / 40%), transparent 74%),
     radial-gradient(44% 60% at 104% 104%, rgb(22 128 115 / 36%), transparent 72%), #050d0f;
+  --art-canvas-glow: none;
   --art-window-shadow: none;
   --art-popover-shadow: 0 20px 56px rgba(4, 10, 11, 0.55);
 
@@ -305,10 +310,9 @@
     color: var(--art-gray-600);
   }
 
-  /* 筛选条件直接摆出来，改动即时生效 */
+  /* 筛选栏（ArtFilterBar） */
   .obs-filter-bar {
     display: flex;
-    flex-wrap: wrap;
     gap: 8px;
     align-items: center;
     padding: 0 32px 14px;
@@ -323,27 +327,95 @@
     }
 
     /* 已生效的条件用主色描边提示 */
-    .el-input:has(.el-input__inner:not(:placeholder-shown)):not(.el-date-editor) .el-input__wrapper,
+    .el-input.is-on .el-input__wrapper,
     .el-select.is-on .el-select__wrapper {
       background: var(--art-el-active-color) !important;
       box-shadow: 0 0 0 1px color-mix(in srgb, var(--theme-color) 45%, transparent) inset !important;
     }
   }
 
-  .obs-filter-clear {
+  /* 条件列表：收起时只留第一行 */
+  .obs-filter-list {
+    display: flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+
+    &.is-collapsed {
+      height: 36px;
+      overflow: hidden;
+
+      > [data-extra] {
+        visibility: hidden;
+      }
+    }
+  }
+
+  /* 放不下时操作固定在最右侧 */
+  .is-overflowed > .obs-filter-list {
+    flex: 1;
+  }
+
+  .obs-filter-actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 2px;
+    align-self: flex-start;
+  }
+
+  .obs-filter-action {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
     height: 36px;
     padding: 0 10px;
     font-size: 14px;
     color: var(--art-gray-600);
+    white-space: nowrap;
     cursor: pointer;
     background: transparent;
     border: 0;
     border-radius: 8px;
-    transition: all 0.14s ease;
+    transition:
+      color 0.14s ease,
+      background-color 0.14s ease;
 
     &:hover {
       color: var(--art-gray-900);
       background: var(--art-hover-color);
+    }
+
+    &.is-on {
+      color: var(--theme-color);
+    }
+
+    &.is-idle {
+      visibility: hidden;
+    }
+
+    em {
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: 18px;
+      text-align: center;
+      background: var(--art-el-active-color);
+      border-radius: 99px;
+    }
+  }
+
+  .obs-filter-search {
+    height: 36px;
+    padding: 0 14px;
+
+    > span {
+      gap: 5px;
     }
   }
 
@@ -409,11 +481,63 @@
 
     /* 小屏每行两个条件 */
     .obs-filter-bar > .el-input,
-    .obs-filter-bar > .el-select,
-    .obs-filter-bar > .el-date-editor {
-      flex: 1 1 calc(50% - 4px);
+    .obs-filter-list > .el-input,
+    .obs-filter-list > .el-select,
+    .obs-filter-list > .el-date-editor {
+      flex: 1 1 118px;
       width: auto !important;
       min-width: 0;
+    }
+
+    .obs-filter-list {
+      flex: 1;
+    }
+
+    /* 小屏的操作只留图标，把宽度让给条件 */
+    .obs-filter-action {
+      padding: 0 8px;
+
+      &.is-idle,
+      .obs-filter-action-text {
+        display: none;
+      }
+    }
+
+    .obs-filter-search {
+      padding: 0 10px;
+
+      .obs-filter-action-text {
+        display: none;
+      }
+    }
+
+    /* 收起时宽度有限：“查询”与“清除”共用一个位置，有未查询的输入时显示“查询” */
+    .is-overflowed:not(.is-expanded, .is-pending):has(.obs-filter-clear:not(.is-idle))
+      .obs-filter-search,
+    .is-overflowed.is-pending:not(.is-expanded) .obs-filter-clear {
+      display: none !important;
+    }
+
+    /* 展开后操作独占一行，按钮带文字更好点 */
+    .obs-filter-bar.is-expanded {
+      flex-wrap: wrap;
+
+      .obs-filter-list {
+        flex-basis: 100%;
+      }
+
+      .obs-filter-actions {
+        flex: 1;
+        gap: 8px;
+      }
+
+      .obs-filter-search {
+        flex: 1;
+      }
+
+      .obs-filter-action-text {
+        display: inline;
+      }
     }
   }
 

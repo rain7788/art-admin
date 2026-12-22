@@ -180,7 +180,10 @@
     flex: 1;
     flex-direction: column;
     min-height: 0;
-    background: var(--default-bg-color);
+
+    :deep(.el-loading-mask) {
+      background-color: color-mix(in srgb, var(--default-bg-color) 60%, transparent) !important;
+    }
 
     .el-table {
       flex: 1;
@@ -190,7 +193,7 @@
       border-radius: 0;
       --el-table-bg-color: transparent;
       --el-table-tr-bg-color: transparent;
-      --el-table-header-bg-color: var(--default-bg-color);
+      --el-table-header-bg-color: transparent;
 
       :deep(th.el-table__cell) {
         height: 42px;
@@ -198,7 +201,7 @@
         font-size: 13px;
         font-weight: 600;
         color: var(--art-gray-500);
-        background-color: var(--default-bg-color) !important;
+        background-color: transparent !important;
         border-bottom: 1px solid var(--art-card-border);
       }
 
@@ -226,9 +229,28 @@
         padding-right: 32px;
       }
 
-      :deep(.el-table-fixed-column--left),
-      :deep(.el-table-fixed-column--right) {
+      // 横向滚动时固定列要盖住下方内容；表头底色来自行内样式，需要提高优先级
+      :deep(td.el-table-fixed-column--left),
+      :deep(td.el-table-fixed-column--right) {
         background-color: var(--default-bg-color);
+      }
+
+      :deep(th.el-table__cell.el-table-fixed-column--left),
+      :deep(th.el-table__cell.el-table-fixed-column--right) {
+        background-color: var(--default-bg-color) !important;
+      }
+
+      // 没有横向滚动时直接透出底色
+      &.is-scrolling-none {
+        :deep(td.el-table-fixed-column--left),
+        :deep(td.el-table-fixed-column--right) {
+          background-color: transparent;
+        }
+
+        :deep(th.el-table__cell.el-table-fixed-column--left),
+        :deep(th.el-table__cell.el-table-fixed-column--right) {
+          background-color: transparent !important;
+        }
       }
     }
 

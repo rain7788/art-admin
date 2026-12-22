@@ -1,4 +1,4 @@
-<!-- 角色管理页面（Obsidian Precision · 全幅无框 + 即时筛选 + 权限右侧抽屉） -->
+<!-- 角色管理页面（Obsidian Precision · 全幅无框 + 组合查询 + 权限右侧抽屉） -->
 <template>
   <div class="role-page obs-list-page">
     <header class="obs-list-head">
@@ -17,14 +17,21 @@
       </div>
     </header>
 
-    <div class="obs-filter-bar">
+    <ArtFilterBar
+      searchable
+      :active="hasFilter"
+      :pending="hasPending"
+      @search="applySearch"
+      @clear="resetAllFilters"
+    >
       <ElInput
         v-model.trim="searchForm.name"
+        :class="{ 'is-on': searchParams.name }"
         placeholder="搜索角色名称"
         clearable
         style="width: 13.75rem"
-        @input="searchLater"
         @keyup.enter="applySearch"
+        @clear="applySearch"
       >
         <template #prefix>
           <ArtSvgIcon icon="ri:search-line" class="text-sm text-g-500" />
@@ -32,22 +39,21 @@
       </ElInput>
       <ElInput
         v-model.trim="searchForm.code"
+        :class="{ 'is-on': searchParams.code }"
         placeholder="角色编码"
         clearable
         style="width: 9.375rem"
-        @input="searchLater"
         @keyup.enter="applySearch"
+        @clear="applySearch"
       />
       <ElSegmented
         v-if="statusOptions.length"
         v-model="statusFilter"
+        :class="{ 'is-on': searchForm.status !== undefined }"
         :options="[{ label: '全部', value: 'all' }, ...statusOptions]"
         @change="applySearch"
       />
-      <button v-if="hasFilter" type="button" class="obs-filter-clear" @click="resetAllFilters">
-        清除筛选
-      </button>
-    </div>
+    </ArtFilterBar>
 
     <!-- 全幅无框表格 -->
     <ArtTable
@@ -78,6 +84,7 @@
 </template>
 
 <script setup lang="ts">
+  import ArtFilterBar from '@/components/core/forms/art-filter-bar/index.vue'
   import { ButtonMoreItem } from '@/components/core/forms/art-button-more/index.vue'
   import { useTable } from '@/hooks/core/useTable'
   import { fetchGetRoleList, fetchDeleteRole } from '@/api/system-manage'
@@ -225,8 +232,10 @@
 
   const hasFilter = computed(() => Object.values(searchForm.value).some((v) => v || v === 0))
 
-  /** 边输入边筛选 */
-  const searchLater = useDebounceFn(() => applySearch(), 300)
+  /** 输入框内容与当前结果的条件不一致，提醒点查询 */
+  const hasPending = computed(() =>
+    (['name', 'code'] as const).some((k) => (searchForm.value[k] || '') !== (searchParams[k] || ''))
+  )
 
   const applySearch = () => {
     Object.assign(searchParams, {

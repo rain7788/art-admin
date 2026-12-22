@@ -27,6 +27,11 @@
     border-right: 1px solid var(--art-card-border) !important;
     transition: width 0.25s;
 
+    // 与右侧菜单共用整窗背景光
+    @media only screen and (width > 800px) {
+      background: transparent !important;
+    }
+
     .logo {
       margin: auto;
       margin-top: 12px;

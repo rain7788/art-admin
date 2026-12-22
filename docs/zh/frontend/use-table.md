@@ -132,6 +132,51 @@ function handleReset() {
 }
 ```
 
+## 筛选栏
+
+`ArtFilterBar` 放在列表标题下方。一行放得下时展示全部条件，放不下时自动收成一行，点“更多”展开，所以常用条件要排在前面。
+
+```vue
+<ArtFilterBar
+  searchable
+  :active="hasFilter"
+  :pending="hasPending"
+  @search="applySearch"
+  @clear="resetAllFilters"
+>
+  <ElInput
+    v-model.trim="searchForm.name"
+    :class="{ 'is-on': searchParams.name }"
+    clearable
+    @keyup.enter="applySearch"
+    @clear="applySearch"
+  />
+  <ElSelect
+    v-model="searchForm.level"
+    :class="{ 'is-on': searchParams.level }"
+    clearable
+    @change="applySearch"
+  >
+    <!-- ElOption -->
+  </ElSelect>
+</ArtFilterBar>
+```
+
+| 属性 / 事件 | 说明 |
+| --- | --- |
+| `active` | 是否有条件，决定是否显示“清除筛选” |
+| `searchable` | 显示“查询”按钮，用于有多个输入框的页面 |
+| `pending` | 有输入尚未查询，“查询”按钮变为实色 |
+| `@search` / `@clear` | 点击“查询” / “清除筛选” |
+
+生效时机按控件区分：
+
+- 下拉、日期和状态切换：选完立即查询。
+- 多个输入框：点“查询”或按回车后再查询，避免输入过程中反复请求。
+- 只有一个搜索框：可用 `useDebounceFn` 边输边查，不需要 `searchable`。
+
+条件生效后给控件加 `is-on` 类，控件会变色，收起时也会计入“更多”旁的数字。判断时使用 `searchParams`，不要用尚未查询的表单值。
+
 ## 列动态控制
 
 ```ts

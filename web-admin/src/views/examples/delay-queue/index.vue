@@ -327,6 +327,12 @@ foreach (var msg in messages)
     }
   }
 
+  .lab-preview-table {
+    --el-table-bg-color: transparent;
+    --el-table-tr-bg-color: transparent;
+    --el-table-header-bg-color: transparent;
+  }
+
   .lab-ribbon {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

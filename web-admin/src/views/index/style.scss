@@ -15,8 +15,10 @@
     flex-direction: column;
     min-width: 0;
     height: 100vh;
-    // 顶部与侧栏共用整窗背景光，到数据区收成纯色
-    background: linear-gradient(180deg, transparent, var(--default-bg-color) 192px);
+    // 顶部与侧栏共用整窗背景光，到数据区收成浅底色，底部留一点余光
+    background:
+      var(--art-canvas-glow),
+      linear-gradient(180deg, transparent, var(--default-bg-color) 192px);
 
     #app-header {
       position: relative;

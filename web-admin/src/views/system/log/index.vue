@@ -1,4 +1,4 @@
-<!-- 系统日志管理页面（Obsidian Precision · 全幅无框 + 即时筛选 + 右侧详情抽屉） -->
+<!-- 系统日志管理页面（Obsidian Precision · 全幅无框 + 组合查询 + 右侧详情抽屉） -->
 <template>
   <div class="log-page obs-list-page">
     <header class="obs-list-head">
@@ -15,7 +15,13 @@
       </div>
     </header>
 
-    <div class="obs-filter-bar">
+    <ArtFilterBar
+      searchable
+      :active="hasFilter"
+      :pending="hasPending"
+      @search="applySearch"
+      @clear="resetAllFilters"
+    >
       <ElDatePicker
         v-model="queryDate"
         type="date"
@@ -26,11 +32,12 @@
       />
       <ElInput
         v-model.trim="searchForm.keyword"
+        :class="{ 'is-on': searchParams.keyword }"
         placeholder="搜索消息关键字"
         clearable
-        style="width: 13.125rem"
-        @input="searchLater"
+        style="width: 12.5rem"
         @keyup.enter="applySearch"
+        @clear="applySearch"
       >
         <template #prefix>
           <ArtSvgIcon icon="ri:search-line" class="text-sm text-g-500" />
@@ -41,7 +48,7 @@
         placeholder="全部级别"
         clearable
         style="width: 7.5rem"
-        :class="{ 'is-on': searchForm.level }"
+        :class="{ 'is-on': searchParams.level }"
         @change="applySearch"
       >
         <ElOption
@@ -56,31 +63,30 @@
         placeholder="全部状态码"
         clearable
         style="width: 8.125rem"
-        :class="{ 'is-on': searchForm.statusCode }"
+        :class="{ 'is-on': searchParams.statusCode }"
         @change="applySearch"
       >
         <ElOption v-for="code in statusCodePresets" :key="code" :label="code" :value="code" />
       </ElSelect>
       <ElInput
         v-model.trim="searchForm.requestPath"
+        :class="{ 'is-on': searchParams.requestPath }"
         placeholder="请求路径"
         clearable
-        style="width: 11.25rem"
-        @input="searchLater"
+        style="width: 10rem"
         @keyup.enter="applySearch"
+        @clear="applySearch"
       />
-      <!-- 后端按完整 IP 精确匹配，输完再筛选 -->
       <ElInput
         v-model.trim="searchForm.ipAddress"
+        :class="{ 'is-on': searchParams.ipAddress }"
         placeholder="完整 IP 地址"
         clearable
         style="width: 8.75rem"
-        @change="applySearch"
+        @keyup.enter="applySearch"
+        @clear="applySearch"
       />
-      <button v-if="hasFilter" type="button" class="obs-filter-clear" @click="resetAllFilters">
-        清除筛选
-      </button>
-    </div>
+    </ArtFilterBar>
 
     <!-- 全幅无框日志表（支持点击整行展开右侧详情抽屉） -->
     <ArtTable
@@ -102,6 +108,7 @@
 </template>
 
 <script setup lang="ts">
+  import ArtFilterBar from '@/components/core/forms/art-filter-bar/index.vue'
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
   import { useTable } from '@/hooks/core/useTable'
   import { fetchLogList, type SysLogItem, type SysLogListRequest } from '@/api/system-log'
@@ -286,8 +293,12 @@
 
   const hasFilter = computed(() => Object.values(searchForm.value).some((v) => v || v === 0))
 
-  /** 边输入边筛选 */
-  const searchLater = useDebounceFn(() => applySearch(), 300)
+  /** 输入框内容与当前结果的条件不一致，提醒点查询 */
+  const hasPending = computed(() =>
+    (['keyword', 'requestPath', 'ipAddress'] as const).some(
+      (k) => (searchForm.value[k] || '') !== (searchParams[k] || '')
+    )
+  )
 
   const applySearch = () => {
     Object.assign(searchParams, {
@@ -383,7 +394,7 @@
     }
 
     :deep(.el-table__body tr.is-error-row.is-error-row > td.el-table__cell) {
-      background: color-mix(in srgb, var(--art-danger) 6%, var(--default-bg-color)) !important;
+      background: color-mix(in srgb, var(--art-danger) 6%, var(--default-box-color)) !important;
     }
 
     :deep(.is-error-row > td:first-child) {

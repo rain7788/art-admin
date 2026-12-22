@@ -443,7 +443,7 @@
     &::after {
       background:
         linear-gradient(90deg, rgb(244 252 251 / 88%), rgb(244 252 251 / 40%) 40%, transparent 66%),
-        linear-gradient(0deg, #fff, rgb(255 255 255 / 0%) 30%);
+        linear-gradient(0deg, var(--default-bg-color), transparent 30%);
     }
 
     .obs-hero-sub {

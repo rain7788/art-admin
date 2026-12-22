@@ -31,7 +31,7 @@ Art Admin 是一个 **AI 友好的全栈后台管理框架**，基于 **.NET 10 
 
 ### 轻量现代管理端
 
-前端基于 Vue 3 + TypeScript + Element Plus + TailwindCSS 4 打造 **松林青石（Nordic Emerald Slate）全幅发丝线工作台**（自动跟随系统深浅色），零冗余模板负担，内置真实后端遥测总览指挥舱、Code-First 三层静态分组导航、直接可见的即时筛选、右侧贴边抽屉与前端发版无感更新检测。
+前端基于 Vue 3 + TypeScript + Element Plus + TailwindCSS 4 打造 **松林青石（Nordic Emerald Slate）全幅发丝线工作台**（自动跟随系统深浅色），零冗余模板负担，内置真实后端遥测总览指挥舱、Code-First 三层静态分组导航、自适应收起的筛选栏、右侧贴边抽屉与前端发版无感更新检测。
 
 ### 多端 API 支持
 

@@ -14,7 +14,7 @@
 | 场景 | 必须使用 | 参考实现 |
 | --- | --- | --- |
 | 分页列表 | `useTable + ArtTable` + `.obs-list-page` 全幅无框布局 | `views/system/user/index.vue`、`views/system/log/index.vue` |
-| 搜索与筛选 | 标题下方 `.obs-filter-bar`，条件直接可见、改动即时生效；状态类用 `ElSegmented`，有条件时显示 `.obs-filter-clear` + `useTable.searchParams` | `views/system/user/index.vue`、`views/system/log/index.vue` |
+| 搜索与筛选 | 标题下方 `ArtFilterBar` + `useTable.searchParams`；下拉、日期、状态切换选完即查，多个输入框加 `searchable` 点“查询”或回车再查，单个搜索框可边输边查 | `views/system/user/index.vue`（单搜索框）、`views/system/log/index.vue`（多条件） |
 | 树表/无分页表格 | `ArtTable + useTableColumns` | `views/system/menu/index.vue` |
 | 行操作 | `ArtButtonTable` 或 `ArtButtonMore` | `views/system/user/index.vue`、`views/system/role/index.vue` |
 | CRUD 弹窗 | `ElDialog + ElForm` | `views/system/user/modules/user-dialog.vue`、`views/system/menu/modules/menu-dialog.vue` |

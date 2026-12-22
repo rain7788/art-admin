@@ -17,9 +17,10 @@
       </div>
     </header>
 
-    <div class="obs-filter-bar">
+    <ArtFilterBar :active="hasFilter" @clear="resetAllFilters">
       <ElInput
         v-model.trim="searchForm.keyword"
+        :class="{ 'is-on': searchParams.keyword }"
         placeholder="搜索用户名、姓名或手机号"
         clearable
         style="width: 16.25rem"
@@ -33,13 +34,11 @@
       <ElSegmented
         v-if="statusOptions.length"
         v-model="statusFilter"
+        :class="{ 'is-on': searchForm.status !== undefined }"
         :options="[{ label: '全部', value: 'all' }, ...statusOptions]"
         @change="applySearch"
       />
-      <button v-if="hasFilter" type="button" class="obs-filter-clear" @click="resetAllFilters">
-        清除筛选
-      </button>
-    </div>
+    </ArtFilterBar>
 
     <!-- 全幅无框表格 -->
     <ArtTable
@@ -63,6 +62,7 @@
 </template>
 
 <script setup lang="ts">
+  import ArtFilterBar from '@/components/core/forms/art-filter-bar/index.vue'
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
   import { useTable } from '@/hooks/core/useTable'
   import { fetchGetUserList, fetchDeleteUser } from '@/api/system-manage'

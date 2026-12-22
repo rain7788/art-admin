@@ -104,3 +104,48 @@ async function handleDelete(row) {
 { total: 100, data: [...] }     // ✅
 { count: 100, records: [...] }  // ✅
 ```
+
+## Filter Bar
+
+Place `ArtFilterBar` below the list title. It shows every filter when they fit on one line. Otherwise it collapses to one line with a “更多” (More) button, so put the most used filters first.
+
+```vue
+<ArtFilterBar
+  searchable
+  :active="hasFilter"
+  :pending="hasPending"
+  @search="applySearch"
+  @clear="resetAllFilters"
+>
+  <ElInput
+    v-model.trim="searchForm.name"
+    :class="{ 'is-on': searchParams.name }"
+    clearable
+    @keyup.enter="applySearch"
+    @clear="applySearch"
+  />
+  <ElSelect
+    v-model="searchForm.level"
+    :class="{ 'is-on': searchParams.level }"
+    clearable
+    @change="applySearch"
+  >
+    <!-- ElOption -->
+  </ElSelect>
+</ArtFilterBar>
+```
+
+| Prop / Event | Description |
+| --- | --- |
+| `active` | Whether any filter is set, which controls the clear button |
+| `searchable` | Shows the search button, for pages with more than one text input |
+| `pending` | Some input has not been searched yet, which turns the search button solid |
+| `@search` / `@clear` | The search or clear button was clicked |
+
+When a filter applies depends on the control:
+
+- Selects, dates, and status switches: apply as soon as a value is picked.
+- Several text inputs: apply on the search button or Enter, to avoid repeated requests while typing.
+- A single search box: can search while typing with `useDebounceFn`, without `searchable`.
+
+Add the `is-on` class to a control once its filter is applied. The control is then highlighted, and it counts toward the number next to “更多” when collapsed. Check `searchParams` for this, not form values that have not been searched yet.

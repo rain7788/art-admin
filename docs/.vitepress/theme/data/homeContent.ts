@@ -334,7 +334,7 @@ export const homeContent: Record<LocaleKey, HomeLocaleContent> = {
         tag: 'NORDIC EMERALD SLATE',
         title: '松林青石全幅工作台',
         details:
-          '轻量化自研全幅无框发丝线中后台界面，基于 Vue 3、Element Plus 与 TailwindCSS 4 构建。内置真实遥测总览指挥舱、Code-First 菜单编排、即时筛选与发版无感更新能力。',
+          '轻量化自研全幅无框发丝线中后台界面，基于 Vue 3、Element Plus 与 TailwindCSS 4 构建。内置真实遥测总览指挥舱、Code-First 菜单编排、自适应筛选栏与发版无感更新能力。',
         demoLabel: '在线体验（Demo 只读保护）',
         demoAccount: 'admin / 123456',
         linkText: '打开管理后台',
@@ -595,7 +595,7 @@ export const homeContent: Record<LocaleKey, HomeLocaleContent> = {
         tag: 'NORDIC EMERALD SLATE',
         title: 'Full-Bleed Admin Workspace',
         details:
-          'Lightweight full-bleed hairline admin UI built with Vue 3, Element Plus, and TailwindCSS 4. Features a live engineering cockpit, Code-First menu orchestration, instant filters, and seamless release updates.',
+          'Lightweight full-bleed hairline admin UI built with Vue 3, Element Plus, and TailwindCSS 4. Features a live engineering cockpit, Code-First menu orchestration, an adaptive filter bar, and seamless release updates.',
         demoLabel: 'Live Sandbox (Read-Only Demo Mode)',
         demoAccount: 'admin / 123456',
         linkText: 'Launch Live Demo',
