@@ -4,8 +4,8 @@
     class="art-titlebar-shell w-full backdrop-blur-md bg-[var(--art-glass-bg)] border-b border-[var(--art-card-border)]"
     :class="[tabStyle === 'tab-card' || tabStyle === 'tab-google' ? 'mb-1' : '']"
   >
-    <div class="relative box-border flex-b h-[46px] leading-[46px] select-none px-8 max-sm:px-4">
-      <div class="flex-c flex-1 min-w-0 leading-[46px]" style="display: flex">
+    <div class="relative box-border flex-b h-[54px] leading-[54px] select-none px-8 max-sm:px-4">
+      <div class="flex-c flex-1 min-w-0 leading-[54px]" style="display: flex">
         <!-- 系统信息  -->
         <div class="flex-c c-p" @click="toHome" v-if="isTopMenu">
           <ArtLogo class="pl-2" />
@@ -23,7 +23,7 @@
         <ArtIconButton
           v-if="isLeftMenu && shouldShowMenuButton"
           icon="ri:sidebar-fold-line"
-          class="!size-7 !text-[15px] mr-2.5 -ml-1 text-g-500 hover:text-g-900"
+          class="!size-7 !text-[16px] mr-2.5 -ml-1 text-g-500 hover:text-g-900"
           :title="menuOpen ? '收起侧边栏' : '展开侧边栏'"
           @click="visibleMenu"
         />
@@ -43,7 +43,7 @@
       <div class="flex-c gap-1.5">
         <!-- 服务健康脉冲胶囊 -->
         <div
-          class="hidden lg:inline-flex items-center gap-1.5 h-6 px-2.5 mr-1 rounded-full text-[11.5px] font-medium"
+          class="hidden lg:inline-flex items-center gap-1.5 h-6 px-2.5 mr-1 rounded-full text-[13px] font-medium"
           :class="
             healthState === 'degraded' ? 'bg-danger/12 text-danger' : 'bg-success/12 text-success'
           "
@@ -59,7 +59,7 @@
         <!-- Swagger API 文档快捷入口 -->
         <ArtIconButton
           icon="ri:code-s-slash-line"
-          class="!size-7.5 !text-[16px] max-md:!hidden"
+          class="!size-7.5 !text-[17px] max-md:!hidden"
           title="Swagger API 文档"
           @click="openSwaggerDocs"
         />
@@ -79,16 +79,16 @@
           <div
             class="flex-c h-4.5 px-1.5 text-g-500/90 bg-box border border-[var(--default-border)] rounded"
           >
-            <ArtSvgIcon v-if="isWindows" icon="ri:keyboard-box-line" class="text-[11px]" />
-            <ArtSvgIcon v-else icon="ri:command-fill" class="text-[10px]" />
-            <span class="art-mono ml-0.5 text-[10px]">K</span>
+            <ArtSvgIcon v-if="isWindows" icon="ri:keyboard-box-line" class="text-[12px]" />
+            <ArtSvgIcon v-else icon="ri:command-fill" class="text-[12px]" />
+            <span class="art-mono ml-0.5 text-[12px]">K</span>
           </div>
         </div>
 
         <!-- 主题切换按钮 -->
         <ArtIconButton
           v-if="shouldShowThemeToggle"
-          class="!size-7 !text-[15px]"
+          class="!size-7 !text-[16px]"
           :title="isDark ? '切换亮色模式' : '切换暗色模式'"
           @click="themeAnimation"
           :icon="isDark ? 'ri:sun-line' : 'ri:moon-line'"
@@ -96,12 +96,17 @@
 
         <!-- 设置按钮 -->
         <div v-if="shouldShowSettings">
-          <ElPopover :visible="showSettingGuide" placement="bottom-start" :width="190" :offset="0">
+          <ElPopover
+            :visible="showSettingGuide"
+            placement="bottom-start"
+            width="11.875rem"
+            :offset="0"
+          >
             <template #reference>
               <div class="flex-cc">
                 <ArtIconButton
                   icon="ri:settings-3-line"
-                  class="setting-btn !size-7 !text-[15px]"
+                  class="setting-btn !size-7 !text-[16px]"
                   title="界面设置"
                   @click="openSetting"
                 />

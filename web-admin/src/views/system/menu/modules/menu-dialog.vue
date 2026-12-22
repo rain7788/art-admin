@@ -3,7 +3,7 @@
   <ElDialog
     title="编排菜单"
     :model-value="visible"
-    width="540px"
+    width="33.75rem"
     align-center
     class="menu-dialog"
     @update:model-value="handleCancel"
@@ -25,7 +25,7 @@
       </div>
     </div>
 
-    <ElForm ref="formRef" :model="form" :rules="rules" label-width="84px">
+    <ElForm ref="formRef" :model="form" :rules="rules" label-width="5.25rem">
       <ElFormItem label="菜单名称" prop="name">
         <ElInput v-model.trim="form.name" placeholder="输入显示名称" maxlength="20" />
       </ElFormItem>
@@ -262,7 +262,7 @@
     display: flex;
     gap: 12px;
     align-items: center;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .contract-key {

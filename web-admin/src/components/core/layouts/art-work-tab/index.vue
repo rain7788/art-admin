@@ -31,7 +31,7 @@
           <span v-if="list.length > 1 && !item.fixedTab"
             class="inline-flex flex-cc relative ml-0.5 p-1 rounded-full tad-200 hover:bg-g-200"
             @click.stop="closeWorktab('current', item.path)">
-            <ArtSvgIcon icon="ri:close-large-fill" class="text-[10px] text-g-600" />
+            <ArtSvgIcon icon="ri:close-large-fill" class="text-[12px] text-g-600" />
           </span>
           <div v-if="tabStyle === 'tab-google'"
             class="line absolute top-0 bottom-0 left-0 w-px h-4 my-auto bg-g-400 transition-opacity duration-150" />

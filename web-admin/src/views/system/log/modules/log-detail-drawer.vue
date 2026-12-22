@@ -257,7 +257,7 @@
     gap: 12px;
 
     .title {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 600;
     }
   }
@@ -293,14 +293,14 @@
       background-color: var(--art-surface-subtle);
       box-shadow: 0 0 0 1px var(--art-card-border) inset;
       font-family: var(--art-font-mono);
-      font-size: 12.5px;
+      font-size: 14px;
     }
 
     &.error-content {
       :deep(.el-textarea__inner) {
         color: var(--el-color-danger);
         font-family: var(--art-font-mono);
-        font-size: 12px;
+        font-size: 13px;
       }
     }
   }
@@ -316,7 +316,7 @@
     pre {
       margin: 0;
       font-family: var(--art-font-mono);
-      font-size: 12px;
+      font-size: 13px;
       line-height: 1.6;
       color: var(--art-gray-800);
       white-space: pre-wrap;

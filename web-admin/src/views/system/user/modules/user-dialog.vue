@@ -2,11 +2,11 @@
   <ElDialog
     v-model="dialogVisible"
     :title="dialogType === 'add' ? '新增用户' : '编辑用户'"
-    width="500px"
+    width="31.25rem"
     align-center
     @close="handleClose"
   >
-    <ElForm ref="formRef" :model="formData" :rules="rules" label-width="80px">
+    <ElForm ref="formRef" :model="formData" :rules="rules" label-width="5rem">
       <ElFormItem label="用户名" prop="username">
         <ElInput
           v-model="formData.username"

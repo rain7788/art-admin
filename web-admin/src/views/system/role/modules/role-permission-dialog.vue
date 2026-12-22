@@ -11,7 +11,7 @@
     <template #header>
       <div class="flex flex-col gap-1">
         <div class="flex-c gap-2">
-          <span class="text-[15px] font-semibold text-g-900">菜单与按钮权限</span>
+          <span class="text-[16px] font-semibold text-g-900">菜单与按钮权限</span>
           <ElTag v-if="roleData?.name" size="small" type="info" effect="plain">
             {{ roleData.name }}
           </ElTag>
@@ -47,12 +47,12 @@
           @check="handleTreeCheck"
         >
           <template #default="{ data }">
-            <div class="flex-c gap-2 text-[13px]">
+            <div class="flex-c gap-2 text-[14px]">
               <span v-if="data.isAuth" class="perm-node-badge">按钮</span>
               <span :class="data.isAuth ? 'text-g-700' : 'text-g-900 font-medium'">
                 {{ data.isAuth ? data.label : data.name || data.label }}
               </span>
-              <span v-if="data.isAuth && data.code" class="art-mono text-[11px] text-g-500">
+              <span v-if="data.isAuth && data.code" class="art-mono text-[12px] text-g-500">
                 {{ data.code }}
               </span>
             </div>
@@ -307,7 +307,7 @@
 
   .perm-mini-btn {
     padding: 4px 8px;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--art-gray-700);
     cursor: pointer;
     background: transparent;
@@ -330,7 +330,7 @@
 
   .perm-node-badge {
     padding: 1px 6px;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 550;
     color: var(--theme-color);
     background: var(--art-el-active-color);

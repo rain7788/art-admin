@@ -18,11 +18,7 @@
             :icon="item.meta.icon"
             class="obs-nav-icon"
           />
-          <ArtSvgIcon
-            v-else-if="level === 1"
-            icon="ri:folder-line"
-            class="obs-nav-icon"
-          />
+          <ArtSvgIcon v-else-if="level === 1" icon="ri:folder-line" class="obs-nav-icon" />
           <span class="obs-nav-label">{{ formatMenuTitle(item.meta.title) }}</span>
         </span>
         <span class="obs-branch-right">
@@ -38,15 +34,17 @@
         </span>
       </button>
 
-      <div v-show="isNodeExpanded(getNodeKey(item))" class="obs-nav-subtree">
-        <ObsNavBranch
-          :items="item.children"
-          :level="level + 1"
-          :active-path="activePath"
-          :expanded-keys="expandedKeys"
-          @toggle="toggleNode"
-          @select="emit('select', $event)"
-        />
+      <div class="obs-nav-collapse" :class="{ 'is-open': isNodeExpanded(getNodeKey(item)) }">
+        <div class="obs-nav-subtree">
+          <ObsNavBranch
+            :items="item.children"
+            :level="level + 1"
+            :active-path="activePath"
+            :expanded-keys="expandedKeys"
+            @toggle="toggleNode"
+            @select="emit('select', $event)"
+          />
+        </div>
       </div>
     </div>
 

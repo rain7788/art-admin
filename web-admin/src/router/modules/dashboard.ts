@@ -16,7 +16,7 @@ export const dashboardRoutes: AppRouteRecord = {
       meta: {
         title: 'menus.dashboard.console',
         icon: 'ri:pulse-line',
-        keepAlive: false,
+        keepAlive: true,
         fixedTab: true
       }
     }

@@ -35,7 +35,11 @@
       ref="handler"
       :style="handlerStyle"
     >
-      <ArtSvgIcon :icon="value ? successIcon : handlerIcon" class="text-g-600"></ArtSvgIcon>
+      <ArtSvgIcon
+        :icon="value ? successIcon : handlerIcon"
+        :class="value ? '' : 'text-g-600'"
+        :style="value ? { color: completedColor } : undefined"
+      ></ArtSvgIcon>
     </div>
   </div>
 </template>
@@ -64,6 +68,8 @@
     progressBarBg?: string
     /** 完成状态背景色 */
     completedBg?: string
+    /** 完成状态文字与图标颜色 */
+    completedColor?: string
     /** 是否圆角 */
     circle?: boolean
     /** 圆角大小 */
@@ -89,7 +95,8 @@
     successText: 'success',
     background: '#eee',
     progressBarBg: '#1385FF',
-    completedBg: '#57D187',
+    completedBg: 'color-mix(in srgb, var(--theme-color) 16%, transparent)',
+    completedColor: 'var(--theme-color)',
     circle: false,
     radius: 'calc(var(--custom-radius) / 3 + 2px)',
     handlerIcon: 'solar:double-alt-arrow-right-linear',
@@ -192,13 +199,12 @@
     document.removeEventListener('touchmove', onTouchMove)
   })
 
-  // 滑块样式计算
-  const handlerStyle = {
-    left: '0',
+  // 滑块样式计算（left 由拖拽逻辑直接控制，不放入响应式样式，避免尺寸变化时被重置）
+  const handlerStyle = computed(() => ({
     width: props.height + 'px',
     height: props.height + 'px',
     background: props.handlerBg
-  }
+  }))
 
   // 主容器样式计算
   const dragVerifyStyle = computed(() => ({
@@ -210,13 +216,13 @@
   }))
 
   // 进度条样式计算
-  const progressBarStyle = {
-    background: props.progressBarBg,
+  const progressBarStyle = computed(() => ({
+    background: props.value ? props.completedBg : props.progressBarBg,
     height: props.height + 'px',
     borderRadius: props.circle
       ? props.height / 2 + 'px 0 0 ' + props.height / 2 + 'px'
       : props.radius
-  }
+  }))
 
   // 文本样式计算
   const textStyle = computed(() => ({
@@ -237,8 +243,7 @@
       state.isMoving = true
       handler.value.style.transition = 'none'
       // 计算拖拽起始位置
-      state.x =
-        (e.pageX || e.touches[0].pageX) - parseInt(handler.value.style.left.replace('px', ''), 10)
+      state.x = (e.pageX || e.touches[0].pageX) - (parseInt(handler.value.style.left, 10) || 0)
     }
     emit('handlerMove')
   }
@@ -302,9 +307,12 @@
     state.isMoving = false
     // 更新样式为成功状态
     progressBar.value.style.background = props.completedBg
+    // 用相对宽度定位，验证通过后窗口缩放也不会错位
+    progressBar.value.style.width = '100%'
+    handler.value.style.left = `calc(100% - ${props.height}px)`
     messageRef.value.style['-webkit-text-fill-color'] = 'unset'
     messageRef.value.style.animation = 'slidetounlock2 2s cubic-bezier(0, 0.2, 1, 1) infinite'
-    messageRef.value.style.color = '#fff'
+    messageRef.value.style.color = props.completedColor
     emit('passCallback')
   }
 
@@ -352,7 +360,7 @@
 
       i {
         padding-left: 0;
-        font-size: 14px;
+        font-size: 15px;
         color: #999;
       }
 

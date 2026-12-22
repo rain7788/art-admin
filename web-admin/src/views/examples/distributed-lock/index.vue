@@ -5,7 +5,8 @@
       <div>
         <h1 class="obs-list-title">分布式锁实验</h1>
         <p class="obs-list-sub">
-          实测 Redis SetNx + Lua 原子释放与看门狗续期：对比 TryLock（即时返回）与 LockAsync（排队等待）。
+          实测 Redis SetNx + Lua 原子释放与看门狗续期：对比 TryLock（即时返回）与
+          LockAsync（排队等待）。
         </p>
       </div>
       <div class="flex-c gap-2">
@@ -64,7 +65,7 @@
               :max="30"
               :step="1"
               controls-position="right"
-              style="width: 124px"
+              style="width: 7.75rem"
             />
             <span class="text-xs text-g-500">持有秒数</span>
             <ElButton type="primary" :loading="tryLocking" @click="handleTryLock">
@@ -89,7 +90,7 @@
               :max="15"
               :step="1"
               controls-position="right"
-              style="width: 112px"
+              style="width: 7rem"
             />
             <span class="text-xs text-g-500">持有(s)</span>
             <ElInputNumber
@@ -98,7 +99,7 @@
               :max="30"
               :step="1"
               controls-position="right"
-              style="width: 112px"
+              style="width: 7rem"
             />
             <span class="text-xs text-g-500">超时(s)</span>
             <ElButton :loading="waitLocking" @click="handleWaitLock">LockAsync 等待获取</ElButton>
@@ -146,7 +147,9 @@
             </button>
           </div>
           <div class="lab-terminal art-mono">
-            <div v-if="!logs.length" class="text-g-500">待命：触发上方任一操作查看 Redis 锁回执…</div>
+            <div v-if="!logs.length" class="text-g-500"
+              >待命：触发上方任一操作查看 Redis 锁回执…</div
+            >
             <div
               v-for="(line, idx) in logs"
               :key="idx"
@@ -169,7 +172,9 @@
 
         <div class="mb-5">
           <div class="text-xs font-medium text-g-700 mb-2">TryLock（立即返回）</div>
-          <pre class="lab-code art-mono"><code>using var locker = _cache.TryLock("my-resource", timeoutSeconds: 30);
+          <pre
+            class="lab-code art-mono"
+          ><code>using var locker = _cache.TryLock("my-resource", timeoutSeconds: 30);
 if (locker == null)
     throw new BadRequestException("操作正在进行中，请稍后再试");
 
@@ -297,7 +302,9 @@ await DoSomethingAsync();</code></pre>
           }))
         )
       )
-      results.forEach((r, i) => appendLog(`并发 TryLock #${i + 1}: ${r.message}`, Boolean(r.acquired)))
+      results.forEach((r, i) =>
+        appendLog(`并发 TryLock #${i + 1}: ${r.message}`, Boolean(r.acquired))
+      )
       await refreshStatus()
     } finally {
       concurrentTryLocking.value = false
@@ -363,7 +370,7 @@ await DoSomethingAsync();</code></pre>
   }
 
   .lab-ribbon-label {
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--art-gray-500);
   }
 
@@ -401,7 +408,7 @@ await DoSomethingAsync();</code></pre>
 
   .lab-tag {
     padding: 2px 6px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--theme-color);
     background: var(--art-el-active-color);
@@ -410,14 +417,14 @@ await DoSomethingAsync();</code></pre>
 
   .lab-block-title {
     margin: 0;
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 620;
     color: var(--art-gray-900);
   }
 
   .lab-block-desc {
     margin: 0 0 12px;
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--art-gray-600);
   }
 
@@ -426,7 +433,7 @@ await DoSomethingAsync();</code></pre>
     max-height: 220px;
     padding: 12px 14px;
     overflow-y: auto;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.65;
     background: var(--art-surface-subtle);
     border: 1px solid var(--art-card-border);
@@ -437,7 +444,7 @@ await DoSomethingAsync();</code></pre>
     padding: 12px 14px;
     margin: 0;
     overflow-x: auto;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.6;
     color: var(--art-gray-800);
     background: var(--art-surface-subtle);
@@ -456,7 +463,7 @@ await DoSomethingAsync();</code></pre>
     gap: 12px;
     align-items: baseline;
     padding: 10px 0;
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--art-gray-600);
     border-bottom: 1px solid var(--art-card-border);
   }

@@ -24,7 +24,9 @@
       </div>
       <div class="lab-ribbon-cell">
         <div class="lab-ribbon-label">已到期（待消费）</div>
-        <div class="art-mono text-2xl font-semibold text-danger mt-1.5">{{ status.readyCount }}</div>
+        <div class="art-mono text-2xl font-semibold text-danger mt-1.5">{{
+          status.readyCount
+        }}</div>
       </div>
       <div class="lab-ribbon-cell">
         <div class="lab-ribbon-label">等待到期</div>
@@ -53,7 +55,7 @@
             <ElInput
               v-model="messageInput"
               placeholder="消息负载，如：order:timeout:9001"
-              style="width: 260px"
+              style="width: 16.25rem"
               @keyup.enter="handleEnqueue"
             />
             <ElInputNumber
@@ -62,7 +64,7 @@
               :max="300"
               :step="5"
               controls-position="right"
-              style="width: 112px"
+              style="width: 7rem"
             />
             <span class="text-xs text-g-500">秒后到期</span>
             <ElButton type="primary" :loading="sending" @click="handleEnqueue">投递</ElButton>
@@ -143,12 +145,16 @@
       <div class="lab-col">
         <div class="mb-4">
           <h3 class="text-sm font-semibold text-g-900">后端 C# 调用参考</h3>
-          <p class="text-xs text-g-500 mt-1">ZRANGEBYSCORE + ZREM 封装在单次 Lua 脚本中，多节点并发安全</p>
+          <p class="text-xs text-g-500 mt-1"
+            >ZRANGEBYSCORE + ZREM 封装在单次 Lua 脚本中，多节点并发安全</p
+          >
         </div>
 
         <div class="mb-5">
           <div class="text-xs font-medium text-g-700 mb-2">投递延迟消息</div>
-          <pre class="lab-code art-mono"><code>_cache.DelayQueuePublish("order:timeout", orderId, TimeSpan.FromSeconds(10));
+          <pre
+            class="lab-code art-mono"
+          ><code>_cache.DelayQueuePublish("order:timeout", orderId, TimeSpan.FromSeconds(10));
 
 _cache.DelayQueuePublishBatch(
     "notify:batch", messages, TimeSpan.FromMinutes(5), overwrite: false);</code></pre>
@@ -156,7 +162,9 @@ _cache.DelayQueuePublishBatch(
 
         <div class="mb-5">
           <div class="text-xs font-medium text-g-700 mb-2">原子消费到期消息</div>
-          <pre class="lab-code art-mono"><code>var messages = _cache.DelayQueueConsume("order:timeout", maxCount: 20);
+          <pre
+            class="lab-code art-mono"
+          ><code>var messages = _cache.DelayQueueConsume("order:timeout", maxCount: 20);
 foreach (var msg in messages)
 {
     await CloseTimeoutOrder(msg);
@@ -336,7 +344,7 @@ foreach (var msg in messages)
   }
 
   .lab-ribbon-label {
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--art-gray-500);
   }
 
@@ -373,7 +381,7 @@ foreach (var msg in messages)
 
   .lab-tag {
     padding: 2px 6px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--theme-color);
     background: var(--art-el-active-color);
@@ -382,14 +390,14 @@ foreach (var msg in messages)
 
   .lab-block-title {
     margin: 0;
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 620;
     color: var(--art-gray-900);
   }
 
   .lab-empty {
     padding: 28px 16px;
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--art-gray-500);
     text-align: center;
     background: var(--art-surface-subtle);
@@ -401,7 +409,7 @@ foreach (var msg in messages)
     padding: 12px 14px;
     margin: 0;
     overflow-x: auto;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.6;
     color: var(--art-gray-800);
     background: var(--art-surface-subtle);
@@ -420,7 +428,7 @@ foreach (var msg in messages)
     gap: 12px;
     align-items: baseline;
     padding: 10px 0;
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--art-gray-600);
     border-bottom: 1px solid var(--art-card-border);
   }

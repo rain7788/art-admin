@@ -1,7 +1,7 @@
 <!-- 修改密码弹窗 -->
 <template>
-    <ElDialog v-model="visible" title="修改密码" width="450px" :close-on-click-modal="false" @closed="handleClosed">
-        <ElForm ref="formRef" :model="form" :rules="rules" label-width="100px" label-position="right">
+    <ElDialog v-model="visible" title="修改密码" width="28.125rem" append-to-body :close-on-click-modal="false" @closed="handleClosed">
+        <ElForm ref="formRef" :model="form" :rules="rules" label-width="6.25rem" label-position="right">
             <ElFormItem label="当前密码" prop="oldPassword">
                 <ElInput v-model="form.oldPassword" type="password" placeholder="请输入当前密码" show-password clearable />
             </ElFormItem>

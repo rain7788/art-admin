@@ -5,7 +5,7 @@
   --main-color: var(--el-color-primary);
   --el-color-white: #ffffff !important;
   --el-font-weight-primary: 500 !important;
-  --el-component-custom-height: 32px !important;
+  --el-component-custom-height: 36px !important;
   --el-component-size: var(--el-component-custom-height) !important;
 
   // 边框、按钮圆角（精修至 macOS 桌面应用比例）
@@ -40,12 +40,12 @@ html.dark .el-card {
   & {
     --el-pagination-button-width: 28px !important;
     --el-pagination-button-height: var(--el-pagination-button-width) !important;
-    --el-pagination-font-size: 12.5px !important;
+    --el-pagination-font-size: 14px !important;
   }
 
   .el-select--default .el-select__wrapper {
     min-height: 28px !important;
-    font-size: 12.5px !important;
+    font-size: 14px !important;
   }
 
   .el-pagination__jump .el-input {
@@ -149,7 +149,7 @@ html.dark .el-card {
 
 .el-dialog__header {
   .el-dialog__title {
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 600;
     letter-spacing: -0.01em;
   }
@@ -194,7 +194,7 @@ html.dark .el-card {
     0 9px 28px 8px rgba(0, 0, 0, 0.05) !important;
 
   p {
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 
@@ -258,9 +258,9 @@ html.dark .el-card {
   }
 }
 
-// 修改 el-button 样式（精巧 32px 高度 + 区分主次层级 + 按压微缩反馈）
+// 修改 el-button 样式（36px 高度 + 区分主次层级 + 按压微缩反馈）
 .el-button {
-  font-size: 13px !important;
+  font-size: 14px !important;
   transition:
     background-color 0.16s ease,
     border-color 0.16s ease,
@@ -335,7 +335,7 @@ html.dark .el-card {
   .el-segmented__item {
     min-height: 24px !important;
     padding: 0 11px !important;
-    font-size: 12.5px !important;
+    font-size: 14px !important;
     border-radius: 6px !important;
   }
 
@@ -366,7 +366,7 @@ html.dark .el-card {
 
 // 修改 el-tag 样式（Obsidian 轻透低饱和徽章）
 .el-tag {
-  font-size: 11.5px !important;
+  font-size: 13px !important;
   font-weight: 550;
   border-radius: 6px !important;
   transition: all 0s !important;
@@ -494,7 +494,7 @@ html.dark .el-card {
 }
 
 .el-notification .el-notification__icon {
-  font-size: 22px !important;
+  font-size: 26px !important;
 }
 
 // 修改 el-message-box 样式
@@ -695,4 +695,14 @@ html.dark .el-card {
   .el-input-number__increase {
     height: calc((var(--el-component-size) / 2)) !important;
   }
+}
+
+// 紧凑表格仅收紧行距，字号与正文保持可读
+.el-table--small {
+  font-size: 14px;
+}
+
+// 描述列表标签底色跟随青石灰阶
+.el-descriptions__label.el-descriptions__cell.is-bordered-label {
+  background: var(--art-gray-100);
 }

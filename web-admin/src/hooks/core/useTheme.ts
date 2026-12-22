@@ -32,7 +32,7 @@
  */
 
 import { useSettingStore } from '@/store/modules/setting'
-import { SystemThemeEnum } from '@/enums/appEnum'
+import { SystemThemeEnum, MenuThemeEnum } from '@/enums/appEnum'
 import AppConfig from '@/config'
 import { SystemThemeTypes } from '@/types/store'
 import { getDarkColor, getLightColor, setElementThemeColor } from '@/utils/ui'
@@ -137,6 +137,7 @@ export function useTheme() {
  */
 const LEGACY_DEFAULT_THEME_COLORS = ['#5D87FF', '#2563EB', '#6366F1', '#4F46E5']
 const OBSIDIAN_MIGRATION_KEY = 'art-obsidian-precision-v1'
+const STARFIELD_MIGRATION_KEY = 'art-starfield-v1'
 
 export function initializeTheme() {
   const settingStore = useSettingStore()
@@ -149,8 +150,17 @@ export function initializeTheme() {
   try {
     if (!localStorage.getItem(OBSIDIAN_MIGRATION_KEY)) {
       settingStore.showWorkTab = false
-      settingStore.menuOpenWidth = 228
+      settingStore.menuOpenWidth = 248
       localStorage.setItem(OBSIDIAN_MIGRATION_KEY, '1')
+    }
+    // 升级到星空主题时仅执行一次，之后以用户在设置中的选择为准
+    if (!localStorage.getItem(STARFIELD_MIGRATION_KEY)) {
+      settingStore.switchMenuStyles(MenuThemeEnum.DARK)
+      // 字号上调后，仍为旧默认宽度的侧栏同步加宽
+      if (settingStore.menuOpenWidth === 228) settingStore.menuOpenWidth = 248
+      // 旧默认的横移切页会让文字来回错位
+      if (settingStore.pageTransition === 'slide-left') settingStore.setPageTransition('fade')
+      localStorage.setItem(STARFIELD_MIGRATION_KEY, '1')
     }
   } catch {
     // 隐私模式忽略

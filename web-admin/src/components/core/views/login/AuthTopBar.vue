@@ -58,7 +58,7 @@
         </template>
       </ElDropdown>
       <div
-        v-if="shouldShowThemeToggle"
+        v-if="shouldShowThemeToggle && !hideThemeToggle"
         class="btn theme-btn h-8 w-8 c-p flex-cc tad-300"
         @click="themeAnimation"
       >
@@ -86,6 +86,8 @@
   withDefaults(
     defineProps<{
       hideMobileLogo?: boolean
+      /** 固定场景的页面不受明暗主题影响，可隐藏切换按钮 */
+      hideThemeToggle?: boolean
     }>(),
     {
       hideMobileLogo: false

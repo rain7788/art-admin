@@ -11,6 +11,22 @@ import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import tailwindcss from '@tailwindcss/vite'
 // import { visualizer } from 'rollup-plugin-visualizer'
 
+/**
+ * 样式中的 px 统一转为 rem（含 Element Plus），使字号、控件与间距随根字号等比放大
+ * 1px 及以下保留为发丝线；媒体查询条件不转换
+ */
+const pxToRem = {
+  postcssPlugin: 'art-px-to-rem',
+  Declaration(decl: { value: string }) {
+    if (!decl.value.includes('px')) return
+    const next = decl.value.replace(
+      /(url\([^)]*\)|"[^"]*"|'[^']*')|(?<![\w-])(-?\d*\.?\d+)px\b/g,
+      (raw, skip, num) => (skip || Math.abs(num) <= 1 ? raw : `${+(num / 16).toFixed(4)}rem`)
+    )
+    if (next !== decl.value) decl.value = next
+  }
+}
+
 export default ({ mode, command }: { mode: string; command: string }) => {
   const root = process.cwd()
   const env = loadEnv(mode, root)
@@ -150,6 +166,7 @@ export default ({ mode, command }: { mode: string; command: string }) => {
       },
       postcss: {
         plugins: [
+          pxToRem,
           {
             postcssPlugin: 'internal:charset-removal',
             AtRule: {

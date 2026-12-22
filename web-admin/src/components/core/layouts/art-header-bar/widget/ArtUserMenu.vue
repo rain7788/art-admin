@@ -3,7 +3,7 @@
   <ElPopover
     ref="userMenuPopover"
     :placement="variant === 'sidebar' ? 'top-start' : 'bottom-end'"
-    :width="236"
+    width="14.75rem"
     :hide-after="0"
     :offset="10"
     :trigger="variant === 'sidebar' ? 'click' : 'hover'"
@@ -12,11 +12,7 @@
     popper-style="padding: 6px 14px;"
   >
     <template #reference>
-      <button
-        v-if="variant === 'sidebar'"
-        type="button"
-        class="sidebar-user-chip"
-      >
+      <button v-if="variant === 'sidebar'" type="button" class="sidebar-user-chip">
         <span class="sidebar-user-avatar art-mono">
           {{ userInitial }}
         </span>
@@ -62,7 +58,7 @@
           <li class="btn-item" @click="toggleLanguage()">
             <ArtSvgIcon icon="ri:translate-2" />
             <span class="flex-1">界面语言</span>
-            <span class="art-mono text-[11px] text-g-500">
+            <span class="art-mono text-[12px] text-g-500">
               {{ locale === 'zh' ? '中文' : 'EN' }}
             </span>
           </li>
@@ -181,7 +177,7 @@
       place-items: center;
       width: 26px;
       height: 26px;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--theme-color);
       background: var(--art-el-active-color);
@@ -197,7 +193,7 @@
 
     .sidebar-user-name {
       overflow: hidden;
-      font-size: 12.5px;
+      font-size: 14px;
       font-weight: 600;
       line-height: 1.2;
       color: var(--art-gray-900);
@@ -208,7 +204,7 @@
     .sidebar-user-handle {
       margin-top: 2px;
       overflow: hidden;
-      font-size: 10.5px;
+      font-size: 12px;
       line-height: 1.1;
       color: var(--art-gray-500);
       text-overflow: ellipsis;
@@ -221,7 +217,7 @@
       place-items: center;
       width: 24px;
       height: 24px;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       line-height: 1;
       color: var(--theme-color);
@@ -235,7 +231,7 @@
       place-items: center;
       width: 34px;
       height: 34px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--theme-color);
       background: var(--art-el-active-color);

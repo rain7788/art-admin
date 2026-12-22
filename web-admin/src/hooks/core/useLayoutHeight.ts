@@ -107,9 +107,9 @@ export function useAutoLayoutHeight(
     watch(
       containerMinHeight,
       (newHeight) => {
-        requestAnimationFrame(() => {
-          document.documentElement.style.setProperty(cssVarName, newHeight)
-        })
+        // 顶栏尚未测量时沿用样式表中的默认值，避免首屏先撑高再回落
+        if (!headerHeight.value) return
+        document.documentElement.style.setProperty(cssVarName, newHeight)
       },
       { immediate: true }
     )
@@ -117,20 +117,8 @@ export function useAutoLayoutHeight(
 
   // 在 DOM 挂载后查找元素
   onMounted(() => {
-    if (typeof document !== 'undefined') {
-      // 使用 nextTick 确保 DOM 完全渲染
-      requestAnimationFrame(() => {
-        const header = document.getElementById(headerIds[0])
-        const contentHeader = document.getElementById(headerIds[1])
-
-        if (header) {
-          headerRef.value = header
-        }
-        if (contentHeader) {
-          contentHeaderRef.value = contentHeader
-        }
-      })
-    }
+    headerRef.value = document.getElementById(headerIds[0]) ?? undefined
+    contentHeaderRef.value = document.getElementById(headerIds[1]) ?? undefined
   })
 
   return {

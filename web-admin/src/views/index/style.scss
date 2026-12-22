@@ -17,6 +17,8 @@
     height: 100vh;
     overflow-x: hidden;
     overflow-y: auto;
+    // 滚动条出现或消失时内容宽度不变
+    scrollbar-gutter: stable;
     background-color: var(--default-bg-color);
     background-image: var(--art-ambient-glow);
     background-repeat: no-repeat;

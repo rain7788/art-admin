@@ -25,7 +25,7 @@
           v-model.trim="keyword"
           placeholder="按菜单名称、路由或权限标识筛选…"
           clearable
-          style="width: 260px"
+          style="width: 16.25rem"
         >
           <template #prefix>
             <ArtSvgIcon icon="ri:search-line" class="text-sm text-g-500" />
@@ -34,9 +34,7 @@
       </div>
 
       <div class="obs-filter-right">
-        <span class="art-mono text-xs text-g-500">
-          {{ filteredTableData.length }} 个顶级分组
-        </span>
+        <span class="art-mono text-xs text-g-500"> {{ filteredTableData.length }} 个顶级分组 </span>
         <button type="button" class="obs-icon-refresh" title="刷新菜单树" @click="getMenuList">
           <ArtSvgIcon icon="ri:refresh-line" :class="loading ? 'animate-spin' : ''" />
         </button>
@@ -140,7 +138,11 @@
       label: '排序',
       width: 72,
       formatter: (row: any) =>
-        h('span', { class: 'art-mono text-xs text-g-600' }, row.isPermission ? '-' : String(row.sort ?? 0))
+        h(
+          'span',
+          { class: 'art-mono text-xs text-g-600' },
+          row.isPermission ? '-' : String(row.sort ?? 0)
+        )
     },
     {
       prop: 'path',
@@ -160,7 +162,9 @@
       formatter: (row: any) =>
         h(
           'span',
-          { class: row.isPermission ? 'art-mono text-xs text-theme' : 'art-mono text-xs text-g-600' },
+          {
+            class: row.isPermission ? 'art-mono text-xs text-theme' : 'art-mono text-xs text-g-600'
+          },
           row.code || '-'
         )
     },

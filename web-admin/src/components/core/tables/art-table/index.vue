@@ -55,7 +55,7 @@
     <div
       class="pagination custom-pagination"
       v-if="showPagination"
-      :class="mergedPaginationOptions?.align"
+      :class="[mergedPaginationOptions?.align, { invisible: isEmpty }]"
       ref="paginationRef"
     >
       <ElPagination
@@ -79,11 +79,13 @@
   import { useTableStore } from '@/store/modules/table'
   import { useCommon } from '@/hooks/core/useCommon'
   import { useTableHeight } from '@/hooks/core/useTableHeight'
+  import { useUiScale } from '@/hooks/core/useUiScale'
   import { useResizeObserver, useWindowSize } from '@vueuse/core'
 
   defineOptions({ name: 'ArtTable' })
 
   const { width } = useWindowSize()
+  const uiScale = useUiScale()
   const elTableRef = ref<InstanceType<typeof ElTable> | null>(null)
   const paginationRef = ref<HTMLElement>()
   const tableHeaderRef = ref<HTMLElement>()
@@ -270,7 +272,8 @@
   }))
 
   // 是否显示分页器
-  const showPagination = computed(() => props.pagination && !isEmpty.value)
+  // 首次加载时先占位但不可见，避免数据返回后表格高度突变
+  const showPagination = computed(() => props.pagination && (!isEmpty.value || props.loading))
 
   // Element Plus 在部分场景会先用 $index = -1 进行预渲染。
   // 这对普通展示无影响，但会让 ElForm 错误注册出 lineList.-1.xxx 这类字段。
@@ -286,6 +289,12 @@
     delete columnProps.headerSlotName
     delete columnProps.useSlot
     delete columnProps.slotName
+    // 列宽按界面缩放系数放大，避免大屏字号变大后内容被截断
+    for (const key of ['width', 'minWidth'] as const) {
+      if (typeof columnProps[key] === 'number') {
+        columnProps[key] = Math.round(Number(columnProps[key]) * uiScale.value)
+      }
+    }
     return columnProps
   }
 

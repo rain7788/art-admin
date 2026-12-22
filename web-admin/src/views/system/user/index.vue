@@ -20,7 +20,7 @@
           v-model.trim="searchForm.username"
           placeholder="按用户名搜索…"
           clearable
-          style="width: 220px"
+          style="width: 13.75rem"
           @keyup.enter="applySearch"
           @clear="applySearch"
         >
@@ -32,7 +32,7 @@
         <ElPopover
           v-model:visible="filterPopoverVisible"
           placement="bottom-start"
-          :width="260"
+          width="16.25rem"
           trigger="click"
         >
           <template #reference>
@@ -44,7 +44,7 @@
 
           <div class="flex flex-col gap-3">
             <div>
-              <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-g-500">
+              <div class="mb-1.5 text-[12px] font-semibold uppercase tracking-wider text-g-500">
                 账号状态
               </div>
               <div class="flex flex-wrap gap-1.5">
@@ -66,7 +66,7 @@
             </div>
 
             <div>
-              <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-g-500">
+              <div class="mb-1.5 text-[12px] font-semibold uppercase tracking-wider text-g-500">
                 真实姓名
               </div>
               <ElInput
@@ -99,7 +99,11 @@
       </div>
 
       <div class="obs-filter-right">
-        <span class="art-mono text-xs text-g-500">共 {{ pagination.total || 0 }} 条</span>
+        <span
+          class="art-mono text-xs text-g-500"
+          :class="{ invisible: loading && !pagination.total }"
+          >共 {{ pagination.total || 0 }} 条</span
+        >
         <button type="button" class="obs-icon-refresh" title="刷新列表" @click="refreshData">
           <ArtSvgIcon icon="ri:refresh-line" :class="loading ? 'animate-spin' : ''" />
         </button>
@@ -206,7 +210,7 @@
                 ),
                 h(
                   'div',
-                  { class: 'art-mono text-[11.5px] text-g-500 leading-tight mt-0.5' },
+                  { class: 'art-mono text-[13px] text-g-500 leading-tight mt-0.5' },
                   `@${row.username}`
                 )
               ])

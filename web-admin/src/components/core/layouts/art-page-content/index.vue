@@ -1,6 +1,10 @@
 <!-- 布局内容 -->
 <template>
-  <div class="layout-content" :class="{ 'overflow-auto': isFullPage }" :style="containerStyle">
+  <div
+    class="layout-content relative"
+    :class="{ 'overflow-auto': isFullPage }"
+    :style="containerStyle"
+  >
     <div id="app-content-header">
       <!-- 路由信息调试 -->
       <div
@@ -13,7 +17,7 @@
 
     <RouterView v-if="isRefresh" v-slot="{ Component, route }" :style="contentStyle">
       <!-- 缓存路由动画 -->
-      <Transition :name="showTransitionMask ? '' : actualTransition" mode="out-in" appear>
+      <Transition :name="showTransitionMask ? '' : actualTransition" appear>
         <KeepAlive :max="10" :exclude="keepAliveExclude">
           <component
             class="art-page-view"
@@ -25,7 +29,7 @@
       </Transition>
 
       <!-- 非缓存路由动画 -->
-      <Transition :name="showTransitionMask ? '' : actualTransition" mode="out-in" appear>
+      <Transition :name="showTransitionMask ? '' : actualTransition" appear>
         <component
           class="art-page-view"
           :is="Component"
@@ -54,7 +58,7 @@
   defineOptions({ name: 'ArtPageContent' })
 
   const route = useRoute()
-  const { containerMinHeight } = useAutoLayoutHeight()
+  useAutoLayoutHeight()
   const { pageTransition, containerWidth, refresh } = storeToRefs(useSettingStore())
   const { keepAliveExclude } = storeToRefs(useWorktabStore())
 
@@ -110,7 +114,8 @@
 
   const contentStyle = computed(
     (): CSSProperties => ({
-      minHeight: containerMinHeight.value
+      // 与页面自身高度共用同一变量，避免首屏测量前后不一致
+      minHeight: 'var(--art-full-height)'
     })
   )
 

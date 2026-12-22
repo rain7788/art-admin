@@ -13,7 +13,7 @@
         </ElInput>
 
         <!-- 图标选择弹窗 -->
-        <ElDialog v-model="dialogVisible" title="选择图标" width="800px" align-center :close-on-click-modal="false"
+        <ElDialog v-model="dialogVisible" title="选择图标" width="50rem" align-center :close-on-click-modal="false"
             @opened="handleDialogOpened" @closed="handleDialogClosed">
             <!-- 搜索框 -->
             <ElInput ref="searchInputRef" v-model="searchText" placeholder="搜索图标名称..." clearable class="mb-3">

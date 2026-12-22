@@ -90,10 +90,10 @@ const appConfig: SystemConfig = {
     },
     {
       theme: MenuThemeEnum.DARK,
-      background: '#121819',
+      background: '#060f11',
       systemNameColor: '#EAF1F0',
-      iconColor: '#6E8380',
-      textColor: '#98ABA8',
+      iconColor: '#A9BDB9',
+      textColor: '#BCCBC9',
       img: configImages.menuStyles.dark
     },
     {
@@ -109,10 +109,10 @@ const appConfig: SystemConfig = {
   darkMenuStyles: [
     {
       theme: MenuThemeEnum.DARK,
-      background: 'var(--art-shell-bg)',
+      background: '#060f11',
       systemNameColor: '#EAF1F0',
-      iconColor: '#6E8380',
-      textColor: '#98ABA8'
+      iconColor: '#A9BDB9',
+      textColor: '#BCCBC9'
     }
   ],
   // 系统强调色（默认松林青石 · 极光翡翠青，暗色自动提亮为 #2DD4BF）

@@ -25,7 +25,7 @@
     :deep(th.el-table__cell) {
       height: 40px;
       padding: 6px 0;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--art-gray-600);
       background-color: var(--art-surface-subtle) !important;
@@ -34,7 +34,7 @@
 
     :deep(td.el-table__cell) {
       padding: 9px 0;
-      font-size: 13px;
+      font-size: 14px;
       color: var(--art-gray-800);
       border-bottom: 1px solid var(--art-card-border);
       transition: background-color 0.14s ease;
@@ -84,7 +84,7 @@
     margin-top: 8px;
 
     :deep(.el-select) {
-      width: 96px !important;
+      width: 112px !important;
     }
 
     // 分页对齐方式
@@ -105,20 +105,20 @@
       :deep(.el-pagination) {
         gap: 4px;
         font-family: var(--art-font-mono);
-        font-size: 12.5px;
+        font-size: 14px;
         color: var(--art-gray-600);
 
         .el-pagination__total {
           margin-right: 12px;
           font-family: var(--art-font-sans);
-          font-size: 12.5px;
+          font-size: 14px;
           color: var(--art-gray-500);
         }
 
         .el-pagination__jump {
           margin-left: 8px;
           font-family: var(--art-font-sans);
-          font-size: 12.5px;
+          font-size: 14px;
           color: var(--art-gray-500);
         }
 
@@ -192,9 +192,9 @@
       --el-table-header-bg-color: var(--default-bg-color);
 
       :deep(th.el-table__cell) {
-        height: 38px;
-        padding: 5px 0;
-        font-size: 11.5px;
+        height: 44px;
+        padding: 6px 0;
+        font-size: 13px;
         font-weight: 600;
         color: var(--art-gray-500);
         background-color: var(--default-bg-color) !important;
@@ -202,7 +202,7 @@
       }
 
       :deep(td.el-table__cell) {
-        padding: 11px 0;
+        padding: 13px 0;
         border-bottom: 1px solid var(--art-card-border);
       }
 

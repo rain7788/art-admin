@@ -20,7 +20,7 @@
   --art-secondary: #14b8a6;
   --art-error: #dc2626;
   --art-info: #647472;
-  --art-success: #059669;
+  --art-success: #0b8074;
   --art-warning: #d97706;
   --art-danger: #dc2626;
 
@@ -35,8 +35,8 @@
   --art-gray-200: #f1f5f4;
   --art-gray-300: #e1e8e6;
   --art-gray-400: #cbd5d3;
-  --art-gray-500: #8a9b98;
-  --art-gray-600: #5c6e6b;
+  --art-gray-500: #64756f;
+  --art-gray-600: #50615d;
   --art-gray-700: #425250;
   --art-gray-800: #222d2c;
   --art-gray-900: #101718;
@@ -61,6 +61,7 @@
   --art-popover-shadow:
     0 12px 36px rgba(16, 23, 24, 0.1), 0 2px 8px rgba(16, 23, 24, 0.05);
 
+  --art-full-height: calc(100vh - 70px);
   --default-bg-color: #ffffff;
   --default-box-color: #ffffff;
 
@@ -76,7 +77,7 @@
   --art-color: #121819;
   --art-primary: #2dd4bf;
   --art-secondary: #14b8a6;
-  --art-success: #34d399;
+  --art-success: #4fdcc4;
   --art-warning: #fbbf24;
   --art-danger: #f87171;
   --art-error: #f87171;
@@ -92,7 +93,7 @@
   --art-gray-200: #1d272a;
   --art-gray-300: #273438;
   --art-gray-400: #3a4b50;
-  --art-gray-500: #6e8380;
+  --art-gray-500: #829793;
   --art-gray-600: #98aba8;
   --art-gray-700: #bccbc9;
   --art-gray-800: #dce6e5;
@@ -127,7 +128,10 @@
 }
 
 /* ==================== Tailwind Theme Configuration ==================== */
-@theme {
+/* inline：工具类直接引用 --art-*，局部加 .dark 的区域（登录页、深色侧栏）也能取到正确灰阶 */
+@theme inline {
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
   /* Box Color */
   --color-box: var(--default-box-color);
 
@@ -257,7 +261,7 @@
 
   .obs-list-title {
     margin: 0;
-    font-size: 22px;
+    font-size: 26px;
     font-weight: 660;
     line-height: 1.2;
     color: var(--art-gray-900);
@@ -266,7 +270,7 @@
 
   .obs-list-sub {
     margin: 5px 0 0;
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--art-gray-600);
   }
 
@@ -297,9 +301,9 @@
     display: inline-flex;
     gap: 5px;
     align-items: center;
-    height: 32px;
+    height: 36px;
     padding: 0 10px;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--art-gray-700);
     cursor: pointer;
@@ -320,9 +324,9 @@
     display: inline-flex;
     gap: 5px;
     align-items: center;
-    height: 28px;
+    height: 32px;
     padding: 0 6px 0 10px;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 550;
     color: var(--theme-color);
     background: var(--art-el-active-color);
@@ -335,7 +339,7 @@
     justify-content: center;
     width: 18px;
     height: 18px;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1;
     color: inherit;
     cursor: pointer;
@@ -353,8 +357,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     color: var(--art-gray-600);
     cursor: pointer;
     background: transparent;

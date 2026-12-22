@@ -17,12 +17,25 @@ $distance: transition-config('distance');
 $easing: transition-config('easing');
 $fade-easing: transition-config('fade-easing');
 
+// 离场页脱离文档流原位淡出，避免与新页上下堆叠或把页面高度撑开
+@mixin leave-in-place {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+}
+
 // 淡入淡出动画
 .fade {
-  &-enter-active,
-  &-leave-active {
+  &-enter-active {
     transition: opacity $duration $fade-easing;
-    will-change: opacity;
+  }
+
+  &-leave-active {
+    @include leave-in-place;
+
+    transition: opacity calc($duration * 0.5) linear;
   }
 
   &-enter-from,
@@ -55,14 +68,14 @@ $fade-easing: transition-config('fade-easing');
     transition:
       opacity $duration $easing,
       transform $duration $easing;
-    will-change: opacity, transform;
   }
 
   &-leave-active {
+    @include leave-in-place;
+
     transition:
       opacity calc($duration * 0.65) $easing,
       transform calc($duration * 0.65) $easing;
-    will-change: opacity, transform;
   }
 
   &-enter-from {

@@ -44,7 +44,7 @@
             <ElInput
               v-model="messageInput"
               placeholder="输入消息负载，回车立即入队…"
-              style="width: 300px"
+              style="width: 18.75rem"
               @keyup.enter="handleEnqueue"
             />
             <ElButton type="primary" :loading="sending" @click="handleEnqueue">发送消息</ElButton>
@@ -83,7 +83,9 @@
       <div class="lab-col">
         <div class="mb-4">
           <h3 class="text-sm font-semibold text-g-900">后端接口与调度机制</h3>
-          <p class="text-xs text-g-500 mt-1">零额外 MQ 中间件依赖，直接复用 Redis 与内置任务调度器</p>
+          <p class="text-xs text-g-500 mt-1"
+            >零额外 MQ 中间件依赖，直接复用 Redis 与内置任务调度器</p
+          >
         </div>
 
         <div class="lab-spec-list">
@@ -216,7 +218,7 @@
   }
 
   .lab-ribbon-label {
-    font-size: 11.5px;
+    font-size: 13px;
     color: var(--art-gray-500);
   }
 
@@ -253,7 +255,7 @@
 
   .lab-tag {
     padding: 2px 6px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--theme-color);
     background: var(--art-el-active-color);
@@ -262,14 +264,14 @@
 
   .lab-block-title {
     margin: 0;
-    font-size: 13.5px;
+    font-size: 15px;
     font-weight: 620;
     color: var(--art-gray-900);
   }
 
   .lab-block-desc {
     margin: 6px 0 12px;
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--art-gray-600);
   }
 
@@ -278,7 +280,7 @@
     max-height: 220px;
     padding: 12px 14px;
     overflow-y: auto;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.65;
     background: var(--art-surface-subtle);
     border: 1px solid var(--art-card-border);
@@ -296,7 +298,7 @@
     gap: 12px;
     align-items: baseline;
     padding: 10px 0;
-    font-size: 12.5px;
+    font-size: 14px;
     color: var(--art-gray-600);
     border-bottom: 1px solid var(--art-card-border);
   }

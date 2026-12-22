@@ -1,2 +1,7 @@
 // 导入暗黑主题
 @use 'element-plus/theme-chalk/src/dark/css-vars.scss' as *;
+
+// 暗色下成功色使用提亮的青绿，与 --art-success 保持一致
+html.dark {
+  --el-color-success: var(--art-success);
+}

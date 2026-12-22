@@ -3,7 +3,7 @@
   <div
     class="layout-sidebar"
     v-if="showLeftMenu || isDualMenu"
-    :class="{ 'no-border': menuList.length === 0 }"
+    :class="{ 'no-border': menuList.length === 0, dark: getMenuTheme.theme === 'dark' }"
   >
     <!-- 双列菜单（左侧） -->
     <div
@@ -74,13 +74,9 @@
           background: getMenuTheme.background
         }"
       >
-        <div v-if="!isDualMenu" class="brand-mark art-mono">A</div>
+        <ArtLogo v-if="!isDualMenu" class="brand-logo" :size="Math.round(34 * uiScale)" />
 
-        <div
-          v-if="menuOpen"
-          class="brand-meta"
-          :class="{ 'is-dual-menu-name': isDualMenu }"
-        >
+        <div v-if="menuOpen" class="brand-meta" :class="{ 'is-dual-menu-name': isDualMenu }">
           <p class="brand-title" :style="{ color: getMenuTheme.systemNameColor }">
             {{ AppConfig.systemInfo.name }}
           </p>
@@ -92,7 +88,7 @@
       <div v-if="useFlatGroupedNav" class="sidebar-cmd-wrap">
         <button type="button" class="sidebar-cmd-btn" @click="openCommandPalette">
           <span class="flex-c gap-2">
-            <ArtSvgIcon icon="ri:search-line" class="text-[13px]" />
+            <ArtSvgIcon icon="ri:search-line" class="text-[14px]" />
             <span>搜索或跳转…</span>
           </span>
           <span class="sidebar-cmd-kbd art-mono">{{ isWindows ? 'Ctrl K' : '⌘K' }}</span>
@@ -168,6 +164,7 @@
 </template>
 
 <script setup lang="ts">
+  import { useUiScale } from '@/hooks/core/useUiScale'
   import AppConfig from '@/config'
   import type { AppRouteRecord } from '@/types/router'
   import { useSettingStore } from '@/store/modules/setting'
@@ -181,6 +178,8 @@
   import { useCommon } from '@/hooks/core/useCommon'
   import { mittBus } from '@/utils/sys'
   import { useWindowSize, useTimeoutFn } from '@vueuse/core'
+
+  const uiScale = useUiScale()
 
   defineOptions({ name: 'ArtSidebarMenu' })
 

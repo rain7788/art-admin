@@ -17,7 +17,7 @@
           type="date"
           value-format="YYYY-MM-DD"
           :clearable="false"
-          style="width: 146px"
+          style="width: 9.125rem"
           @change="applySearch"
         />
 
@@ -25,7 +25,7 @@
           v-model.trim="searchForm.keyword"
           placeholder="搜索消息关键字或路径…"
           clearable
-          style="width: 230px"
+          style="width: 14.375rem"
           @keyup.enter="applySearch"
           @clear="applySearch"
         >
@@ -37,7 +37,7 @@
         <ElPopover
           v-model:visible="filterPopoverVisible"
           placement="bottom-start"
-          :width="300"
+          width="18.75rem"
           trigger="click"
         >
           <template #reference>
@@ -49,7 +49,7 @@
 
           <div class="flex flex-col gap-3">
             <div>
-              <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-g-500">
+              <div class="mb-1.5 text-[12px] font-semibold uppercase tracking-wider text-g-500">
                 日志级别
               </div>
               <div class="flex flex-wrap gap-1.5">
@@ -71,7 +71,7 @@
             </div>
 
             <div>
-              <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-g-500">
+              <div class="mb-1.5 text-[12px] font-semibold uppercase tracking-wider text-g-500">
                 HTTP 状态码
               </div>
               <div class="flex flex-wrap gap-1.5">
@@ -93,7 +93,7 @@
             </div>
 
             <div>
-              <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-g-500">
+              <div class="mb-1.5 text-[12px] font-semibold uppercase tracking-wider text-g-500">
                 请求路径
               </div>
               <ElInput
@@ -105,7 +105,7 @@
             </div>
 
             <div>
-              <div class="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-g-500">
+              <div class="mb-1.5 text-[12px] font-semibold uppercase tracking-wider text-g-500">
                 IP 地址
               </div>
               <ElInput
@@ -151,7 +151,11 @@
       </div>
 
       <div class="obs-filter-right">
-        <span class="art-mono text-xs text-g-500">共 {{ pagination.total || 0 }} 条</span>
+        <span
+          class="art-mono text-xs text-g-500"
+          :class="{ invisible: loading && !pagination.total }"
+          >共 {{ pagination.total || 0 }} 条</span
+        >
         <button type="button" class="obs-icon-refresh" title="刷新日志" @click="refreshData">
           <ArtSvgIcon icon="ri:refresh-line" :class="loading ? 'animate-spin' : ''" />
         </button>
@@ -165,6 +169,7 @@
       :columns="columns"
       :pagination="pagination"
       :table-config="{ rowKey: 'id' }"
+      :row-class-name="getRowClass"
       @row-click="showLogDetail"
       @pagination:size-change="handleSizeChange"
       @pagination:current-change="handleCurrentChange"
@@ -176,17 +181,11 @@
 </template>
 
 <script setup lang="ts">
-  import { ElTag } from 'element-plus'
   import ArtButtonTable from '@/components/core/forms/art-button-table/index.vue'
   import { useTable } from '@/hooks/core/useTable'
   import { fetchLogList, type SysLogItem, type SysLogListRequest } from '@/api/system-log'
   import LogDetailDrawer from './modules/log-detail-drawer.vue'
-  import {
-    LogLevelDisplayMap,
-    LogLevelTypeMap,
-    getStatusCodeType,
-    getMethodType
-  } from '@/enums/systemEnum'
+  import { LogLevelDisplayMap } from '@/enums/systemEnum'
 
   defineOptions({ name: 'SystemLog' })
 
@@ -254,7 +253,7 @@
         {
           prop: 'timestamp',
           label: '时间',
-          width: 152,
+          width: 176,
           formatter: (row: any) =>
             h(
               'span',
@@ -263,62 +262,26 @@
             )
         },
         {
-          prop: 'level',
-          label: '级别',
-          width: 70,
-          formatter: (row: any) => {
-            const level = row.level || 'Information'
-            const displayLevel = LogLevelDisplayMap[level] || level
-            const levelType = LogLevelTypeMap[level] || 'info'
-            return h(
-              ElTag,
-              {
-                type: levelType as 'primary' | 'success' | 'warning' | 'info' | 'danger',
-                size: 'small'
-              },
-              () => displayLevel
-            )
-          }
-        },
-        {
           prop: 'statusCode',
-          label: '状态码',
-          width: 70,
-          formatter: (row: any) => {
-            const statusCode = row.statusCode
-            return h(
-              ElTag,
-              {
-                type: getStatusCodeType(statusCode),
-                size: 'small'
-              },
-              () => statusCode?.toString() || '-'
+          label: '状态',
+          width: 88,
+          formatter: (row: SysLogItem) =>
+            h(
+              'span',
+              { class: ['log-status art-mono', getStatusTone(row.statusCode)] },
+              row.statusCode ?? '-'
             )
-          }
-        },
-        {
-          prop: 'requestMethod',
-          label: '方法',
-          width: 82,
-          formatter: (row: any) => {
-            const method = row.requestMethod || '-'
-            return h(
-              ElTag,
-              {
-                type: getMethodType(method),
-                size: 'small'
-              },
-              () => method
-            )
-          }
         },
         {
           prop: 'requestPath',
-          label: '请求路径',
-          minWidth: 160,
+          label: '请求',
+          minWidth: 320,
           showOverflowTooltip: true,
-          formatter: (row: any) =>
-            h('span', { class: 'art-mono text-xs text-g-900' }, row.requestPath || '-')
+          formatter: (row: SysLogItem) =>
+            h('span', { class: 'art-mono' }, [
+              h('span', { class: 'log-method' }, row.requestMethod || '-'),
+              h('span', { class: 'log-path' }, row.requestPath || '-')
+            ])
         },
         {
           prop: 'userName',
@@ -342,29 +305,16 @@
         {
           prop: 'elapsed',
           label: '耗时',
-          width: 82,
-          align: 'right',
-          formatter: (row: any) => {
+          width: 190,
+          formatter: (row: SysLogItem) => {
             const elapsed = Math.round(row.elapsed || 0)
-            const color =
-              elapsed > 1000
-                ? 'var(--el-color-danger)'
-                : elapsed > 500
-                  ? 'var(--el-color-warning)'
-                  : 'var(--el-color-success)'
-            return h(
-              'span',
-              { class: 'art-mono text-xs font-medium whitespace-nowrap', style: { color } },
-              `${elapsed}ms`
-            )
+            // 耗时条以 100ms 为满格，与总览页一致；超过 1 秒标红
+            const width = `${Math.min(100, Math.max(3, elapsed))}%`
+            return h('div', { class: ['log-elapsed', elapsed > 1000 ? 'is-error' : ''] }, [
+              h('i', [h('b', { style: { width } })]),
+              h('span', { class: 'art-mono whitespace-nowrap' }, `${elapsed} ms`)
+            ])
           }
-        },
-        {
-          prop: 'message',
-          label: '消息',
-          minWidth: 260,
-          showOverflowTooltip: true,
-          formatter: (row: any) => row.message || '-'
         },
         {
           prop: 'operation',
@@ -396,6 +346,13 @@
       }
     }
   })
+
+  /** 状态码语义：5xx 为错误，4xx 为警告，其余不着色 */
+  const getStatusTone = (statusCode = 0): string =>
+    statusCode >= 500 ? 'is-error' : statusCode >= 400 ? 'is-warning' : ''
+
+  const getRowClass = ({ row }: { row: SysLogItem }): string =>
+    (row.statusCode ?? 0) >= 500 ? 'is-error-row' : ''
 
   const formatTimestamp = (timestamp: string | Date | undefined): string => {
     if (!timestamp) return '-'
@@ -472,6 +429,75 @@
 
     :deep(.el-table__row) {
       cursor: pointer;
+    }
+
+    :deep(.log-status) {
+      font-size: 14px;
+      color: var(--art-gray-500);
+
+      &.is-warning {
+        font-weight: 700;
+        color: var(--art-warning);
+      }
+
+      &.is-error {
+        font-weight: 700;
+        color: var(--art-danger);
+      }
+    }
+
+    :deep(.log-method) {
+      display: inline-block;
+      width: 70px;
+      font-size: 13px;
+      color: var(--art-gray-500);
+    }
+
+    :deep(.log-path) {
+      font-size: 14px;
+      color: var(--art-gray-900);
+    }
+
+    :deep(.log-elapsed) {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+
+      i {
+        width: 72px;
+        height: 4px;
+        overflow: hidden;
+        background: var(--art-active-color);
+        border-radius: 9px;
+      }
+
+      b {
+        display: block;
+        height: 100%;
+        background: var(--theme-color);
+        border-radius: 9px;
+      }
+
+      span {
+        font-size: 13px;
+        color: var(--art-gray-600);
+      }
+
+      &.is-error b {
+        background: var(--art-danger);
+      }
+
+      &.is-error span {
+        color: var(--art-danger);
+      }
+    }
+
+    :deep(.is-error-row > td) {
+      background: color-mix(in srgb, var(--art-danger) 6%, transparent) !important;
+    }
+
+    :deep(.is-error-row > td:first-child) {
+      box-shadow: inset 3px 0 0 var(--art-danger);
     }
   }
 </style>

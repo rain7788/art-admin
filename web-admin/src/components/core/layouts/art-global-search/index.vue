@@ -1,7 +1,7 @@
 <!-- 全局搜索组件 -->
 <template>
   <div class="layout-search">
-    <ElDialog v-model="showSearchDialog" width="600" :show-close="false" :lock-scroll="false" modal-class="search-modal"
+    <ElDialog v-model="showSearchDialog" width="37.5rem" :show-close="false" :lock-scroll="false" modal-class="search-modal"
       @closed="closeSearchDialog">
       <ElInput v-model.trim="searchVal" :placeholder="$t('search.placeholder')" @input="search" @blur="searchBlur"
         ref="searchInput" :prefix-icon="Search" class="h-12">
@@ -96,7 +96,7 @@
           </div>
           <div class="flex-c">
             <i class="keyboard !w-8 flex-cc">
-              <p class="text-[10px] font-medium">ESC</p>
+              <p class="text-[12px] font-medium">ESC</p>
             </i>
             <span class="mr-3.5 text-xs text-g-700">{{ $t('search.exitKeydown') }}</span>
           </div>

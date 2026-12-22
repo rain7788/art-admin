@@ -140,7 +140,7 @@ export const useSettingStore = defineStore(
      * 获取菜单展开宽度
      */
     const getMenuOpenWidth = computed((): string => {
-      return menuOpenWidth.value + 'px' || SETTING_DEFAULT_CONFIG.menuOpenWidth + 'px'
+      return `${(menuOpenWidth.value || SETTING_DEFAULT_CONFIG.menuOpenWidth) / 16}rem`
     })
 
     /**

@@ -1,4 +1,10 @@
 // 全局样式
+// 根字号：1440×780 及以下为 16px，1920×950 约 18px，2560×1300 约 21px，上限 22px
+// 同时受视口高度约束，避免超宽但较矮的窗口被放得过大；用百分比以保留用户的浏览器字号设置
+html {
+  font-size: clamp(100%, min(62.5% + 0.4167vw, 42.5% + 1.18vh), 137.5%);
+}
+
 // 顶部进度条颜色
 #nprogress .bar {
   z-index: 2400;
@@ -75,7 +81,7 @@
     }
 
     i {
-      font-size: 10px;
+      font-size: 12px;
       margin-left: 10px;
     }
   }
@@ -239,7 +245,7 @@
   line-height: 17px;
   padding: 0 5px;
   margin: auto;
-  font-size: 10px;
+  font-size: 12px;
   color: #fff;
   text-align: center;
   background: #fd4e4e;
