@@ -110,6 +110,7 @@ export function useAutoLayoutHeight(
         // 顶栏尚未测量时沿用样式表中的默认值，避免首屏先撑高再回落
         if (!headerHeight.value) return
         document.documentElement.style.setProperty(cssVarName, newHeight)
+        document.documentElement.style.setProperty('--art-header-height', `${headerHeight.value}px`)
       },
       { immediate: true }
     )

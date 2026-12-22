@@ -13,12 +13,10 @@
 </template>
 
 <script setup lang="ts">
-  import { nextTick } from 'vue'
   import { useSettingStore } from '@/store/modules/setting'
   import { SETTING_DEFAULT_CONFIG } from '@/config/setting'
   import { useClipboard } from '@vueuse/core'
   import { useI18n } from 'vue-i18n'
-  import { MenuThemeEnum } from '@/enums/appEnum'
   import { useTheme } from '@/hooks/core/useTheme'
 
   defineOptions({ name: 'SettingActions' })
@@ -176,10 +174,8 @@
       // 主题相关 - 使用 switchThemeStyles 确保正确处理 AUTO 模式
       switchThemeStyles(config.systemThemeMode)
 
-      // 等待主题切换完成后，根据实际应用的主题设置菜单主题
-      await nextTick()
-      const menuTheme = settingStore.isDark ? MenuThemeEnum.DARK : config.menuThemeType
-      settingStore.switchMenuStyles(menuTheme)
+      // 暗色模式会自动使用深色侧栏，这里只恢复默认值，避免切回亮色后仍为深色
+      settingStore.switchMenuStyles(config.menuThemeType)
 
       settingStore.setElementTheme(config.systemThemeColor)
 

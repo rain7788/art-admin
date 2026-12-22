@@ -1,6 +1,6 @@
 <!-- 动态星空背景：不可见时自动暂停，减弱动态效果时渲染静态画面，WebGL 不可用时保留渐变底色 -->
 <template>
-  <canvas ref="canvasRef" class="art-starfield" aria-hidden="true" />
+  <canvas ref="canvasRef" class="art-starfield" :class="{ 'is-day': day }" aria-hidden="true" />
 </template>
 
 <script setup lang="ts">
@@ -20,6 +20,8 @@
       nebula?: number
       /** 消失点偏移（以画布高度为单位） */
       origin?: [number, number]
+      /** 日间场景，用于浅色主题；切换时需通过 key 重建 */
+      day?: boolean
     }>(),
     { count: 2600, speed: 0.55, nebula: 1, origin: () => [0, 0] }
   )
@@ -48,7 +50,8 @@
         count: window.innerWidth < 768 ? Math.round(props.count / 2) : props.count,
         speed: props.speed,
         nebula: props.nebula,
-        origin: props.origin
+        origin: props.origin,
+        day: props.day
       })
       if (props.enterSpeed && reduced.value !== 'reduce') field.jump(props.enterSpeed)
       sync()
@@ -90,5 +93,9 @@
     height: 100%;
     pointer-events: none;
     background: radial-gradient(circle at 50% 50%, #0d3a36, #03080a 75%);
+  }
+
+  .art-starfield.is-day {
+    background: linear-gradient(0deg, #f4fbfa, #dbf4f6);
   }
 </style>

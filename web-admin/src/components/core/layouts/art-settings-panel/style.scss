@@ -6,7 +6,7 @@
 
   .el-drawer {
     // 背景滤镜效果
-    background: rgba($color: #fff, $alpha: 50%) !important;
+    background: color-mix(in srgb, var(--default-box-color) 92%, transparent) !important;
     box-shadow: 0 0 30px rgb(0 0 0 / 10%) !important;
 
     @include backdropBlur();
@@ -68,8 +68,6 @@
 .dark {
   .setting-modal {
     .el-drawer {
-      background: rgba($color: #000, $alpha: 50%) !important;
-
       .setting-item {
         .box {
           border: 2px solid transparent;

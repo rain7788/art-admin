@@ -27,7 +27,7 @@
 >
 > 演示环境已开启 **Demo 模式**，所有修改操作（新增、编辑、删除、修改密码等）会被拦截，不会实际写入数据库。
 >
-> 🎨 **前端架构说明**：管理端基于 Vue 3 + TypeScript + Element Plus + TailwindCSS 4 打造 **松林青石（Nordic Emerald Slate）** 全幅无框发丝线工作台，内置真实遥测总览指挥舱、Code-First 三层静态分组导航、按需筛选芯片、权限右侧抽屉及发版无感热更新。
+> 🎨 **前端架构说明**：管理端基于 Vue 3 + TypeScript + Element Plus + TailwindCSS 4 打造 **松林青石（Nordic Emerald Slate）** 全幅无框发丝线工作台，内置真实遥测总览指挥舱、Code-First 三层静态分组导航、直接可见的即时筛选、权限右侧抽屉及发版无感热更新。
 
 ### Demo 模式
 

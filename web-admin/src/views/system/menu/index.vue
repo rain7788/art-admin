@@ -9,6 +9,9 @@
         </p>
       </div>
       <div class="flex-c gap-2">
+        <button type="button" class="obs-icon-refresh" title="刷新菜单树" @click="getMenuList">
+          <ArtSvgIcon icon="ri:refresh-line" :class="loading ? 'animate-spin' : ''" />
+        </button>
         <ElButton @click="toggleExpand">
           <ArtSvgIcon
             :icon="isExpanded ? 'ri:collapse-vertical-line' : 'ri:expand-vertical-line'"
@@ -20,25 +23,17 @@
     </header>
 
     <div class="obs-filter-bar">
-      <div class="obs-filter-left">
-        <ElInput
-          v-model.trim="keyword"
-          placeholder="按菜单名称、路由或权限标识筛选…"
-          clearable
-          style="width: 16.25rem"
-        >
-          <template #prefix>
-            <ArtSvgIcon icon="ri:search-line" class="text-sm text-g-500" />
-          </template>
-        </ElInput>
-      </div>
-
-      <div class="obs-filter-right">
-        <span class="art-mono text-xs text-g-500"> {{ filteredTableData.length }} 个顶级分组 </span>
-        <button type="button" class="obs-icon-refresh" title="刷新菜单树" @click="getMenuList">
-          <ArtSvgIcon icon="ri:refresh-line" :class="loading ? 'animate-spin' : ''" />
-        </button>
-      </div>
+      <ElInput
+        v-model.trim="keyword"
+        placeholder="按菜单名称、路由或权限标识筛选…"
+        clearable
+        style="width: 18.75rem"
+      >
+        <template #prefix>
+          <ArtSvgIcon icon="ri:search-line" class="text-sm text-g-500" />
+        </template>
+      </ElInput>
+      <span class="ml-1 text-xs text-g-500">{{ filteredTableData.length }} 个顶级分组</span>
     </div>
 
     <ArtTable
@@ -174,9 +169,9 @@
       width: 92,
       formatter: (row: any) => {
         if (row.isPermission) return h('span', { class: 'text-xs text-g-400' }, '-')
-        return h(ElTag, { size: 'small', type: row.isVisible ? 'success' : 'info' }, () =>
-          row.isVisible ? '显示' : '隐藏'
-        )
+        return row.isVisible
+          ? h('span', { class: 'obs-state' }, '显示')
+          : h(ElTag, { size: 'small', type: 'info' }, () => '隐藏')
       }
     },
     {

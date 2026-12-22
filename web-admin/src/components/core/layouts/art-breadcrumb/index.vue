@@ -3,7 +3,7 @@
   <nav class="ml-2.5 max-lg:!hidden" aria-label="breadcrumb">
     <ul class="flex-c h-full">
       <li
-        v-for="(item, index) in breadcrumbItems"
+        v-for="(item, index) in parentItems"
         :key="item.path"
         class="box-border flex-c h-7 text-sm leading-7"
       >
@@ -82,6 +82,11 @@
     return items
   })
 
+  // 页面内已有大标题，面包屑只显示所在位置
+  const parentItems = computed(() =>
+    breadcrumbItems.value.length > 1 ? breadcrumbItems.value.slice(0, -1) : breadcrumbItems.value
+  )
+
   // 辅助函数：判断是否为包裹容器路由
   const isWrapperContainer = (item: BreadcrumbItem): boolean =>
     item.path === '/outside' && !!item.meta?.isIframe
@@ -97,13 +102,12 @@
 
   // 辅助函数：判断是否为最后一项
   const isLastItem = (index: number): boolean => {
-    const itemsLength = breadcrumbItems.value.length
-    return index === itemsLength - 1
+    return index === parentItems.value.length - 1
   }
 
   // 辅助函数：判断是否可点击
   const isClickable = (item: BreadcrumbItem, index: number): boolean =>
-    item.path !== '/outside' && !isLastItem(index)
+    item.path !== '/outside' && index < breadcrumbItems.value.length - 1
 
   // 辅助函数：查找路由的第一个有效子路由
   const findFirstValidChild = (route: RouteRecordRaw) =>
@@ -115,7 +119,7 @@
   // 处理面包屑点击事件
   async function handleBreadcrumbClick(item: BreadcrumbItem, index: number): Promise<void> {
     // 如果是最后一项或外部链接，不处理
-    if (isLastItem(index) || item.path === '/outside') {
+    if (!isClickable(item, index)) {
       return
     }
 

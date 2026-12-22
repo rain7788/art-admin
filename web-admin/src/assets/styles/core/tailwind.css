@@ -24,10 +24,10 @@
   --art-warning: #d97706;
   --art-danger: #dc2626;
 
-  /* High-Contrast Monochrome Primary Button */
-  --art-primary-btn-bg: #101718;
-  --art-primary-btn-hover: #1e2a2c;
-  --art-primary-btn-active: #0a1011;
+  /* 主按钮：不支持相对色的浏览器使用以下固定值 */
+  --art-primary-btn-bg: #0b7d72;
+  --art-primary-btn-hover: #096c62;
+  --art-primary-btn-active: #075a52;
   --art-primary-btn-fg: #ffffff;
 
   /* Gray Scale — Crisp Mineral Neutral */
@@ -35,39 +35,47 @@
   --art-gray-200: #f1f5f4;
   --art-gray-300: #e1e8e6;
   --art-gray-400: #cbd5d3;
-  --art-gray-500: #64756f;
-  --art-gray-600: #50615d;
-  --art-gray-700: #425250;
-  --art-gray-800: #222d2c;
-  --art-gray-900: #101718;
+  --art-gray-500: #56716d;
+  --art-gray-600: #456460;
+  --art-gray-700: #2f4d49;
+  --art-gray-800: #153330;
+  --art-gray-900: #08231f;
 
   /* Hairline Border Colors */
-  --art-card-border: rgba(16, 23, 24, 0.08);
-  --default-border: rgba(16, 23, 24, 0.08);
+  --art-card-border: rgba(8, 72, 66, 0.1);
+  --default-border: rgba(8, 72, 66, 0.12);
   --default-border-dashed: rgba(16, 23, 24, 0.16);
 
   /* Surfaces — Nordic Mineral Light */
-  --art-shell-bg: #f5f8f7;
+  --art-shell-bg: #eef7f6;
   --art-surface-subtle: #f8faf9;
   --art-surface-elev: #ffffff;
-  --art-glass-bg: rgba(255, 255, 255, 0.8);
-  --art-table-row-hover: #f4f8f7;
-  --art-ambient-glow: radial-gradient(
-    860px 280px at 36% 0px,
-    rgba(13, 148, 136, 0.055),
-    transparent 72%
-  );
+  --art-glass-bg: rgba(255, 255, 255, 0.62);
+  --art-table-row-hover: #f1faf8;
+  --art-ambient-glow:
+    radial-gradient(900px 340px at 78% -60px, rgb(96 165 250 / 24%), transparent 72%),
+    radial-gradient(980px 360px at 30% -80px, rgb(45 212 191 / 26%), transparent 72%),
+    radial-gradient(620px 260px at 100% 0, rgb(167 139 250 / 14%), transparent 70%);
+  /* 整窗晨光：侧栏与内容区顶部共用同一片背景 */
+  --art-backdrop:
+    radial-gradient(46% 62% at 10% -12%, rgb(45 212 191 / 30%), transparent 72%),
+    radial-gradient(52% 58% at 58% -14%, rgb(96 165 250 / 26%), transparent 74%),
+    radial-gradient(44% 64% at 104% -4%, rgb(167 139 250 / 28%), transparent 72%),
+    radial-gradient(34% 52% at -4% 72%, rgb(96 165 250 / 24%), transparent 74%),
+    radial-gradient(48% 40% at 22% 108%, rgb(45 212 191 / 24%), transparent 74%),
+    radial-gradient(44% 60% at 104% 104%, rgb(96 165 250 / 30%), transparent 72%), #eff8f7;
   --art-window-shadow: none;
   --art-popover-shadow:
     0 12px 36px rgba(16, 23, 24, 0.1), 0 2px 8px rgba(16, 23, 24, 0.05);
 
   --art-full-height: calc(100vh - 70px);
+  --art-header-height: 3.375rem;
   --default-bg-color: #ffffff;
   --default-box-color: #ffffff;
 
   /* Hover & Active Colors */
-  --art-hover-color: rgba(16, 23, 24, 0.036);
-  --art-active-color: rgba(16, 23, 24, 0.068);
+  --art-hover-color: rgba(13, 148, 136, 0.06);
+  --art-active-color: rgba(13, 148, 136, 0.11);
   --art-el-active-color: rgba(13, 148, 136, 0.09);
 }
 
@@ -82,11 +90,11 @@
   --art-danger: #f87171;
   --art-error: #f87171;
 
-  /* High-Contrast Soft-White Primary Button */
-  --art-primary-btn-bg: #ecf5f3;
-  --art-primary-btn-hover: #ffffff;
-  --art-primary-btn-active: #dae9e6;
-  --art-primary-btn-fg: #101718;
+  /* 主按钮：不支持相对色的浏览器使用以下固定值 */
+  --art-primary-btn-bg: #46d6c2;
+  --art-primary-btn-hover: #66e3d1;
+  --art-primary-btn-active: #35bfac;
+  --art-primary-btn-fg: #06201d;
 
   /* Gray Scale — Nordic Emerald Slate (护眼冷峻青石阶梯) */
   --art-gray-100: #161e20;
@@ -115,6 +123,14 @@
     rgba(45, 212, 191, 0.105),
     transparent 72%
   );
+  /* 整窗深空 */
+  --art-backdrop:
+    radial-gradient(46% 62% at 8% -8%, rgb(22 128 115 / 48%), transparent 72%),
+    radial-gradient(52% 58% at 62% -16%, rgb(28 66 140 / 46%), transparent 74%),
+    radial-gradient(44% 64% at 104% -4%, rgb(70 52 150 / 38%), transparent 72%),
+    radial-gradient(34% 52% at -4% 72%, rgb(28 66 140 / 36%), transparent 74%),
+    radial-gradient(48% 40% at 22% 108%, rgb(22 128 115 / 40%), transparent 74%),
+    radial-gradient(44% 60% at 104% 104%, rgb(22 128 115 / 36%), transparent 72%), #050d0f;
   --art-window-shadow: none;
   --art-popover-shadow: 0 20px 56px rgba(4, 10, 11, 0.55);
 
@@ -125,6 +141,21 @@
   --art-hover-color: rgba(210, 240, 235, 0.048);
   --art-active-color: rgba(210, 240, 235, 0.09);
   --art-el-active-color: rgba(45, 212, 191, 0.14);
+}
+
+/* 主按钮跟随系统主题色；固定明度，保证任意主题色下文字都清晰 */
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --art-primary-btn-bg: oklch(from var(--main-color) 0.52 c h);
+    --art-primary-btn-hover: oklch(from var(--main-color) 0.47 c h);
+    --art-primary-btn-active: oklch(from var(--main-color) 0.42 c h);
+  }
+
+  .dark {
+    --art-primary-btn-bg: oklch(from var(--main-color) 0.8 min(c, 0.125) h);
+    --art-primary-btn-hover: oklch(from var(--main-color) 0.85 min(c, 0.125) h);
+    --art-primary-btn-active: oklch(from var(--main-color) 0.74 min(c, 0.125) h);
+  }
 }
 
 /* ==================== Tailwind Theme Configuration ==================== */
@@ -253,9 +284,9 @@
     display: flex;
     flex-wrap: wrap;
     gap: 14px;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    padding: 22px 32px 16px;
+    padding: 20px 32px 14px;
     flex-shrink: 0;
   }
 
@@ -274,82 +305,45 @@
     color: var(--art-gray-600);
   }
 
+  /* 筛选条件直接摆出来，改动即时生效 */
   .obs-filter-bar {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
-    justify-content: space-between;
     padding: 0 32px 14px;
     flex-shrink: 0;
+
+    .el-segmented {
+      height: 36px !important;
+    }
+
+    .el-segmented__item.is-selected {
+      color: var(--theme-color) !important;
+    }
+
+    /* 已生效的条件用主色描边提示 */
+    .el-input:has(.el-input__inner:not(:placeholder-shown)):not(.el-date-editor) .el-input__wrapper,
+    .el-select.is-on .el-select__wrapper {
+      background: var(--art-el-active-color) !important;
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--theme-color) 45%, transparent) inset !important;
+    }
   }
 
-  .obs-filter-left {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .obs-filter-right {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .obs-filter-trigger {
-    display: inline-flex;
-    gap: 5px;
-    align-items: center;
+  .obs-filter-clear {
     height: 36px;
     padding: 0 10px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--art-gray-700);
+    font-size: 14px;
+    color: var(--art-gray-600);
     cursor: pointer;
     background: transparent;
-    border: 1px dashed var(--default-border-dashed);
+    border: 0;
     border-radius: 8px;
-    outline: none;
     transition: all 0.14s ease;
 
     &:hover {
       color: var(--art-gray-900);
       background: var(--art-hover-color);
-      border-style: solid;
-    }
-  }
-
-  .obs-filter-chip {
-    display: inline-flex;
-    gap: 5px;
-    align-items: center;
-    height: 32px;
-    padding: 0 6px 0 10px;
-    font-size: 13px;
-    font-weight: 550;
-    color: var(--theme-color);
-    background: var(--art-el-active-color);
-    border-radius: 999px;
-  }
-
-  .obs-filter-chip-close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 18px;
-    height: 18px;
-    font-size: 14px;
-    line-height: 1;
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: none;
-    border-radius: 999px;
-    outline: none;
-
-    &:hover {
-      background: rgba(128, 128, 128, 0.2);
     }
   }
 
@@ -374,11 +368,52 @@
     }
   }
 
+  /* 常态用圆点加文字，醒目的标签只留给异常 */
+  .obs-state {
+    display: inline-flex;
+    gap: 7px;
+    align-items: center;
+    font-size: 14px;
+    color: var(--art-gray-700);
+
+    &::before {
+      width: 7px;
+      height: 7px;
+      content: '';
+      background: var(--art-success);
+      border-radius: 99px;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--art-success) 14%, transparent);
+    }
+  }
+
   @media (width <= 640px) {
     .obs-list-head,
     .obs-filter-bar {
       padding-right: 16px;
       padding-left: 16px;
+    }
+
+    .obs-list-page > .obs-list-head {
+      flex-wrap: nowrap;
+      align-items: flex-start;
+
+      > div:first-child {
+        flex: 1;
+        min-width: 0;
+      }
+
+      > div:last-child {
+        flex-shrink: 0;
+      }
+    }
+
+    /* 小屏每行两个条件 */
+    .obs-filter-bar > .el-input,
+    .obs-filter-bar > .el-select,
+    .obs-filter-bar > .el-date-editor {
+      flex: 1 1 calc(50% - 4px);
+      width: auto !important;
+      min-width: 0;
     }
   }
 

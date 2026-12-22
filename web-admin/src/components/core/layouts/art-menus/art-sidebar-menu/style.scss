@@ -156,6 +156,13 @@
       #060f11 !important;
     isolation: isolate;
 
+    // 暗色主题下整窗都是深空，侧栏不再单独铺底
+    @media only screen and (width > 800px) {
+      html.dark & {
+        background: transparent !important;
+      }
+    }
+
     &::before {
       position: absolute;
       inset: 0;
@@ -182,6 +189,56 @@
 
     .sidebar-cmd-btn {
       background: rgb(214 255 247 / 5%);
+    }
+  }
+
+  // 晨曦侧栏
+  .menu-left-design {
+    // 小屏时侧栏是浮层，需要自己的底色
+    background: var(--art-backdrop) !important;
+
+    @media only screen and (width > 800px) {
+      background: transparent !important;
+    }
+
+    .header,
+    :deep(.el-menu) {
+      background: transparent !important;
+    }
+
+    .sidebar-cmd-btn {
+      background: rgb(255 255 255 / 66%);
+    }
+
+    // 选中与悬停用同一色相、仅深浅不同，融入底色而不浮起
+    :deep(.obs-nav-item) {
+      transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
+
+      &:hover {
+        background: rgb(13 148 136 / 5%);
+      }
+
+      &.is-active {
+        color: #0a5c54;
+        background: rgb(13 148 136 / 10%);
+
+        // 一级菜单靠底色和图标颜色区分，不再加竖线
+        &::before {
+          display: none;
+        }
+      }
+
+      // 子菜单点亮左侧层级线，与选中项对齐
+      &.is-nested.is-active::before {
+        top: 8px;
+        bottom: 8px;
+        left: -10px;
+        display: block;
+        width: 2px;
+        opacity: 0.75;
+      }
     }
   }
 

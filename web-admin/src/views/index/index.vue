@@ -6,10 +6,10 @@
     </aside>
 
     <main id="app-main">
-      <div id="app-header">
+      <div id="app-header" :class="{ 'is-scrolled': !arrivedState.top }">
         <ArtHeaderBar />
       </div>
-      <div id="app-content">
+      <div id="app-content" ref="contentRef">
         <ArtPageContent />
       </div>
     </main>
@@ -22,6 +22,9 @@
 
 <script setup lang="ts">
   defineOptions({ name: 'AppLayout' })
+
+  const contentRef = ref<HTMLElement>()
+  const { arrivedState } = useScroll(contentRef)
 </script>
 
 <style lang="scss" scoped>

@@ -155,7 +155,7 @@ export function initializeTheme() {
     }
     // 升级到星空主题时仅执行一次，之后以用户在设置中的选择为准
     if (!localStorage.getItem(STARFIELD_MIGRATION_KEY)) {
-      settingStore.switchMenuStyles(MenuThemeEnum.DARK)
+      settingStore.switchMenuStyles(MenuThemeEnum.DESIGN)
       // 字号上调后，仍为旧默认宽度的侧栏同步加宽
       if (settingStore.menuOpenWidth === 228) settingStore.menuOpenWidth = 248
       // 旧默认的横移切页会让文字来回错位

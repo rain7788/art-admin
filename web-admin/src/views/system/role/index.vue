@@ -1,4 +1,4 @@
-<!-- 角色管理页面（Obsidian Precision · 全幅无框 + 按需筛选 + 权限右侧抽屉） -->
+<!-- 角色管理页面（Obsidian Precision · 全幅无框 + 即时筛选 + 权限右侧抽屉） -->
 <template>
   <div class="role-page obs-list-page">
     <header class="obs-list-head">
@@ -7,6 +7,9 @@
         <p class="obs-list-sub">配置角色分组与细粒度菜单/按钮权限（权限配置从右侧抽屉展开）。</p>
       </div>
       <div class="flex-c gap-2">
+        <button type="button" class="obs-icon-refresh" title="刷新列表" @click="refreshData">
+          <ArtSvgIcon icon="ri:refresh-line" :class="loading ? 'animate-spin' : ''" />
+        </button>
         <ElButton type="primary" @click="showDialog('add')" v-ripple v-auth="'system:role:add'">
           <ArtSvgIcon icon="ri:add-line" class="mr-1 text-base" />
           新增角色
@@ -15,96 +18,35 @@
     </header>
 
     <div class="obs-filter-bar">
-      <div class="obs-filter-left">
-        <ElInput
-          v-model.trim="searchForm.name"
-          placeholder="按角色名称搜索…"
-          clearable
-          style="width: 13.75rem"
-          @keyup.enter="applySearch"
-          @clear="applySearch"
-        >
-          <template #prefix>
-            <ArtSvgIcon icon="ri:search-line" class="text-sm text-g-500" />
-          </template>
-        </ElInput>
-
-        <ElPopover
-          v-model:visible="filterPopoverVisible"
-          placement="bottom-start"
-          width="16.25rem"
-          trigger="click"
-        >
-          <template #reference>
-            <button type="button" class="obs-filter-trigger">
-              <ArtSvgIcon icon="ri:add-line" class="text-sm" />
-              <span>筛选</span>
-            </button>
-          </template>
-
-          <div class="flex flex-col gap-3">
-            <div>
-              <div class="mb-1.5 text-[12px] font-semibold uppercase tracking-wider text-g-500">
-                角色状态
-              </div>
-              <div class="flex flex-wrap gap-1.5">
-                <button
-                  v-for="opt in statusOptions"
-                  :key="opt.value"
-                  type="button"
-                  class="px-2.5 py-1 text-xs rounded-md border transition-colors cursor-pointer"
-                  :class="
-                    searchForm.status === opt.value
-                      ? 'border-theme bg-el-active-color text-theme font-medium'
-                      : 'border-[var(--art-card-border)] text-g-700 hover:bg-hover-color'
-                  "
-                  @click="pickStatus(opt.value)"
-                >
-                  {{ opt.label }}
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <div class="mb-1.5 text-[12px] font-semibold uppercase tracking-wider text-g-500">
-                角色编码
-              </div>
-              <ElInput
-                v-model.trim="codeDraft"
-                placeholder="如：ADMIN"
-                clearable
-                @keyup.enter="applyCodeFilter"
-                @clear="clearCodeFilter"
-              />
-            </div>
-
-            <div class="flex justify-end gap-2 pt-1 border-t border-[var(--art-card-border)]">
-              <ElButton size="small" @click="resetAllFilters">重置</ElButton>
-              <ElButton size="small" type="primary" @click="applyCodeFilter">应用</ElButton>
-            </div>
-          </div>
-        </ElPopover>
-
-        <span v-if="searchForm.status !== undefined" class="obs-filter-chip">
-          状态: {{ getEnumLabel(statusOptions, searchForm.status) }}
-          <button type="button" class="obs-filter-chip-close" @click="clearStatusFilter">×</button>
-        </span>
-        <span v-if="searchForm.code" class="obs-filter-chip">
-          编码: {{ searchForm.code }}
-          <button type="button" class="obs-filter-chip-close" @click="clearCodeFilter">×</button>
-        </span>
-      </div>
-
-      <div class="obs-filter-right">
-        <span
-          class="art-mono text-xs text-g-500"
-          :class="{ invisible: loading && !pagination.total }"
-          >共 {{ pagination.total || 0 }} 条</span
-        >
-        <button type="button" class="obs-icon-refresh" title="刷新列表" @click="refreshData">
-          <ArtSvgIcon icon="ri:refresh-line" :class="loading ? 'animate-spin' : ''" />
-        </button>
-      </div>
+      <ElInput
+        v-model.trim="searchForm.name"
+        placeholder="搜索角色名称"
+        clearable
+        style="width: 13.75rem"
+        @input="searchLater"
+        @keyup.enter="applySearch"
+      >
+        <template #prefix>
+          <ArtSvgIcon icon="ri:search-line" class="text-sm text-g-500" />
+        </template>
+      </ElInput>
+      <ElInput
+        v-model.trim="searchForm.code"
+        placeholder="角色编码"
+        clearable
+        style="width: 9.375rem"
+        @input="searchLater"
+        @keyup.enter="applySearch"
+      />
+      <ElSegmented
+        v-if="statusOptions.length"
+        v-model="statusFilter"
+        :options="[{ label: '全部', value: 'all' }, ...statusOptions]"
+        @change="applySearch"
+      />
+      <button v-if="hasFilter" type="button" class="obs-filter-clear" @click="resetAllFilters">
+        清除筛选
+      </button>
     </div>
 
     <!-- 全幅无框表格 -->
@@ -113,6 +55,7 @@
       :data="data"
       :columns="columns"
       :pagination="pagination"
+      :empty-text="hasFilter ? '没有符合条件的角色' : undefined"
       @pagination:size-change="handleSizeChange"
       @pagination:current-change="handleCurrentChange"
     />
@@ -148,10 +91,8 @@
   defineOptions({ name: 'Role' })
 
   const statusOptions = ref<EnumOption[]>([])
-  const filterPopoverVisible = ref(false)
-  const codeDraft = ref('')
 
-  const searchForm = ref<Record<string, any>>({
+  const searchForm = ref<Pick<Api.SystemManage.RoleSearchParams, 'name' | 'code' | 'status'>>({
     name: undefined,
     code: undefined,
     status: undefined
@@ -215,7 +156,9 @@
           width: 100,
           formatter: (row: Api.SystemManage.RoleListItem) => {
             const statusConfig = getStatusConfig(row.status)
-            return h(ElTag, { size: 'small', type: statusConfig.type }, () => statusConfig.text)
+            return row.status === 1
+              ? h('span', { class: 'obs-state' }, statusConfig.text)
+              : h(ElTag, { size: 'small', type: statusConfig.type }, () => statusConfig.text)
           }
         },
         {
@@ -271,6 +214,20 @@
   const data = computed(() => tableData.value as Record<string, any>[])
   const dialogType = ref<'add' | 'edit'>('add')
 
+  /** 状态分段：全部 / 各枚举值 */
+  const statusFilter = computed({
+    get: () => searchForm.value.status ?? 'all',
+    set: (value: string | number) => {
+      searchForm.value.status =
+        value === 'all' ? undefined : (Number(value) as Api.SystemManage.ActiveStatus)
+    }
+  })
+
+  const hasFilter = computed(() => Object.values(searchForm.value).some((v) => v || v === 0))
+
+  /** 边输入边筛选 */
+  const searchLater = useDebounceFn(() => applySearch(), 300)
+
   const applySearch = () => {
     Object.assign(searchParams, {
       name: searchForm.value.name || undefined,
@@ -280,35 +237,10 @@
     getData()
   }
 
-  const pickStatus = (val: string | number) => {
-    searchForm.value.status = searchForm.value.status === val ? undefined : Number(val)
-    filterPopoverVisible.value = false
-    applySearch()
-  }
-
-  const clearStatusFilter = () => {
-    searchForm.value.status = undefined
-    applySearch()
-  }
-
-  const applyCodeFilter = () => {
-    searchForm.value.code = codeDraft.value || undefined
-    filterPopoverVisible.value = false
-    applySearch()
-  }
-
-  const clearCodeFilter = () => {
-    codeDraft.value = ''
-    searchForm.value.code = undefined
-    applySearch()
-  }
-
   const resetAllFilters = () => {
-    codeDraft.value = ''
     searchForm.value.name = undefined
     searchForm.value.code = undefined
     searchForm.value.status = undefined
-    filterPopoverVisible.value = false
     resetSearchParams()
   }
 

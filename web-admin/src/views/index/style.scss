@@ -3,7 +3,7 @@
   width: 100%;
   height: 100vh;
   overflow: hidden;
-  background: var(--default-bg-color);
+  background: var(--art-backdrop);
 
   #app-sidebar {
     flex-shrink: 0;
@@ -15,28 +15,46 @@
     flex-direction: column;
     min-width: 0;
     height: 100vh;
-    overflow-x: hidden;
-    overflow-y: auto;
-    // 滚动条出现或消失时内容宽度不变
-    scrollbar-gutter: stable;
-    background-color: var(--default-bg-color);
-    background-image: var(--art-ambient-glow);
-    background-repeat: no-repeat;
+    // 顶部与侧栏共用整窗背景光，到数据区收成纯色
+    background: linear-gradient(180deg, transparent, var(--default-bg-color) 192px);
 
     #app-header {
-      position: sticky;
-      top: 0;
+      position: relative;
       z-index: 50;
       flex-shrink: 0;
       width: 100%;
+      box-shadow: 0 1px 0 transparent;
+      transition:
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+
+      // 内容滚到顶栏下方时才铺底
+      &.is-scrolled {
+        background: var(--art-glass-bg);
+        backdrop-filter: blur(14px);
+        box-shadow: 0 1px 0 var(--art-card-border);
+      }
     }
 
+    // 平铺内容区：延伸到顶栏下方，首屏星空可以一直铺到窗口顶部
     #app-content {
+      // 页面高度直接取内容区高度
+      --art-full-height: 100%;
+
       flex: 1;
+      min-height: 0;
+      padding-top: var(--art-header-height);
+      margin-top: calc(var(--art-header-height) * -1);
+      overflow: hidden auto;
+      // 滚动条出现或消失时内容宽度不变
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      scrollbar-color: var(--art-gray-400) transparent;
 
       :deep(.layout-content) {
         box-sizing: border-box;
         width: 100%;
+        height: 100%;
         margin: 0 auto;
 
         // 兼容旧版子页面默认内边距；新版全幅页面通过 .obs-page 自主控制边距
@@ -77,10 +95,29 @@
       height: 100vh;
     }
 
+    // 小屏保持全幅，不浪费宽度
     #app-main {
       width: 100%;
       height: auto;
       overflow: visible;
+      background: var(--art-ambient-glow) no-repeat var(--default-bg-color);
+
+      #app-header {
+        position: sticky;
+        top: 0;
+      }
+
+      #app-content {
+        --art-full-height: calc(100dvh - 70px);
+
+        padding-top: 0;
+        margin-top: 0;
+        overflow: visible;
+
+        :deep(.layout-content) {
+          height: auto;
+        }
+      }
     }
   }
 }

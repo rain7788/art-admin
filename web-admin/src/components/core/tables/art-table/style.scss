@@ -180,6 +180,7 @@
     flex: 1;
     flex-direction: column;
     min-height: 0;
+    background: var(--default-bg-color);
 
     .el-table {
       flex: 1;
@@ -192,7 +193,7 @@
       --el-table-header-bg-color: var(--default-bg-color);
 
       :deep(th.el-table__cell) {
-        height: 44px;
+        height: 42px;
         padding: 6px 0;
         font-size: 13px;
         font-weight: 600;
@@ -202,7 +203,7 @@
       }
 
       :deep(td.el-table__cell) {
-        padding: 13px 0;
+        padding: 8px 0;
         border-bottom: 1px solid var(--art-card-border);
       }
 
@@ -232,7 +233,7 @@
     }
 
     .pagination {
-      padding: 12px 32px 16px;
+      padding: 11px 32px 13px;
       margin-top: 0;
       border-top: 1px solid var(--art-card-border);
     }

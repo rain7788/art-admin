@@ -1,7 +1,7 @@
 <!-- 顶部栏（Obsidian Precision · 46px 极简发丝线标题栏） -->
 <template>
   <div
-    class="art-titlebar-shell w-full backdrop-blur-md bg-[var(--art-glass-bg)] border-b border-[var(--art-card-border)]"
+    class="art-titlebar-shell w-full max-[800px]:backdrop-blur-md max-[800px]:bg-[var(--art-glass-bg)] max-[800px]:border-b max-[800px]:border-[var(--art-card-border)]"
     :class="[tabStyle === 'tab-card' || tabStyle === 'tab-google' ? 'mb-1' : '']"
   >
     <div class="relative box-border flex-b h-[54px] leading-[54px] select-none px-8 max-sm:px-4">

@@ -1,8 +1,10 @@
 <!-- 总览指挥舱：星空首屏 + 请求曲线，指标、请求流与基础设施均为真实数据 -->
 <template>
   <div class="obs-console">
-    <section class="obs-hero" :class="{ 'is-pending': !loaded }">
+    <section class="obs-hero" :class="{ 'is-pending': !loaded, 'is-day': !isDark }">
       <ArtStarfield
+        :key="String(isDark)"
+        :day="!isDark"
         :count="1500"
         :speed="refreshing ? 4 : 0.7"
         :enter-speed="9"
@@ -112,6 +114,7 @@
   import { fetchLogList, type SysLogItem } from '@/api/system-log'
   import { fetchLockStatus, fetchQueueStatus, fetchDelayQueueStatus } from '@/api/demo'
   import ArtStarfield from '@/components/core/effects/art-starfield/index.vue'
+  import { useSettingStore } from '@/store/modules/setting'
   import { useUiScale } from '@/hooks/core/useUiScale'
   import { WEB_LINKS } from '@/utils/constants'
   import request from '@/utils/http'
@@ -123,6 +126,7 @@
   const MIN_ROWS = 6
   const MAX_ROWS = 14
 
+  const { isDark } = storeToRefs(useSettingStore())
   const router = useRouter()
   const refreshing = ref(false)
   /** 首次数据是否已返回，返回前只占位不显示默认值 */
@@ -376,6 +380,8 @@
 
 <style lang="scss" scoped>
   .obs-console {
+    // 首屏的负边距只作用于自身，不带动外层和正在离场的页面
+    display: flow-root;
     width: 100%;
     min-height: 100%;
   }
@@ -395,6 +401,9 @@
   // 首屏固定为深空场景，不随明暗主题变化
   .obs-hero {
     position: relative;
+    // 星空延伸到顶栏后方
+    padding-top: var(--art-header-height);
+    margin-top: calc(var(--art-header-height) * -1);
     overflow: hidden;
     color: #eef9f6;
     background: #03080a;
@@ -414,6 +423,41 @@
       background:
         linear-gradient(90deg, rgb(3 8 10 / 82%), rgb(3 8 10 / 30%) 46%, transparent 72%),
         linear-gradient(0deg, rgb(3 8 10 / 70%), transparent 34%);
+    }
+  }
+
+  // 晨曦：浅色主题下的首屏
+  .obs-hero.is-day {
+    --trend-line: #0a8a7d;
+    --trend-glow: rgb(16 184 164 / 45%);
+    --trend-fill: #10b8a4;
+    --trend-grid: rgb(8 60 56 / 9%);
+    --trend-tick: #3f6a65;
+    --trend-cross: rgb(8 60 56 / 30%);
+    --trend-dot: #0b7d72;
+    --trend-dot-ring: #fff;
+
+    color: #08302c;
+    background: #e6f6f4;
+
+    &::after {
+      background:
+        linear-gradient(90deg, rgb(244 252 251 / 88%), rgb(244 252 251 / 40%) 40%, transparent 66%),
+        linear-gradient(0deg, #fff, rgb(255 255 255 / 0%) 30%);
+    }
+
+    .obs-hero-sub {
+      color: #35605b;
+    }
+
+    .obs-hero-btn:not(.is-solid) {
+      color: #0b4640;
+      background: rgb(255 255 255 / 62%);
+      backdrop-filter: blur(10px);
+
+      &:hover {
+        background: rgb(255 255 255 / 88%);
+      }
     }
   }
 
@@ -464,11 +508,11 @@
     }
 
     &.is-solid {
-      color: #0d2c28;
-      background: #eaf4f1;
+      color: var(--art-primary-btn-fg);
+      background: var(--art-primary-btn-bg);
 
       &:hover {
-        background: #fff;
+        background: var(--art-primary-btn-hover);
       }
     }
   }
@@ -691,6 +735,13 @@
       &:hover {
         background: var(--art-active-color);
       }
+    }
+  }
+
+  @media (width <= 800px) {
+    .obs-hero {
+      padding-top: 0;
+      margin-top: 0;
     }
   }
 

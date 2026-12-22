@@ -5,8 +5,8 @@
       <svg :width="width" :height="height" role="img" aria-label="近 12 小时请求量">
         <defs>
           <linearGradient id="request-trend-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#2dd4bf" stop-opacity=".42" />
-            <stop offset="1" stop-color="#2dd4bf" stop-opacity=".03" />
+            <stop offset="0" class="fill-from" />
+            <stop offset="1" class="fill-to" />
           </linearGradient>
         </defs>
         <line
@@ -174,24 +174,34 @@
     }
   }
 
+  .fill-from {
+    stop-color: var(--trend-fill, #2dd4bf);
+    stop-opacity: 0.42;
+  }
+
+  .fill-to {
+    stop-color: var(--trend-fill, #2dd4bf);
+    stop-opacity: 0.03;
+  }
+
   .grid-line {
-    stroke: rgb(220 245 238 / 9%);
+    stroke: var(--trend-grid, rgb(220 245 238 / 9%));
   }
 
   .cross-line {
-    stroke: rgb(220 245 238 / 34%);
+    stroke: var(--trend-cross, rgb(220 245 238 / 34%));
   }
 
   .tick {
     font-size: 13px;
     font-variant-numeric: tabular-nums;
-    fill: #9fc1ba;
+    fill: var(--trend-tick, #9fc1ba);
   }
 
   .curve {
-    filter: drop-shadow(0 0 7px rgb(45 212 191 / 75%));
+    filter: drop-shadow(0 0 7px var(--trend-glow, rgb(45 212 191 / 75%)));
     fill: none;
-    stroke: #5eead4;
+    stroke: var(--trend-line, #5eead4);
     stroke-linecap: round;
     stroke-linejoin: round;
     stroke-width: 2.5;
@@ -202,8 +212,8 @@
   }
 
   .dot {
-    fill: #8ff3e2;
-    stroke: #06191a;
+    fill: var(--trend-dot, #8ff3e2);
+    stroke: var(--trend-dot-ring, #06191a);
     stroke-width: 2;
 
     &.is-now {

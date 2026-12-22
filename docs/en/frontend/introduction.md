@@ -92,12 +92,19 @@ const chartHeight = computed(() => Math.round(232 * uiScale.value))
 | `enterSpeed` | - | Initial speed on entry, used to continue the previous page's warp |
 | `nebula` | `1` | Nebula intensity from 0 to 1 |
 | `origin` | `[0, 0]` | Vanishing point offset, measured in canvas heights |
+| `day` | `false` | Daybreak scene for the light theme |
+
+Only `speed` can be updated after mounting. To follow the light/dark theme, recreate the component with `key`:
+
+```vue
+<ArtStarfield :key="String(isDark)" :day="!isDark" />
+```
 
 It pauses automatically when the page is hidden, the component is off screen, or the route is cached. It renders a still frame when the system prefers reduced motion, and falls back to a gradient when WebGL2 is unavailable.
 
 ## Highlights & Seamless Release Updates
 
-- **Nordic Emerald Slate Full-Bleed UI**: Auto light/dark tokens (`#171F21` Nordic Emerald Slate dark / `#FFFFFF` light with Aurora Teal accent), animated starfield on the login and home pages, deep-space sidebar, 3-level static-group navigation, `1px` hairline-divided full-bleed canvas, on-demand `+ Filter` chips, and flush right drawers.
+- **Nordic Emerald Slate Full-Bleed UI**: Auto light/dark tokens (`#171F21` Nordic Emerald Slate dark / `#FFFFFF` light with Aurora Teal accent), animated starfield on the login page, a home page and sidebar that follow the theme (deep-space starfield in dark, daybreak gradient in light), 3-level static-group navigation, a window-wide backdrop shared by the sidebar and the top of the content area, `1px` hairline-divided full-bleed canvas, primary buttons that follow the theme color, always-visible instant filters, and flush right drawers.
 - **Zero Template Bloat**: Ships only real admin modules and Redis infrastructure demos with no unused gallery pages or heavy legacy dependencies, keeping production builds fast and lean.
 - **Live Engineering Cockpit**: Home dashboard wired directly to `/common/health/ready`, RBAC counts, daily Serilog request pulse, and Redis queue/lock telemetry.
 - **Zero-Refresh-Pain Releases**: Production builds emit an uncached `dist/version.json` manifest; stale browser tabs detect new deployments on tab focus or route transitions and reload seamlessly straight to the clicked menu/worktab, backed by `vite:preloadError` and `router.onError` chunk recovery.

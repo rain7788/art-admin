@@ -17,6 +17,8 @@ export interface StarfieldOptions {
   nebula: number
   /** 消失点偏移（以画布高度为单位，中心为 0,0，向右向上为正） */
   origin: [number, number]
+  /** 日间场景：浅色晨曦底，星体改用正常混合 */
+  day?: boolean
 }
 
 const FAR = 12
@@ -28,7 +30,7 @@ void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-
 
 const NEBULA_FS = `#version 300 es
 precision highp float;
-uniform vec2 uRes,uC;uniform float uT,uAmt,uWarp;out vec4 o;
+uniform vec2 uRes,uC;uniform float uT,uAmt,uWarp,uDay;out vec4 o;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
@@ -44,6 +46,15 @@ void main(){
   c+=vec3(.16,.62,.54)*pow(smoothstep(.52,.90,f*.55+q.y*.55),3.)*.7*uAmt;
   c*=1.-.55*smoothstep(.35,1.25,r);
   c+=vec3(.10,.52,.47)*exp(-r*r*9.)*(.10*uAmt+uWarp*.55);
+  if(uDay>.5){
+    float up=gl_FragCoord.y/uRes.y;
+    vec3 k=mix(vec3(.955,.985,.98),vec3(.86,.955,.965),up);
+    k=mix(k,vec3(.36,.82,.74),pow(smoothstep(.36,.84,f),1.25)*.78*uAmt);
+    k=mix(k,vec3(.44,.67,.98),pow(smoothstep(.40,.84,q.x),1.35)*.72*uAmt);
+    k=mix(k,vec3(.70,.66,.99),pow(smoothstep(.50,.88,q.y),1.6)*.42*uAmt);
+    k=mix(k,vec3(1.),exp(-r*r*7.)*(.55+uWarp*.4));
+    c=k;
+  }
   o=vec4(c,1);
 }`
 
@@ -55,8 +66,8 @@ void main(){o=vec4(texture(uTex,gl_FragCoord.xy/uRes).rgb+(h(gl_FragCoord.xy)-.5
 
 const STAR_VS = `#version 300 es
 layout(location=0) in vec4 aS;layout(location=1) in vec4 aC;
-uniform vec2 uRes,uC;uniform float uCam,uLen,uPx,uT,uCalm;
-out vec2 vP;out float vL,vW;out vec3 vC;
+uniform vec2 uRes,uC;uniform float uCam,uLen,uPx,uT,uCalm,uDay;
+out vec2 vP;out float vL,vW,vA;out vec3 vC;
 void main(){
   vec2 k=vec2(gl_VertexID&1,(gl_VertexID>>1)*2-1);
   float z=mod(aS.z-uCam,${FAR}.)+.12;
@@ -67,16 +78,25 @@ void main(){
   vP=vec2(mix(-g,l+g,k.x),k.y*g);vL=l;vW=w;
   float a=smoothstep(0.,.3,1.-z/${FAR}.)*smoothstep(.12,.6,z)*aC.a;
   a*=mix(1.,.68+.32*sin(uT*(.8+aS.w*260.)+aS.z*40.),uCalm);
-  vC=aC.rgb*a;gl_Position=vec4(pos/(uRes*.5),0,1);
+  vA=a;vC=aC.rgb*a;
+  if(uDay>.5){
+    // 平稳巡航时深色星体变淡变少，只留白色光点；加速时再显出流光
+    float dark=1.-step(.99,aC.r);
+    vA*=mix(1.,mix(1.15,.34*step(.45,fract(aS.z*7.3)),dark),uCalm);
+    vC=aC.rgb;
+  }
+  gl_Position=vec4(pos/(uRes*.5),0,1);
 }`
 
 const STAR_FS = `#version 300 es
 precision highp float;
-in vec2 vP;in float vL,vW;in vec3 vC;out vec4 o;
+in vec2 vP;in float vL,vW,vA;in vec3 vC;uniform float uDay;out vec4 o;
 void main(){
   float x=clamp(vP.x,0.,vL),d=length(vec2(vP.x-x,vP.y));
   float i=smoothstep(vW,vW*.25,d)+exp(-d*d/(vW*vW*2.4))*.5;
-  o=vec4(vC*i*(vL>2.?pow(x/vL,1.5):1.),1);
+  float t=vL>2.?pow(x/vL,1.5):1.;
+  if(uDay>.5){float k=clamp(i*t*vA*.95,0.,1.);o=vec4(vC*k,k);}
+  else o=vec4(vC*i*t,1);
 }`
 
 /** 星体色相：以冷白为主，点缀品牌青绿与冰蓝 */
@@ -86,6 +106,15 @@ const TINTS = [
   [0.8, 0.95, 1],
   [0.45, 0.95, 0.86],
   [0.5, 0.78, 1]
+]
+
+/** 日间星体色相：白色光点，点缀深青绿与天蓝 */
+const DAY_TINTS = [
+  [1, 1, 1],
+  [1, 1, 1],
+  [0.03, 0.58, 0.52],
+  [0.06, 0.68, 0.6],
+  [0.22, 0.5, 0.96]
 ]
 
 export class Starfield {
@@ -128,7 +157,8 @@ export class Starfield {
     for (let i = 0; i < options.count; i++) {
       const angle = Math.random() * Math.PI * 2
       const radius = 0.28 + Math.sqrt(Math.random()) * 10.5
-      const tint = TINTS[(Math.random() * TINTS.length) | 0]
+      const tints = options.day ? DAY_TINTS : TINTS
+      const tint = tints[(Math.random() * tints.length) | 0]
       const big = Math.random() ** 5
       data.set(
         [
@@ -259,6 +289,7 @@ export class Starfield {
     gl.uniform1f(this.loc(programs.nebula, 'uT'), this.time)
     gl.uniform1f(this.loc(programs.nebula, 'uAmt'), options.nebula)
     gl.uniform1f(this.loc(programs.nebula, 'uWarp'), warp)
+    gl.uniform1f(this.loc(programs.nebula, 'uDay'), options.day ? 1 : 0)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
@@ -269,8 +300,9 @@ export class Starfield {
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 
     gl.enable(gl.BLEND)
-    gl.blendFunc(gl.ONE, gl.ONE)
+    gl.blendFunc(gl.ONE, options.day ? gl.ONE_MINUS_SRC_ALPHA : gl.ONE)
     gl.useProgram(programs.star)
+    gl.uniform1f(this.loc(programs.star, 'uDay'), options.day ? 1 : 0)
     gl.uniform2f(this.loc(programs.star, 'uRes'), canvas.width, canvas.height)
     gl.uniform2f(this.loc(programs.star, 'uC'), cx, cy)
     gl.uniform1f(this.loc(programs.star, 'uCam'), this.camera)
