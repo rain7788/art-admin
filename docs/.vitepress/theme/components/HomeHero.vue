@@ -1,77 +1,58 @@
-<!-- 首屏：标题与真实后台界面。滚动时界面从星空深处放平，深浅色跟随站点主题 -->
+<!-- 首屏：缓缓向前的星空，标题落在安静的一侧，真实后台界面从星空里升上来 -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import type { HomeLocaleContent } from '../data/homeContent'
+import type { SkyScene } from '../utils/starfield'
 import HomeActions from './HomeActions.vue'
+import HomeSky from './HomeSky.vue'
 
 const props = defineProps<{ content: HomeLocaleContent }>()
-const emit = defineEmits<{ boost: [active: boolean] }>()
 
-const stageRef = ref<HTMLElement>()
-const windowRef = ref<HTMLElement>()
 const screens = computed(() => props.content.stage.screens)
 const active = ref(screens.value[0].id)
 /** 看过的界面保留在页面里，切回时不再闪烁 */
 const loaded = reactive(new Set<string>([active.value]))
-/** 界面顶部到达窗口此高度时完全放平，正好位于导航栏下方 */
-const FLAT_TOP = 80
-let progress = 0
-let raf = 0
+/** 悬停主按钮时星空加速 */
+const boost = ref(false)
+/** 窄屏上文字占满整行，整片星空都安静一些 */
+const narrow = ref(false)
+onMounted(() => {
+  const query = matchMedia('(max-width: 640px)')
+  const sync = () => (narrow.value = query.matches)
+  sync()
+  query.addEventListener('change', sync)
+  onBeforeUnmount(() => query.removeEventListener('change', sync))
+})
+
+const scene = computed<SkyScene>(() => ({
+  speed: boost.value ? 3 : 0.5,
+  origin: narrow.value ? [0.5, 0.6] : [0.7, 0.44],
+  quiet: narrow.value ? [2, -0.8] : [0.52, 0.1],
+  fade: 220,
+}))
 
 const select = (id: typeof active.value) => {
   loaded.add(id)
   active.value = id
 }
-
-const apply = () => {
-  const eased = progress * progress * (3 - 2 * progress)
-  windowRef.value?.style.setProperty('--p', eased.toFixed(4))
-}
-
-const target = () => {
-  if (!stageRef.value) return 1
-  const distance = stageRef.value.getBoundingClientRect().top + scrollY - FLAT_TOP
-  return Math.min(1, scrollY / Math.max(1, distance))
-}
-
-const step = () => {
-  const next = target()
-  progress += (next - progress) * 0.16
-  if (Math.abs(next - progress) < 0.0008) progress = next
-  apply()
-  raf = progress === next ? 0 : requestAnimationFrame(step)
-}
-const onScroll = () => {
-  if (!raf) raf = requestAnimationFrame(step)
-}
-
-onMounted(() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  progress = target()
-  apply()
-  addEventListener('scroll', onScroll, { passive: true })
-  addEventListener('resize', onScroll)
-})
-onBeforeUnmount(() => {
-  cancelAnimationFrame(raf)
-  removeEventListener('scroll', onScroll)
-  removeEventListener('resize', onScroll)
-})
 </script>
 
 <template>
-  <section class="hero" data-sky>
+  <section class="hero">
+    <div class="wall">
+      <HomeSky :scene="scene" />
+    </div>
     <div class="hero-copy">
       <h1>
         <span>{{ content.hero.title[0] }}</span>
         <span>{{ content.hero.title[1] }}</span>
       </h1>
       <p class="hero-lead">{{ content.hero.lead }}</p>
-      <HomeActions :content="content.hero" @boost="emit('boost', $event)" />
+      <HomeActions :content="content.hero" @boost="boost = $event" />
     </div>
 
-    <div ref="stageRef" class="stage">
-      <div ref="windowRef" class="window">
+    <div class="stage">
+      <div class="window">
         <div class="screens">
           <div
             v-for="screen in screens"
@@ -118,33 +99,38 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .hero {
-  --stage-width: min(
-    var(--lp-width),
-    calc(100vw - 2 * var(--lp-gutter)),
-    calc((100svh - 80px - 7.5rem) * 1.6)
-  );
+  --wall: clamp(44rem, 100svh, 80rem);
 
   position: relative;
-  z-index: 1;
-  padding: clamp(2.5rem, 7.5vh, 6.5rem) var(--lp-gutter) 7rem;
+}
+
+/* 延伸到导航栏下方，铺满第一屏 */
+.wall {
+  position: absolute;
+  top: calc(var(--vp-nav-height) * -1);
+  right: 0;
+  left: 0;
+  height: var(--wall);
 }
 
 .hero-copy {
-  text-align: center;
-  animation: arrive 1.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  position: relative;
+  box-sizing: border-box;
+  height: calc(var(--wall) - var(--vp-nav-height) - 9rem);
+  padding: clamp(1.5rem, 6vh, 5rem) var(--lp-inset) 0;
 }
 
 .hero h1 {
-  font-size: clamp(2.375rem, 6.3vw, 9rem);
+  font-size: clamp(2.5rem, 7.4vw, 10rem);
   font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
   color: var(--lp-text-1);
 }
 
 .lp-en .hero h1 {
-  font-size: clamp(2.125rem, 5.8vw, 8.25rem);
-  line-height: 1.04;
+  font-size: clamp(2.375rem, 6.6vw, 9rem);
+  line-height: 1.03;
 }
 
 .hero h1 span {
@@ -152,32 +138,29 @@ onBeforeUnmount(() => {
 }
 
 .hero-lead {
-  max-width: 39rem;
-  margin: 1.5rem auto 2rem;
-  font-size: 1.1875rem;
+  max-width: 34rem;
+  margin: 1.75rem 0 2.25rem;
+  font-size: 1.25rem;
   line-height: 1.75;
   color: var(--lp-text-2);
-  text-wrap: balance;
 }
 
-/* 界面连同下方标签刚好放进一屏 */
+.hero-copy :deep(.actions) {
+  justify-content: flex-start;
+}
+
 .stage {
-  width: var(--stage-width);
-  margin: clamp(2.25rem, 5vh, 4rem) auto 0;
-  perspective: 1700px;
-  perspective-origin: 50% -10%;
-  animation: rise-in 1.6s 0.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+  position: relative;
+  width: min(var(--lp-width), calc(100vw - 2 * var(--lp-gutter)));
+  margin: 0 auto;
 }
 
 .window {
-  --p: 0;
   overflow: hidden;
   background: var(--lp-ground);
   border: 1px solid var(--lp-window-line);
-  border-radius: 0.75rem;
+  border-radius: 0.875rem;
   box-shadow: var(--lp-window-shadow);
-  transform: rotateX(calc((1 - var(--p)) * 44deg)) scale(calc(0.9 + var(--p) * 0.1));
-  transform-origin: 50% 0;
 }
 
 .screens {
@@ -211,24 +194,39 @@ onBeforeUnmount(() => {
 .tabs {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid var(--lp-line-strong);
+  border-top: 1px solid var(--lp-line);
 }
 
 .tabs button {
-  display: flex;
-  flex-direction: column;
-  padding: 1rem 1.25rem 1.125rem;
+  position: relative;
+  padding: 1.25rem 1.5rem 1.375rem;
   text-align: left;
-  box-shadow: inset 1px 0 var(--lp-line);
-  transition: background-color 0.25s ease;
+}
+
+/* 选中项：顶边亮起一段主色 */
+.tabs button::before {
+  position: absolute;
+  top: -1px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  content: '';
+  background: var(--lp-accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tabs [aria-selected='true']::before {
+  transform: none;
 }
 
 .tabs strong {
   display: block;
-  font-size: 1.125rem;
+  font-size: 1.1875rem;
   font-weight: 600;
   line-height: 1.5;
-  color: var(--lp-text-2);
+  color: var(--lp-text-3);
   transition: color 0.25s ease;
 }
 
@@ -246,21 +244,20 @@ onBeforeUnmount(() => {
   color: var(--lp-text-1);
 }
 
-.tabs [aria-selected='true'] {
-  background: var(--lp-tint);
-}
-
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: scale(0.88);
+/* 界面随滚动从星空里升起并放大到位 */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .window {
+      animation: window-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 62%;
+    }
   }
 }
 
-@keyframes rise-in {
+@keyframes window-rise {
   from {
-    opacity: 0;
-    transform: translateY(5rem);
+    transform: scale(0.88);
   }
 }
 
@@ -269,18 +266,22 @@ onBeforeUnmount(() => {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .tabs button {
+  .tabs button:nth-child(-n + 2) {
     border-bottom: 1px solid var(--lp-line);
   }
 }
 
 @media (max-width: 640px) {
   .hero {
-    padding-top: 2.5rem;
-    padding-bottom: 4rem;
+    --wall: clamp(40rem, 100svh, 56rem);
+  }
+
+  .hero-copy {
+    height: calc(var(--wall) - var(--vp-nav-height) - 4rem);
   }
 
   .hero-lead {
+    margin: 1.25rem 0 1.5rem;
     font-size: 1.0625rem;
   }
 
@@ -289,22 +290,11 @@ onBeforeUnmount(() => {
   }
 
   .tabs button {
-    padding: 0.75rem 0.875rem;
+    padding: 0.875rem 1rem;
   }
 
   .tabs span {
     font-size: 0.875rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-copy,
-  .stage {
-    animation: none;
-  }
-
-  .window {
-    --p: 1;
   }
 }
 </style>

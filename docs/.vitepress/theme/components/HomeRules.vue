@@ -18,9 +18,11 @@ const isHit = (file: string, line: number) => rule.value.file === file && rule.v
 
 <template>
   <section class="lp-section rules">
-    <div class="rules-text">
+    <header>
       <h2>{{ content.title }}</h2>
       <p class="lp-lead">{{ content.lead }}</p>
+    </header>
+    <div class="rules-text">
       <ol>
         <li v-for="(item, i) in content.items" :key="item.text">
           <button
@@ -63,8 +65,12 @@ const isHit = (file: string, line: number) => rule.value.file === file && rule.v
   align-items: start;
 }
 
+.rules header {
+  grid-column: 1 / -1;
+}
+
 .rules ol {
-  margin: 2.5rem 0 0;
+  margin: 0;
   border-top: 1px solid var(--lp-line);
 }
 

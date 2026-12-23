@@ -1,71 +1,46 @@
-<!-- 近 12 小时请求量曲线：最后一段为当前小时，数据仍在累积，以虚线表示 -->
+<!-- 近 12 小时请求量：曲线本身画在星空画布上，这里负责取样、标注、时间轴和悬停读数 -->
 <template>
-  <div ref="chartRef" class="request-trend" @pointermove="handleMove" @pointerleave="hover = -1">
-    <template v-if="ready && chart">
-      <svg :width="width" :height="height" role="img" aria-label="近 12 小时请求量">
-        <defs>
-          <linearGradient id="request-trend-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" class="fill-from" />
-            <stop offset="1" class="fill-to" />
-          </linearGradient>
-        </defs>
-        <line
-          v-for="tick in chart.ticks"
-          :key="`grid-${tick.value}`"
-          class="grid-line"
-          x1="0"
-          :x2="width"
-          :y1="tick.y"
-          :y2="tick.y"
-        />
-        <g :class="{ 'is-revealing': !revealed }" @animationend="revealed = true">
-          <path :d="chart.area" fill="url(#request-trend-fill)" />
-          <path :d="chart.line" class="curve" />
-          <path :d="chart.tail" class="curve is-tail" />
-        </g>
-        <template v-if="active">
-          <line
-            class="cross-line"
-            :x1="active.x"
-            :x2="active.x"
-            y1="0"
-            :y2="height - 30 * uiScale"
-          />
-          <circle class="dot" :cx="active.x" :cy="active.y" :r="5 * uiScale" />
-        </template>
-        <circle class="dot is-now" :cx="chart.now.x" :cy="chart.now.y" :r="5 * uiScale" />
-        <text
-          v-for="tick in chart.ticks"
-          :key="`tick-${tick.value}`"
-          class="tick"
-          :x="32 * uiScale"
-          :y="tick.y - 7 * uiScale"
-        >
-          {{ tick.value }}
-        </text>
-        <text
-          v-for="(point, i) in chart.points"
-          v-show="i > 0 && (width > 760 * uiScale || i % 3 === 2)"
+  <div ref="chartRef" class="request-trend">
+    <div class="plot" @pointermove="handleMove" @pointerleave="hover = -1">
+      <template v-if="ready && points">
+        <i v-if="active" class="cursor" :style="{ left: percent(active.x) }" />
+        <div v-if="!active && peak && width > 640" class="mark" :style="markStyle(peak)">
+          <b>{{ peak.count.toLocaleString() }}</b> {{ peak.hour }}:00 最高
+        </div>
+        <Transition name="landed">
+          <span
+            v-if="landed && !active"
+            :key="landed.id"
+            class="landed"
+            :class="{ 'is-bad': landed.bad, 'is-lifted': peak && peak.x > 0.66 }"
+          >
+            {{ landed.label }}
+          </span>
+        </Transition>
+        <div v-if="active" class="mark is-active" :style="markStyle(active)">
+          <b>{{ active.count.toLocaleString() }}</b>
+          {{ active === points[points.length - 1] ? '本小时至今' : `${active.hour}:00` }}
+        </div>
+      </template>
+    </div>
+    <div class="axis">
+      <template v-if="ready && points">
+        <span
+          v-for="(point, i) in points"
+          v-show="
+            i > 0 && i < points.length - (width > 1100 ? 1 : 2) && (width > 760 || i % 3 === 2)
+          "
           :key="point.hour"
-          class="tick"
-          text-anchor="middle"
-          :x="point.x"
-          :y="height - 9 * uiScale"
+          :style="{ left: percent(point.x) }"
+          >{{ point.hour }}:00</span
         >
-          {{ i === chart.points.length - 1 ? '现在' : `${point.hour}:00` }}
-        </text>
-      </svg>
-      <div v-if="active" class="tip" :style="tipStyle">
-        <b>{{ active.count }}</b> 次请求
-        <span>{{ active.hour }}:00{{ active === chart.now ? '（进行中）' : '' }}</span>
-      </div>
-    </template>
+        <span class="is-now">现在</span>
+      </template>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-  import { useUiScale } from '@/hooks/core/useUiScale'
-
   defineOptions({ name: 'RequestTrend' })
 
   export interface HourlyCount {
@@ -74,8 +49,10 @@
   }
 
   interface Point extends HourlyCount {
+    /** 0 ~ 1 */
     x: number
-    y: number
+    /** 曲线高度占首屏的比例 */
+    level: number
   }
 
   const props = defineProps<{
@@ -83,190 +60,190 @@
     data: HourlyCount[]
     /** 数据是否就绪，就绪前只保留高度 */
     ready: boolean
+    /** 刚刚到达的请求 */
+    landed?: { id: number; label: string; bad: boolean } | null
   }>()
 
-  const uiScale = useUiScale()
+  /** 从左到右等距的曲线高度 */
+  const emit = defineEmits<{ shape: [levels: number[]] }>()
+
+  const SAMPLE_COUNT = 256
+  /** 峰值的高度；上方留给标题 */
+  const PEAK_LEVEL = 0.6
+  const BASE_LEVEL = 0.05
+
   const chartRef = ref<HTMLElement>()
-  const { width: measuredWidth } = useElementSize(chartRef)
-  // 页面被缓存时元素宽度为 0，保留上次宽度，返回时曲线无需重算
-  const width = ref(0)
-  watch(measuredWidth, (value) => value && (width.value = value), { flush: 'sync' })
-
-  const height = computed(() => Math.round(232 * uiScale.value))
-  /** 右侧为"现在"标签预留的宽度 */
-  const tailPadding = computed(() => 56 * uiScale.value)
+  const { width } = useElementSize(chartRef)
   const hover = ref(-1)
-  /** 入场动画是否已播放，缓存页返回时不重播 */
-  const revealed = ref(false)
 
-  // 单调三次插值，保证曲线不越过真实数据点
-  const curveBetween = (points: Point[], from: number, to: number): string => {
-    const slopes = points.slice(1).map((p, i) => (p.y - points[i].y) / (p.x - points[i].x))
-    const tangents = points.map((_, i) => {
+  const points = computed<Point[] | null>(() => {
+    const { data } = props
+    if (data.length < 3) return null
+    const max = Math.max(1, ...data.map((item) => item.count))
+    return data.map((item, i) => ({
+      ...item,
+      x: i / (data.length - 1),
+      level: BASE_LEVEL + (item.count / max) * (PEAK_LEVEL - BASE_LEVEL)
+    }))
+  })
+
+  /** 单调三次插值，保证曲线不越过真实数据点 */
+  const sampleCurve = (list: Point[]): number[] => {
+    const step = list[1].x - list[0].x
+    const slopes = list.slice(1).map((p, i) => (p.level - list[i].level) / step)
+    const tangents = list.map((_, i) => {
       if (i === 0) return slopes[0]
-      if (i === points.length - 1) return slopes[i - 1]
+      if (i === list.length - 1) return slopes[i - 1]
       const [prev, next] = [slopes[i - 1], slopes[i]]
       return prev * next <= 0 ? 0 : (2 * prev * next) / (prev + next)
     })
-    let path = ''
-    for (let i = from; i < to; i++) {
-      const [a, b] = [points[i], points[i + 1]]
-      const third = (b.x - a.x) / 3
-      path += `C${a.x + third},${a.y + tangents[i] * third} ${b.x - third},${b.y - tangents[i + 1] * third} ${b.x},${b.y}`
-    }
-    return path
+    return Array.from({ length: SAMPLE_COUNT }, (_, n) => {
+      const position = (n / (SAMPLE_COUNT - 1)) * (list.length - 1)
+      const i = Math.min(list.length - 2, Math.floor(position))
+      const t = position - i
+      return (
+        (2 * t ** 3 - 3 * t ** 2 + 1) * list[i].level +
+        (t ** 3 - 2 * t ** 2 + t) * step * tangents[i] +
+        (3 * t ** 2 - 2 * t ** 3) * list[i + 1].level +
+        (t ** 3 - t ** 2) * step * tangents[i + 1]
+      )
+    })
   }
 
-  const chart = computed(() => {
-    const { data } = props
-    if (!width.value || data.length < 3) return null
+  watch(points, (list) => list && emit('shape', sampleCurve(list)), { immediate: true })
 
-    const baseline = height.value - 32 * uiScale.value
-    const step = Math.max(5, Math.ceil(Math.max(...data.map((d) => d.count)) / 10) * 5)
-    const toY = (count: number) => baseline - (count / (step * 2)) * (baseline - 30 * uiScale.value)
-    const points: Point[] = data.map((item, i) => ({
-      ...item,
-      x: (i / (data.length - 1)) * (width.value - tailPadding.value),
-      y: toY(item.count)
-    }))
-    const last = points.length - 1
-    const start = `M${points[0].x},${points[0].y}`
-
-    return {
-      points,
-      now: points[last],
-      ticks: [step, step * 2].map((value) => ({ value, y: toY(value) })),
-      line: start + curveBetween(points, 0, last - 1),
-      tail: `M${points[last - 1].x},${points[last - 1].y}` + curveBetween(points, last - 1, last),
-      area: `${start}${curveBetween(points, 0, last)}L${points[last].x},${baseline}L0,${baseline}Z`
-    }
+  const active = computed(() => points.value?.[hover.value])
+  const peak = computed(() => {
+    const list = points.value?.slice(0, -1)
+    if (!list) return null
+    const top = list.reduce((a, b) => (b.count > a.count ? b : a))
+    return top.count ? top : null
   })
 
-  const active = computed(() => chart.value?.points[hover.value])
-
-  // 提示框按横向位置比例偏移，靠近左右边缘时不会被裁切
-  const tipStyle = computed(() => {
-    if (!active.value) return undefined
-    const { x, y } = active.value
-    return {
-      left: `${x}px`,
-      top: `${y}px`,
-      transform: `translate(${(-x / width.value) * 100}%, calc(-100% - ${14 * uiScale.value}px))`
-    }
+  const percent = (value: number) => `${value * 100}%`
+  // 按横向位置比例偏移，靠近左右边缘时不会被裁切
+  const markStyle = ({ x, level }: Point) => ({
+    left: percent(x),
+    bottom: percent(level),
+    transform: `translateX(${-x * 100}%)`
   })
 
   const handleMove = (event: PointerEvent) => {
-    if (!chartRef.value) return
-    const last = props.data.length - 1
-    const x = event.clientX - chartRef.value.getBoundingClientRect().left
-    const index = Math.round((x / (width.value - tailPadding.value)) * last)
-    hover.value = Math.min(last, Math.max(0, index))
+    const list = points.value
+    if (!list) return
+    const { left, width: full } = (event.currentTarget as HTMLElement).getBoundingClientRect()
+    hover.value = Math.round(((event.clientX - left) / full) * (list.length - 1))
   }
 </script>
 
 <style lang="scss" scoped>
   .request-trend {
     position: relative;
-    height: 232px;
-
-    svg {
-      display: block;
-    }
+    height: 100%;
   }
 
-  .fill-from {
-    stop-color: var(--trend-fill, #2dd4bf);
-    stop-opacity: 0.42;
-  }
-
-  .fill-to {
-    stop-color: var(--trend-fill, #2dd4bf);
-    stop-opacity: 0.03;
-  }
-
-  .grid-line {
-    stroke: var(--trend-grid, rgb(220 245 238 / 9%));
-  }
-
-  .cross-line {
-    stroke: var(--trend-cross, rgb(220 245 238 / 34%));
-  }
-
-  .tick {
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-    fill: var(--trend-tick, #9fc1ba);
-  }
-
-  .curve {
-    filter: drop-shadow(0 0 7px var(--trend-glow, rgb(45 212 191 / 75%)));
-    fill: none;
-    stroke: var(--trend-line, #5eead4);
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 2.5;
-
-    &.is-tail {
-      stroke-dasharray: 2 6;
-    }
-  }
-
-  .dot {
-    fill: var(--trend-dot, #8ff3e2);
-    stroke: var(--trend-dot-ring, #06191a);
-    stroke-width: 2;
-
-    &.is-now {
-      animation: trend-now 2.4s ease-in-out infinite;
-    }
-  }
-
-  .is-revealing {
-    animation: trend-reveal 1s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  .tip {
+  .plot {
     position: absolute;
-    z-index: 2;
-    padding: 9px 14px;
+    inset: 0;
+  }
+
+  .cursor {
+    position: absolute;
+    top: 36%;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(transparent, currentcolor 40%);
+    opacity: 0.55;
+  }
+
+  .mark {
+    position: absolute;
+    padding: 0 14px 12px;
     font-size: 14px;
-    color: #26403b;
+    line-height: 1.3;
+    color: var(--light-dim);
     white-space: nowrap;
     pointer-events: none;
-    background: #fff;
-    border-radius: 9px;
 
     b {
-      font-size: 18px;
-      color: #101718;
+      margin-right: 6px;
+      font-size: 22px;
+      font-weight: 620;
+      font-variant-numeric: tabular-nums;
+      color: var(--light-ink);
+      letter-spacing: -0.02em;
     }
+
+    &.is-active b {
+      font-size: 28px;
+    }
+  }
+
+  // 刚到达的请求：停在右上方，一条接一条
+  .landed {
+    position: absolute;
+    right: 32px;
+    bottom: 64%;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--light-dim);
+    white-space: nowrap;
+    pointer-events: none;
+
+    &.is-bad {
+      color: var(--art-danger);
+    }
+
+    // 峰值就在右侧时让到它的标注上方
+    &.is-lifted {
+      bottom: calc(60% + 38px);
+    }
+  }
+
+  .landed-enter-active,
+  .landed-leave-active {
+    transition:
+      opacity 0.28s ease,
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .landed-enter-from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .landed-leave-to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  .axis {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 38px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    line-height: 38px;
+    color: var(--art-gray-500);
 
     span {
-      margin-left: 6px;
-      color: #64756f;
+      position: absolute;
+      transform: translateX(-50%);
+    }
+
+    .is-now {
+      right: 32px;
+      color: var(--art-gray-800);
+      transform: none;
     }
   }
 
-  @keyframes trend-reveal {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-
-    to {
-      clip-path: inset(0 0 0 0);
-    }
-  }
-
-  @keyframes trend-now {
-    50% {
-      opacity: 0.55;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .is-revealing,
-    .dot.is-now {
-      animation: none;
+  @media (width <= 640px) {
+    .axis .is-now,
+    .landed {
+      right: 18px;
     }
   }
 </style>

@@ -78,6 +78,17 @@ The built-in login, token refresh and change-password endpoints use `SkipBodyLog
 Earlier versions logged bodies such as login requests in plaintext. After upgrading, new logs are masked, but old log tables may still contain plaintext passwords or tokens. In production, consider dropping old log tables and rotating the affected credentials.
 :::
 
+## Queries and Statistics
+
+The admin endpoints live in `SysLogRouter`. Both require the system log menu permission and leave out requests to the log endpoints themselves:
+
+| Endpoint | Description |
+| --- | --- |
+| `POST /admin/system/log/list` | Paged query for a single day, with filters such as level, time, path, and status code |
+| `GET /admin/system/log/trend` | Requests per hour for the last 12 hours, including the current one, as `[{ hour, count }]` in chronological order. Hours without requests return 0 |
+
+`trend` counts only request logs, which carry a status code, and ignores application logs. When the window crosses midnight it also reads the previous day's table. The request curve on the overview page uses this endpoint.
+
 ## Log Cleanup
 
 Old log tables are cleaned up by the [task scheduler](/en/backend/task-scheduler): `DailyWorker.ClearLogs` runs between 2 and 3 AM and drops `logs_*` tables older than 30 days.

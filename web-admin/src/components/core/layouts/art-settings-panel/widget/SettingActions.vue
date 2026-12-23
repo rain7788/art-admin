@@ -84,6 +84,7 @@
     { comment: '是否加载节日烟花', key: 'holidayFireworksLoaded' },
     { comment: '边框模式', key: 'boxBorderMode' },
     { comment: '页面过渡效果', key: 'pageTransition' },
+    { comment: '动态效果', key: 'motionLevel' },
     { comment: '标签页样式', key: 'tabStyle' },
     { comment: '自定义圆角', key: 'customRadius' },
     { comment: '容器宽度', key: 'containerWidth', enumMap: ENUM_MAPS.containerWidth },
@@ -214,6 +215,7 @@
         settingStore.setBorderMode()
       )
       settingStore.setPageTransition(config.pageTransition)
+      settingStore.setMotionLevel(config.motionLevel)
       settingStore.setTabStyle(config.tabStyle)
       settingStore.setCustomRadius(config.customRadius)
       settingStore.setContainerWidth(config.containerWidth)

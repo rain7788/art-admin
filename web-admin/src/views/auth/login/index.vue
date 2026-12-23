@@ -1,115 +1,95 @@
-<!-- 登录页面（星空背景 · 居中欢迎卡片） -->
+<!-- 登录页：整屏星空，表单直接落在安静的一侧；拖动滑块时逐渐加速，登录成功后穿梭进入系统 -->
 <template>
-  <div
-    class="login-app-page dark relative flex-cc w-full min-h-screen overflow-hidden px-4 py-10"
-    :class="{ 'is-leaving': leaving }"
-  >
-    <!-- 动态星空：验证通过后加速，登录成功进入跃迁 -->
-    <ArtStarfield :count="3000" :speed="starSpeed" />
+  <div class="login-page" :class="{ 'is-leaving': leaving }">
+    <ArtStarfield ref="skyRef" class="login-sky" :scene="scene" />
 
-    <!-- 顶栏工具（主题色 / 语言 / 明暗切换） -->
-    <AuthTopBar class="left-0" hide-mobile-logo hide-theme-toggle />
+    <main class="login-panel">
+      <AuthTopBar hide-mobile-logo />
 
-    <!-- 居中 App 欢迎卡片 -->
-    <div class="login-app-card relative z-[2] w-full max-w-[440px]">
-      <!-- 品牌标识与欢迎标题 -->
-      <div class="mb-8 text-center">
-        <div class="flex-cc mb-5">
-          <ArtLogo :size="Math.round(60 * uiScale)" />
+      <div class="login-form">
+        <div class="login-brand">
+          <ArtLogo :size="Math.round(40 * uiScale)" />
+          <span>{{ AppConfig.systemInfo.name }}</span>
         </div>
-        <h1 class="text-[30px] font-semibold tracking-tight text-g-900">
-          {{ $t('login.title') }}
-        </h1>
-        <p class="mt-2 text-[15px] text-g-600">
-          {{ $t('login.subTitle') }}
-        </p>
-      </div>
+        <h1>{{ $t('login.title') }}</h1>
 
-      <!-- 登录表单 -->
-      <ElForm
-        ref="formRef"
-        :model="formData"
-        :rules="rules"
-        :key="formKey"
-        @keyup.enter="handleSubmit"
-      >
-        <ElFormItem prop="username">
-          <ElInput
-            class="login-input"
-            :placeholder="$t('login.placeholder.username')"
-            v-model.trim="formData.username"
-          >
-            <template #prefix>
-              <ArtSvgIcon icon="ri:user-3-line" class="text-g-500 text-base" />
-            </template>
-          </ElInput>
-        </ElFormItem>
+        <!-- 登录表单 -->
+        <ElForm
+          ref="formRef"
+          :model="formData"
+          :rules="rules"
+          :key="formKey"
+          @keyup.enter="handleSubmit"
+        >
+          <ElFormItem prop="username">
+            <label class="login-label" for="login-username">{{ $t('login.username') }}</label>
+            <ElInput
+              id="login-username"
+              class="login-input"
+              autocomplete="username"
+              v-model.trim="formData.username"
+            >
+            </ElInput>
+          </ElFormItem>
 
-        <ElFormItem prop="password">
-          <ElInput
-            class="login-input"
-            :placeholder="$t('login.placeholder.password')"
-            v-model.trim="formData.password"
-            type="password"
-            autocomplete="off"
-            show-password
-          >
-            <template #prefix>
-              <ArtSvgIcon icon="ri:lock-2-line" class="text-g-500 text-base" />
-            </template>
-          </ElInput>
-        </ElFormItem>
+          <ElFormItem prop="password">
+            <label class="login-label" for="login-password">{{ $t('login.password') }}</label>
+            <ElInput
+              id="login-password"
+              class="login-input"
+              v-model.trim="formData.password"
+              type="password"
+              autocomplete="current-password"
+              show-password
+            >
+            </ElInput>
+          </ElFormItem>
 
-        <!-- 拖拽人机验证 -->
-        <div class="relative pb-5 mt-5">
-          <div
-            class="login-verify-box relative z-[2] overflow-hidden select-none rounded-[10px] border transition-colors duration-200"
-            :class="{ '!border-[#ff8b9a]': !isPassing && isClickPass }"
-          >
-            <ArtDragVerify
-              ref="dragVerify"
-              v-model:value="isPassing"
-              :height="Math.round(48 * uiScale)"
-              :textSize="`${15 * uiScale}px`"
-              radius="10px"
-              :text="$t('login.sliderText')"
-              textColor="var(--art-gray-700)"
-              :successText="$t('login.sliderSuccessText')"
-              progressBarBg="rgb(94 234 212 / 14%)"
-              completedBg="rgb(94 234 212 / 16%)"
-              completedColor="#8ff3e2"
-              background="rgb(255 255 255 / 5%)"
-              handlerBg="rgb(255 255 255 / 9%)"
-            />
+          <!-- 拖拽人机验证 -->
+          <div class="relative pb-6 mt-8">
+            <div
+              class="login-verify-box relative z-[2] overflow-hidden select-none rounded-[12px] border transition-colors duration-200"
+              :class="{ '!border-danger': !isPassing && isClickPass }"
+            >
+              <ArtDragVerify
+                ref="dragVerify"
+                v-model:value="isPassing"
+                :height="Math.round(52 * uiScale)"
+                :textSize="`${15 * uiScale}px`"
+                radius="12px"
+                :text="$t('login.sliderText')"
+                textColor="var(--art-gray-700)"
+                :successText="$t('login.sliderSuccessText')"
+                progressBarBg="color-mix(in srgb, var(--theme-color) 20%, transparent)"
+                completedBg="color-mix(in srgb, var(--theme-color) 20%, transparent)"
+                completedColor="var(--theme-color)"
+                background="var(--art-hover-color)"
+                handlerBg="var(--art-active-color)"
+                @progress="progress = $event"
+              />
+            </div>
+            <p
+              class="absolute top-0 z-[1] px-px mt-2.5 text-[13px] text-danger transition-all duration-300"
+              :class="!isPassing && isClickPass ? 'translate-y-12' : 'opacity-0'"
+            >
+              {{ $t('login.placeholder.slider') }}
+            </p>
           </div>
-          <p
-            class="absolute top-0 z-[1] px-px mt-2.5 text-[13px] text-[#ff8b9a] transition-all duration-300"
-            :class="!isPassing && isClickPass ? 'translate-y-11' : 'opacity-0'"
-          >
-            {{ $t('login.placeholder.slider') }}
-          </p>
-        </div>
 
-        <div class="mt-4">
-          <ElButton
-            class="w-full login-submit-btn"
-            type="primary"
-            @click="handleSubmit"
-            :loading="loading"
-            v-ripple
-          >
-            {{ $t('login.btnText') }}
-          </ElButton>
-        </div>
-      </ElForm>
-
-      <!-- 极简底部注脚 -->
-      <div class="mt-7 pt-4 border-t border-[var(--art-card-border)] text-center">
-        <span class="art-mono text-[13px] text-g-500">
-          {{ AppConfig.systemInfo.name }} · .NET 10 · Vue 3.5
-        </span>
+          <div class="mt-4">
+            <ElButton
+              class="w-full login-submit-btn"
+              type="primary"
+              @click="handleSubmit"
+              :loading="loading"
+              v-ripple
+            >
+              {{ $t('login.btnText') }}
+            </ElButton>
+          </div>
+        </ElForm>
       </div>
-    </div>
+    </main>
   </div>
 </template>
 
@@ -121,9 +101,11 @@
   import { fetchLogin } from '@/api/auth'
   import { getDemoAccount } from '@/utils/appConfig'
   import { ElNotification, type FormInstance, type FormRules } from 'element-plus'
+  import { useMotion } from '@/hooks/core/useMotion'
   import { useUiScale } from '@/hooks/core/useUiScale'
   import { RoutesAlias } from '@/router/routesAlias'
   import ArtStarfield from '@/components/core/effects/art-starfield/index.vue'
+  import type { SkyScene } from '@/utils/ui/starfield'
   import ArtDragVerify from '@/components/core/forms/art-drag-verify/index.vue'
 
   defineOptions({ name: 'Login' })
@@ -132,13 +114,22 @@
   const formKey = ref(0)
 
   const uiScale = useUiScale()
-  const reducedMotion = usePreferredReducedMotion()
+  const { enabled: motionOn } = useMotion()
+  const { width: viewportWidth } = useWindowSize()
+  const skyRef = ref<InstanceType<typeof ArtStarfield>>()
+  const loading = ref(false)
   const leaving = ref(false)
+  /** 滑块进度 0 ~ 1 */
+  const progress = ref(0)
 
-  // 巡航 → 验证通过后小幅加速 → 提交登录时进入跃迁，失败则自然减速
-  const starSpeed = computed(() => {
-    if (loading.value || leaving.value) return 13
-    return isPassing.value ? 3 : 1
+  // 平时缓缓向前；拖动滑块时逐渐加速，登录成功时进入穿梭
+  const scene = computed<SkyScene>(() => {
+    const narrow = viewportWidth.value <= 900
+    return {
+      speed: leaving.value ? 14 : loading.value ? 3 : 0.55 + progress.value * 1.7,
+      origin: narrow ? [0.5, 0.3] : [0.36, 0.5],
+      quiet: leaving.value ? [2, 3] : narrow ? [-0.5, 2] : [0.48, 0.74]
+    }
   })
 
   // 监听语言切换，重置表单校验
@@ -164,8 +155,6 @@
     password: [{ required: true, message: t('login.placeholder.password'), trigger: 'blur' }]
   }))
 
-  const loading = ref(false)
-
   onMounted(() => {
     // 本地开发或演示站点配置了演示账号时预填，正式环境保持为空
     const demoAccount = getDemoAccount()
@@ -185,6 +174,7 @@
 
       if (!isPassing.value) {
         isClickPass.value = true
+        skyRef.value?.pulse({ x: 0, bad: true, power: 0.7 })
         return
       }
 
@@ -213,13 +203,14 @@
 
       const rawRedirect = route.query.redirect as string | undefined
       const redirect = rawRedirect && !rawRedirect.startsWith(RoutesAlias.Login) ? rawRedirect : '/'
-      // 卡片淡出、星空跃迁后再进入系统；减弱动态效果时直接跳转
-      if (reducedMotion.value !== 'reduce') {
+      // 表单淡出、星空加速到穿梭后再进入系统；关闭动效时直接跳转
+      if (motionOn.value) {
         leaving.value = true
-        await new Promise((resolve) => setTimeout(resolve, 950))
+        await new Promise((resolve) => setTimeout(resolve, 780))
       }
       await router.push(redirect)
     } catch (error) {
+      skyRef.value?.pulse({ x: 0, bad: true })
       if (!(error instanceof HttpError)) {
         console.error('[Login] Unexpected error:', error)
       }
@@ -250,68 +241,118 @@
   }
 </script>
 
-<style scoped>
-  @import './style.css';
-</style>
-
 <style lang="scss" scoped>
-  // 登录页固定为深空场景，不随明暗主题变化
-  .login-app-page {
-    --el-text-color-regular: #eaf6f3;
-    --el-text-color-placeholder: #8aa5a0;
-    --el-color-primary: #5eead4;
-    --mint: #5eead4;
-
-    // 深空背景更暗，文字灰阶比常规暗色模式提亮一档
-    --art-gray-500: #8ba6a1;
-    --art-gray-600: #a9c3be;
-    --art-gray-700: #c6dad6;
-    --art-gray-800: #dcebe8;
-    --art-gray-900: #f3fffc;
-
-    background: #03080a;
+  .login-page {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--art-shell-bg);
+    isolation: isolate;
   }
 
-  .login-app-card {
-    padding: 44px 40px 30px;
-    background: linear-gradient(180deg, rgb(20 38 40 / 62%), rgb(9 19 21 / 72%));
-    backdrop-filter: blur(20px) saturate(1.3);
-    border-radius: 22px;
-    box-shadow:
-      inset 0 1px 0 rgb(214 255 247 / 16%),
-      inset 0 0 0 1px rgb(214 255 247 / 8%),
-      0 40px 120px rgb(0 0 0 / 55%);
-    transition:
-      opacity 0.6s ease,
-      transform 0.95s cubic-bezier(0.5, 0, 0.75, 0);
-    animation: loginCardIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  .login-sky {
+    z-index: -1;
+    background: var(--art-shell-bg);
+  }
 
-    @media (width <= 480px) {
-      padding: 34px 24px 26px;
+  // 表单直接落在星空上，不加底板
+  .login-panel {
+    position: absolute;
+    inset: 0 0 0 62%;
+    display: grid;
+    align-items: center;
+    padding: 0 8.5vw 0 3vw;
+    animation: login-panel-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .login-form {
+    width: 100%;
+    max-width: 420px;
+
+    h1 {
+      margin: 0 0 40px;
+      font-size: 46px;
+      font-weight: 620;
+      line-height: 1.2;
+      color: var(--art-gray-900);
+      letter-spacing: -0.03em;
     }
   }
 
-  // 跃迁：卡片迎面掠过，画面最后被星光吞没
-  .is-leaving {
-    .login-app-card {
-      opacity: 0;
-      transform: scale(1.22);
-      animation: none;
-    }
+  .login-brand {
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    margin-bottom: 30px;
+    font-size: 19px;
+    font-weight: 620;
+    color: var(--art-gray-900);
+    letter-spacing: -0.01em;
+  }
+
+  .login-label {
+    display: block;
+    width: 100%;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--art-gray-600);
+  }
+
+  .login-form :deep(.el-form-item) {
+    margin-bottom: 32px;
+  }
+
+  .login-form :deep(.el-form-item__error) {
+    padding-top: 6px;
+    font-size: 14px;
+  }
+
+  // 只有一条底线的输入框，聚焦时底线从左展开
+  .login-input {
+    position: relative;
 
     &::after {
       position: absolute;
-      inset: 0;
-      z-index: 5;
-      pointer-events: none;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 2px;
       content: '';
-      background: radial-gradient(circle, #dffcf6, #5eead4 45%, #0d3a36);
-      animation: loginFlash 0.95s cubic-bezier(0.7, 0, 0.84, 0) both;
+      background: var(--theme-color);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+
+    &:focus-within::after {
+      transform: scaleX(1);
+    }
+
+    :deep(.el-input__wrapper) {
+      height: 50px;
+      padding: 0;
+      background: transparent !important;
+      border-radius: 0 !important;
+      box-shadow: 0 1px 0 var(--art-gray-400) !important;
+    }
+
+    :deep(.el-input__inner) {
+      height: 50px;
+      font-size: 19px;
+      color: var(--art-gray-900);
+
+      // 浏览器自动填充时保持底色一致
+      &:-webkit-autofill {
+        transition: background-color 9999s;
+        -webkit-text-fill-color: var(--art-gray-900);
+      }
     }
   }
 
   .login-verify-box {
-    border-color: rgb(214 255 247 / 10%);
+    border-color: var(--art-card-border);
 
     :deep(.drag_verify) {
       border: none !important;
@@ -319,75 +360,61 @@
     }
 
     :deep(.dv_handler) {
-      border-right: 1px solid rgb(214 255 247 / 10%);
-    }
-  }
-
-  .login-input {
-    :deep(.el-input__wrapper) {
-      height: 48px;
-      padding: 0 16px;
-      background-color: rgb(255 255 255 / 5%);
-      border-radius: 12px;
-      box-shadow: 0 0 0 1px rgb(214 255 247 / 10%) inset;
-      transition:
-        box-shadow 0.18s ease,
-        background-color 0.18s ease;
-
-      &:hover {
-        background-color: rgb(255 255 255 / 7%);
-      }
-
-      &.is-focus {
-        background-color: rgb(255 255 255 / 8%);
-        box-shadow:
-          0 0 0 1.5px var(--mint) inset,
-          0 0 0 4px rgb(94 234 212 / 14%);
-      }
-    }
-
-    :deep(.el-input__inner) {
-      font-size: 16px;
+      border-right: 1px solid var(--art-card-border);
     }
   }
 
   .login-submit-btn {
-    --el-button-bg-color: var(--mint) !important;
-    --el-button-border-color: var(--mint) !important;
-    --el-button-text-color: #04211d !important;
-    --el-button-hover-bg-color: #8ff3e2 !important;
-    --el-button-hover-border-color: #8ff3e2 !important;
-    --el-button-hover-text-color: #04211d !important;
-    --el-button-active-bg-color: #3fd9c2 !important;
-    --el-button-active-border-color: #3fd9c2 !important;
-    --el-button-active-text-color: #04211d !important;
-
-    height: 50px !important;
-    font-size: 16px !important;
+    height: 56px !important;
+    font-size: 18px !important;
     font-weight: 620 !important;
     border-radius: 12px !important;
-    box-shadow: 0 10px 34px rgb(45 212 191 / 26%) !important;
   }
 
-  @keyframes loginCardIn {
+  // 登录成功：表单迅速淡出，只留下穿梭的星空
+  .is-leaving .login-panel {
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.32s ease;
+    animation: none;
+  }
+
+  @keyframes login-panel-in {
     from {
       opacity: 0;
-      transform: translateY(18px) scale(0.97);
+      transform: translateY(18px);
     }
   }
 
-  @keyframes loginFlash {
-    from {
-      opacity: 0;
+  @media (width <= 900px) {
+    .login-panel {
+      inset: 0;
+      padding: 72px 24px 40px;
+      overflow: hidden auto;
     }
 
-    to {
-      opacity: 0.9;
+    .login-form {
+      max-width: 480px;
+      margin: 0 auto;
+
+      h1 {
+        margin-bottom: 24px;
+        font-size: 32px;
+      }
+
+      :deep(.el-form-item) {
+        margin-bottom: 28px;
+      }
+    }
+
+    .login-brand {
+      margin-bottom: 14px;
+      font-size: 16px;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .login-app-card {
+    .login-panel {
       animation: none;
     }
   }

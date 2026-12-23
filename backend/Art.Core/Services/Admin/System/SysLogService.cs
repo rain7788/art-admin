@@ -19,6 +19,16 @@ namespace Art.Core.Services.Admin.System;
 [Service(ServiceLifetime.Scoped)]
 public class SysLogService
 {
+    /// <summary>
+    /// 请求量统计的小时数（含当前小时）
+    /// </summary>
+    private const int TrendHours = 12;
+
+    /// <summary>
+    /// 日志查询接口自身的路径，列表和统计都不计入
+    /// </summary>
+    private const string LogQueryPath = "'%/admin/system/log/%'";
+
     private readonly RequestContext _user;
     private readonly ArtDbContext _context;
     private readonly string _connectionString;
@@ -69,6 +79,46 @@ public class SysLogService
         return result;
     }
 
+    /// <summary>
+    /// 获取截至指定时间最近 12 小时的请求量，按时间升序，没有请求的小时为 0
+    /// </summary>
+    public async Task<List<SysLogTrendItem>> GetTrendAsync(DateTime now)
+    {
+        var start = now.Date.AddHours(now.Hour - TrendHours + 1);
+        var end = start.AddHours(TrendHours);
+        var counts = new Dictionary<int, int>();
+
+        // 凌晨到上午的窗口会跨到前一天的分表；窗口不足一天，小时不会重复
+        var tableNames = await new DailyLogTableManager(_connectionString).GetExistingTableNamesAsync(start, now);
+
+        await using var connection = new MySqlConnection(_connectionString);
+        await connection.OpenAsync();
+
+        foreach (var tableName in tableNames)
+        {
+            // 只有请求日志带状态码，应用日志不计入
+            var sql = $@"
+SELECT HOUR(_ts), COUNT(*)
+FROM `{tableName}`
+WHERE _ts >= @start AND _ts < @end
+  AND status_code IS NOT NULL AND request_path NOT LIKE {LogQueryPath}
+GROUP BY HOUR(_ts)";
+
+            await using var command = new MySqlCommand(sql, connection);
+            command.Parameters.AddWithValue("@start", start);
+            command.Parameters.AddWithValue("@end", end);
+
+            await using var reader = await command.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+                counts[reader.GetInt32(0)] = reader.GetInt32(1);
+        }
+
+        return Enumerable.Range(0, TrendHours)
+            .Select(i => start.AddHours(i).Hour)
+            .Select(hour => new SysLogTrendItem { Hour = hour, Count = counts.GetValueOrDefault(hour) })
+            .ToList();
+    }
+
     #region 私有方法
 
     /// <summary>
@@ -93,7 +143,7 @@ public class SysLogService
         var conditions = new List<string>();
 
         // 排除日志查询接口自身的日志
-        conditions.Add("(request_path IS NULL OR request_path NOT LIKE '%/admin/system/log/%')");
+        conditions.Add($"(request_path IS NULL OR request_path NOT LIKE {LogQueryPath})");
 
         if (!string.IsNullOrWhiteSpace(model.Level))
             conditions.Add("level = @level");

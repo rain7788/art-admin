@@ -27,7 +27,6 @@
  * @module utils/theme/animation
  * @author Art Admin Team
  */
-import { useCommon } from '@/hooks/core/useCommon'
 import { useTheme } from '@/hooks/core/useTheme'
 import { SystemThemeEnum } from '@/enums/appEnum'
 import { useSettingStore } from '@/store/modules/setting'
@@ -48,7 +47,8 @@ export const themeAnimation = (e: any) => {
   document.documentElement.style.setProperty('--y', y + 'px')
   document.documentElement.style.setProperty('--r', endRadius + 'px')
 
-  if (document.startViewTransition) {
+  // 减弱动态效果或关闭动效时直接切换
+  if (document.startViewTransition && document.documentElement.dataset.motion !== 'still') {
     document.startViewTransition(() => toggleTheme())
   } else {
     toggleTheme()
@@ -60,7 +60,6 @@ export const themeAnimation = (e: any) => {
  */
 const toggleTheme = () => {
   useTheme().switchThemeStyles(useSettingStore().systemThemeType === LIGHT ? DARK : LIGHT)
-  useCommon().refresh()
 }
 
 /**

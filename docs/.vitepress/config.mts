@@ -12,7 +12,7 @@ export default defineConfig({
 
     head: [
         ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
-        ['meta', { name: 'theme-color', content: '#050d0f' }],
+        ['meta', { name: 'theme-color', content: '#050d0d' }],
         ['meta', { property: 'og:type', content: 'website' }],
         ['meta', { property: 'og:title', content: 'Art Admin — AI 友好的全栈后台框架' }],
         ['meta', { property: 'og:description', content: '基于 .NET 10 Minimal API + Vue 3 + Element Plus，清洁架构、开箱即用、为 AI 协作开发而设计' }],

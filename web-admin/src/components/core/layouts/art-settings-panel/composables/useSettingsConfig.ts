@@ -50,6 +50,14 @@ export function useSettingsConfig() {
     }
   ])
 
+  // 动态效果选项
+  const motionLevelOptions = computed(() => [
+    { value: 'auto', label: t('setting.motion.auto') },
+    { value: 'full', label: t('setting.motion.full') },
+    { value: 'eco', label: t('setting.motion.eco') },
+    { value: 'off', label: t('setting.motion.off') }
+  ])
+
   // 圆角大小选项
   const customRadiusOptions = [
     { value: '0', label: '0' },
@@ -205,6 +213,15 @@ export function useSettingsConfig() {
         headerBarKey: null // 不依赖headerBar配置
       },
       {
+        key: 'motionLevel',
+        label: t('setting.basics.list.motionLevel'),
+        type: 'select' as const,
+        handler: 'motionLevel',
+        options: motionLevelOptions.value,
+        style: { width: '120px' },
+        headerBarKey: null // 不依赖headerBar配置
+      },
+      {
         key: 'customRadius',
         label: t('setting.basics.list.borderRadius'),
         type: 'select' as const,
@@ -237,6 +254,7 @@ export function useSettingsConfig() {
     // 选项配置
     tabStyleOptions,
     pageTransitionOptions,
+    motionLevelOptions,
     customRadiusOptions,
     containerWidthOptions,
     boxStyleOptions,

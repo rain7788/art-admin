@@ -21,5 +21,11 @@ public class SysLogRouter : IAdminRouterBase
             await service.GetListAsync(request))
             .RequireMenu(PermissionCodes.LogPage)
             .WithSummary("获取日志列表");
+
+        // 获取最近 12 小时请求量
+        logGroup.MapGet("trend", async (SysLogService service) =>
+            await service.GetTrendAsync(DateTime.Now))
+            .RequireMenu(PermissionCodes.LogPage)
+            .WithSummary("获取最近 12 小时请求量");
     }
 }

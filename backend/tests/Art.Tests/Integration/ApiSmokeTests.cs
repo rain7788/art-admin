@@ -70,6 +70,21 @@ public class ApiSmokeTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
+    [IntegrationFact(IntegrationDependency.Api)]
+    public async Task LogTrend_RequiresLogin_AndReturnsTwelveHours()
+    {
+        using var client = CreateClient();
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/admin/system/log/trend")).StatusCode);
+
+        var session = await LoginAsync(client);
+        var response = await SendAsync(client, HttpMethod.Get, "/admin/system/log/trend", session.Token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var trend = (await response.Content.ReadFromJsonAsync<List<TrendItem>>(Json))!;
+        Assert.Equal(12, trend.Count);
+        Assert.All(trend.Zip(trend.Skip(1)), pair => Assert.Equal((pair.First.Hour + 1) % 24, pair.Second.Hour));
+    }
+
     private static HttpClient CreateClient() => new() { BaseAddress = new Uri(IntegrationEnvironment.Api!), Timeout = TimeSpan.FromSeconds(30) };
 
     private static async Task<Session> LoginAsync(HttpClient client)
@@ -92,4 +107,6 @@ public class ApiSmokeTests
     }
 
     private sealed record Session(string Token, string RefreshToken);
+
+    private sealed record TrendItem(int Hour, int Count);
 }

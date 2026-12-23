@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { ref } from 'vue'
 import type { HomeLocaleContent } from '../data/homeContent'
 import { useFrame } from '../composables/useInView'
 
@@ -7,71 +7,48 @@ defineProps<{ content: HomeLocaleContent['infra']['queue'] }>()
 
 const LIMIT = 24
 const rootRef = ref<HTMLElement>()
-const queue = reactive<number[]>([])
-let next = 0
+const count = ref(10)
 let wait = 0
 let idle = 0
-const push = (n: number) => {
-  for (let i = 0; i < n && queue.length < LIMIT; i++) queue.unshift(next++)
-}
-push(10)
+const push = (n: number) => (count.value = Math.min(LIMIT, count.value + n))
 
 useFrame(rootRef, (dt) => {
   wait += dt
   if (wait > 0.42) {
     wait = 0
-    if (queue.length) queue.pop()
+    if (count.value) count.value--
   }
-  idle = queue.length ? 0 : idle + dt
+  idle = count.value ? 0 : idle + dt
   if (idle > 2) push(12)
 })
 </script>
 
 <template>
   <div ref="rootRef">
-    <TransitionGroup tag="div" name="cell" class="cells">
-      <i v-for="id in queue" :key="id" />
-    </TransitionGroup>
+    <div class="track"><i :style="{ transform: `scaleX(${count / LIMIT})` }" /></div>
     <footer>
       <button type="button" class="lp-chip" @click="push(8)">{{ content.action }}</button>
       <span
-        >{{ content.length }} <strong>{{ queue.length }}</strong></span
+        >{{ content.length }} <strong>{{ count }}</strong></span
       >
     </footer>
   </div>
 </template>
 
 <style scoped>
-.cells {
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 0.25rem;
-  height: 4.25rem;
-  align-content: start;
+/* 一整条，长度就是队列长度；右端是消费者 */
+.track {
+  height: 2.75rem;
+  overflow: hidden;
+  background: var(--lp-tint);
 }
 
-.cells i {
-  height: 2rem;
-  background: var(--lp-tint-strong);
-}
-
-.cells i:last-child {
-  background: var(--lp-accent);
-}
-
-.cell-move,
-.cell-enter-active {
-  transition:
-    transform 0.3s ease,
-    opacity 0.3s ease;
-}
-
-.cell-enter-from {
-  opacity: 0;
-}
-
-.cell-leave-active {
-  display: none;
+.track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--lp-bar-from), var(--lp-bar-to));
+  transform-origin: 100% 50%;
+  transition: transform 0.42s linear;
 }
 
 footer {

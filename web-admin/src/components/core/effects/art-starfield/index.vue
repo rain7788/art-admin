@@ -1,86 +1,147 @@
-<!-- 动态星空背景：不可见时自动暂停，减弱动态效果时渲染静态画面，WebGL 不可用时保留渐变底色 -->
+<!-- 星空画布：不可见时停下，长时间无人操作时慢慢滑停，关闭动效时显示静态画面，WebGL 不可用时保留底色 -->
 <template>
-  <canvas ref="canvasRef" class="art-starfield" :class="{ 'is-day': day }" aria-hidden="true" />
+  <canvas
+    ref="canvasRef"
+    class="art-starfield"
+    :style="{ height: canvasHeight }"
+    aria-hidden="true"
+  />
 </template>
 
 <script setup lang="ts">
-  import { Starfield } from '@/utils/ui/starfield'
+  import { useMotion } from '@/hooks/core/useMotion'
+  import { useSettingStore } from '@/store/modules/setting'
+  import { Starfield, type SkyPulse, type SkyScene } from '@/utils/ui/starfield'
 
   defineOptions({ name: 'ArtStarfield' })
 
   const props = withDefaults(
     defineProps<{
-      /** 星体数量（小屏自动减半） */
+      scene: SkyScene
+      /** 星星总数，小屏自动减半 */
       count?: number
-      /** 当前目标速度，变化时平滑加减速 */
-      speed?: number
-      /** 入场时的初始速度，用于承接上一页的跃迁 */
-      enterSpeed?: number
-      /** 星云强度 0-1 */
-      nebula?: number
-      /** 消失点偏移（以画布高度为单位） */
-      origin?: [number, number]
-      /** 日间场景，用于浅色主题；切换时需通过 key 重建 */
-      day?: boolean
     }>(),
-    { count: 2600, speed: 0.55, nebula: 1, origin: () => [0, 0] }
+    { count: 3000 }
   )
 
+  /** 休息时有事件发生，短暂恢复播放的时长 */
+  const WAKE_MS = 2400
+
   const canvasRef = ref<HTMLCanvasElement>()
-  const reduced = usePreferredReducedMotion()
-  const visibility = useDocumentVisibility()
+  const { isDark } = storeToRefs(useSettingStore())
+  const { enabled, eco, hidden, resting, reportSlow } = useMotion()
   const inView = useElementVisibility(canvasRef)
-  const active = ref(true)
+  const awake = refAutoReset(false, WAKE_MS)
   let field: Starfield | null = null
 
-  const sync = () => {
+  /** 画布只覆盖实际显示的高度；变矮时等画面收拢后再缩小 */
+  const SETTLE_MS = 900
+  const reserved = ref(props.scene.height)
+  const canvasHeight = computed(() => reserved.value && `${reserved.value}px`)
+  const { start: shrinkLater, stop: keepHeight } = useTimeoutFn(
+    () => (reserved.value = props.scene.height),
+    SETTLE_MS,
+    { immediate: false }
+  )
+  watch(
+    () => props.scene.height,
+    (height) => {
+      keepHeight()
+      if (!height || !reserved.value || height >= reserved.value) reserved.value = height
+      else shrinkLater()
+    },
+    { flush: 'sync' }
+  )
+
+  /** stop 立即停下，rest 慢慢滑停 */
+  const mode = computed(() => {
+    if (!enabled.value || !inView.value || hidden.value) return 'stop'
+    return resting.value && !awake.value ? 'rest' : 'run'
+  })
+
+  const drawStill = () => {
+    if (!field || enabled.value) return
+    field.setScene(props.scene, true)
+    field.render(0)
+  }
+
+  const applyQuality = () => {
     if (!field) return
-    const running =
-      active.value && inView.value && visibility.value === 'visible' && reduced.value !== 'reduce'
-    if (running) field.start()
-    else {
-      field.stop()
-      if (reduced.value === 'reduce') field.render(0)
-    }
+    field.stride = eco.value ? 2 : 1
+    field.maxDpr = eco.value ? 1 : 1.5
+    field.resize()
   }
 
   onMounted(() => {
     try {
-      field = new Starfield(canvasRef.value!, {
-        count: window.innerWidth < 768 ? Math.round(props.count / 2) : props.count,
-        speed: props.speed,
-        nebula: props.nebula,
-        origin: props.origin,
-        day: props.day
-      })
-      if (props.enterSpeed && reduced.value !== 'reduce') field.jump(props.enterSpeed)
-      sync()
+      field = new Starfield(
+        canvasRef.value!,
+        window.innerWidth < 768 ? Math.round(props.count / 2) : props.count
+      )
     } catch (error) {
-      console.warn('[ArtStarfield] 已降级为静态背景', error)
+      console.warn('[ArtStarfield] 已降级为纯色背景', error)
+      return
     }
+    field.setTheme(!isDark.value)
+    field.onSlow = reportSlow
+    field.setScene(props.scene)
+    applyQuality()
+    if (mode.value === 'run') field.start()
   })
 
-  watch([inView, visibility, reduced, active], sync)
+  watch(mode, (value) => {
+    if (value === 'run') field?.start()
+    else if (value === 'rest') field?.rest()
+    else field?.stop()
+    drawStill()
+  })
   watch(
-    () => props.speed,
-    (speed) => field?.setSpeed(speed)
+    () => props.scene,
+    (scene) => {
+      if (enabled.value) {
+        field?.setScene(scene)
+        // 休息或尚未进入视口时也要过渡到新画面
+        awake.value = true
+      } else drawStill()
+    }
   )
-  useResizeObserver(canvasRef, () => field?.resize())
-  useEventListener(window, 'pointermove', (e: PointerEvent) => {
-    field?.setPointer(
-      (e.clientX / window.innerWidth) * 2 - 1,
-      1 - (e.clientY / window.innerHeight) * 2
-    )
+  watch(eco, applyQuality)
+  watch(
+    isDark,
+    (dark) => {
+      if (!field) return
+      // 明暗切换会截取新画面，需要立即重画
+      field.setTheme(!dark)
+      field.render(0)
+    },
+    { flush: 'post' }
+  )
+  useResizeObserver(canvasRef, () => {
+    field?.resize()
+    drawStill()
   })
-  onActivated(() => {
-    active.value = true
-    // 缓存页返回时立即补画一帧，避免露出底色
-    field?.render(0)
-  })
-  onDeactivated(() => (active.value = false))
+  useEventListener(
+    window,
+    'pointermove',
+    ({ clientX, clientY }: PointerEvent) =>
+      field?.point((clientX / window.innerWidth) * 2 - 1, 1 - (clientY / window.innerHeight) * 2),
+    { passive: true }
+  )
   onBeforeUnmount(() => {
     field?.destroy()
     field = null
+  })
+
+  defineExpose({
+    /** 瞬间加速，随后按惯性慢下来 */
+    jump: (speed: number) => {
+      if (enabled.value) field?.jump(speed)
+    },
+    pulse: (pulse: SkyPulse) => {
+      if (!enabled.value) return
+      field?.pulse(pulse)
+      awake.value = true
+    }
   })
 </script>
 
@@ -92,10 +153,6 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
-    background: radial-gradient(circle at 50% 50%, #0d3a36, #03080a 75%);
-  }
-
-  .art-starfield.is-day {
-    background: linear-gradient(0deg, #f4fbfa, #dbf4f6);
+    background: var(--default-bg-color);
   }
 </style>

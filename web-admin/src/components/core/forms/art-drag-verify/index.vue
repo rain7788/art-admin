@@ -48,7 +48,7 @@
   defineOptions({ name: 'ArtDragVerify' })
 
   // 事件定义
-  const emit = defineEmits(['handlerMove', 'update:value', 'passCallback'])
+  const emit = defineEmits(['handlerMove', 'progress', 'update:value', 'passCallback'])
 
   // 组件属性接口定义
   interface PropsType {
@@ -262,6 +262,7 @@
       if (_x > 0 && _x <= numericWidth - props.height) {
         handler.value.style.left = _x + 'px'
         progressBar.value.style.width = _x + props.height / 2 + 'px'
+        emit('progress', _x / (numericWidth - props.height))
       } else if (_x > numericWidth - props.height) {
         // 拖拽到末端，触发验证成功
         handler.value.style.left = numericWidth - props.height + 'px'
@@ -287,6 +288,7 @@
         handler.value.style.left = '0'
         handler.value.style.transition = 'all 0.2s'
         progressBar.value.style.width = '0'
+        emit('progress', 0)
         state.isOk = false
       } else {
         // 拖拽到末端，保持验证成功状态
@@ -304,6 +306,7 @@
    */
   const passVerify = () => {
     emit('update:value', true)
+    emit('progress', 1)
     state.isMoving = false
     // 更新样式为成功状态
     progressBar.value.style.background = props.completedBg
@@ -311,7 +314,7 @@
     progressBar.value.style.width = '100%'
     handler.value.style.left = `calc(100% - ${props.height}px)`
     messageRef.value.style['-webkit-text-fill-color'] = 'unset'
-    messageRef.value.style.animation = 'slidetounlock2 2s cubic-bezier(0, 0.2, 1, 1) infinite'
+    messageRef.value.style.animation = 'none'
     messageRef.value.style.color = props.completedColor
     emit('passCallback')
   }
@@ -326,10 +329,11 @@
     progressBar.value.style.background = props.progressBarBg
     // 重置文本样式
     messageRef.value.style['-webkit-text-fill-color'] = 'transparent'
-    messageRef.value.style.animation = 'slidetounlock 2s cubic-bezier(0, 0.2, 1, 1) infinite'
+    messageRef.value.style.animation = ''
     messageRef.value.style.color = props.background
     // 重置状态
     emit('update:value', false)
+    emit('progress', 0)
     state.isOk = false
     state.isMoving = false
     state.x = 0
@@ -394,13 +398,20 @@
       );
       -webkit-background-clip: text;
       background-clip: text;
-      animation: slidetounlock 2s cubic-bezier(0, 0.2, 1, 1) infinite;
+      // 停下时高光落在两侧空白处，文字为纯色
+      background-position: var(--pwidth) 0;
+      // 闪光会逐帧重绘文字，只提示几次便停下，悬停时再闪一次
+      animation: slidetounlock 2s cubic-bezier(0, 0.2, 1, 1) 3;
       -webkit-text-fill-color: transparent;
       text-size-adjust: none;
 
       * {
         -webkit-text-fill-color: var(--textColor);
       }
+    }
+
+    &:hover .dv_text {
+      animation: slidetounlock2 2s cubic-bezier(0, 0.2, 1, 1);
     }
   }
 
@@ -432,7 +443,7 @@
     }
 
     100% {
-      background-position: var(--pwidth) 0;
+      background-position: var(--width) 0;
     }
   }
 </style>

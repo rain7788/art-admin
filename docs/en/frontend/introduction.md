@@ -47,7 +47,7 @@ src/
 ├── config/         # App and theme configuration
 ├── directives/     # Custom directives (v-auth, v-roles, v-ripple)
 ├── enums/          # Static enums
-├── hooks/          # Core hooks (useTable, useAuth, useTheme, useUiScale)
+├── hooks/          # Core hooks (useTable, useAuth, useTheme, useUiScale, useSky)
 ├── locales/        # Chinese / English i18n
 ├── router/         # Dynamic route loader and guards
 ├── store/          # Pinia stores
@@ -79,32 +79,50 @@ const chartHeight = computed(() => Math.round(232 * uiScale.value))
 
 ## Animated Starfield Background
 
-`ArtStarfield` renders with native WebGL2 and adds no third-party dependency. Its parent element needs `position: relative`.
+The starfield renders with native WebGL2 and adds no third-party dependency. A single persistent canvas sits at the top of the content area. Each page declares its own scene with `useSky`, and route changes transition smoothly between scenes. Pages that declare nothing get the default list-page starfield.
 
-```vue
-<ArtStarfield :count="1500" :speed="0.7" :origin="[0.62, 0.12]" />
+```ts
+import { useSky } from '@/hooks/core/useSky'
+
+const { pulse } = useSky(() => ({
+  height: 480,
+  speed: 0.42,
+  quiet: [0.38, 0.06],
+  at: (x) => ({ level: 0.1 + 0.4 * x, heat: x })
+}))
+
+// A meteor that represents one event
+pulse({ x: 0.98, bad: false })
 ```
 
-| Prop | Default | Description |
+| Field | Default | Description |
 | --- | --- | --- |
-| `count` | `2600` | Number of stars, halved when the viewport is narrower than 768px |
-| `speed` | `0.55` | Target speed, with smooth acceleration and deceleration |
-| `enterSpeed` | - | Initial speed on entry, used to continue the previous page's warp |
+| `height` | Full canvas | Scene height in CSS pixels |
+| `speed` | `0.55` | Forward speed, with smooth acceleration and deceleration |
+| `density` | `1` | Share of the total star count, from 0 to 1 |
 | `nebula` | `1` | Nebula intensity from 0 to 1 |
-| `origin` | `[0, 0]` | Vanishing point offset, measured in canvas heights |
-| `day` | `false` | Daybreak scene for the light theme |
+| `origin` | `[0.5, 0.5]` | Vanishing point: a fraction of the canvas width and of the window height |
+| `quiet` | - | Horizontal range over which the sky calms down, for the side that holds text or forms |
+| `fade` / `fadeTop` | - | Height in CSS pixels over which the bottom or top blends into the page background |
+| `at` | - | Data curve: returns the height `level` and the warmth `heat` at position `x`. No curve is drawn when omitted |
+| `rate` | `5` | How fast the curve moves to a new shape |
 
-Only `speed` can be updated after mounting. To follow the light/dark theme, recreate the component with `key`:
+Pages without a content area, such as login and error pages, use the component directly. Its parent element needs `position: relative`:
 
 ```vue
-<ArtStarfield :key="String(isDark)" :day="!isDark" />
+<ArtStarfield :scene="{ speed: 0.5, origin: [0.3, 0.46] }" />
 ```
 
-It pauses automatically when the page is hidden, the component is off screen, or the route is cached. It renders a still frame when the system prefers reduced motion, and falls back to a gradient when WebGL2 is unavailable.
+`useMotion` decides when the animation plays:
+
+- It follows the display refresh rate, and stops when the page is hidden or the canvas is off screen.
+- After 90 seconds without input it glides to a stop, and resumes on the next input.
+- It shows a still frame when the system prefers reduced motion or no graphics acceleration is available, and keeps a plain background when WebGL2 is unsupported.
+- "Motion effects" in the settings panel offers Auto, Full, Power saver, and Off. Auto switches to power-saver quality when rendering is too heavy, or when the battery is at 20% or below and not charging.
 
 ## Highlights & Seamless Release Updates
 
-- **Nordic Emerald Slate Full-Bleed UI**: Dark by default, with light and follow-system options (`#171F21` Nordic Emerald Slate dark / pale teal `#F3F9F8` light with Aurora Teal accent), animated starfield on the login page, a home page and sidebar that follow the theme (deep-space starfield in dark, daybreak gradient in light), 3-level static-group navigation, a window-wide backdrop shared by the sidebar and the top of the content area, `1px` hairline-divided full-bleed canvas, primary buttons that follow the theme color, a filter bar that collapses to fit, and flush right drawers.
+- **Nordic Emerald Slate Full-Bleed UI**: Dark by default, with light and follow-system options (`#081413` Nordic Emerald Slate dark / pale teal `#F4FAF8` light with Aurora Teal accent), an animated starfield on the login page and across the top of the content area, 3-level static-group navigation, `1px` hairline-divided full-bleed canvas, primary buttons that follow the theme color, a filter bar that collapses to fit, and flush right drawers.
 - **Zero Template Bloat**: Ships only real admin modules and Redis infrastructure demos with no unused gallery pages or heavy legacy dependencies, keeping production builds fast and lean.
-- **Live Engineering Cockpit**: Home dashboard wired directly to `/common/health/ready`, RBAC counts, daily Serilog request pulse, and Redis queue/lock telemetry.
+- **Live Engineering Cockpit**: Home dashboard wired directly to `/common/health/ready`, RBAC counts, a 12-hour Serilog request curve with a live request stream, and Redis queue/lock telemetry.
 - **Zero-Refresh-Pain Releases**: Production builds emit an uncached `dist/version.json` manifest; stale browser tabs detect new deployments on tab focus or route transitions and reload seamlessly straight to the clicked menu/worktab, backed by `vite:preloadError` and `router.onError` chunk recovery.

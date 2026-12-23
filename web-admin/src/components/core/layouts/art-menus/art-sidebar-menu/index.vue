@@ -97,7 +97,7 @@
 
       <!-- 展开态：静态不可折叠分组小标题 + 可折叠多级子树（1px 竖向引导线） -->
       <ElScrollbar v-if="useFlatGroupedNav" class="obs-nav-scroll">
-        <nav class="obs-nav-groups" aria-label="主导航">
+        <nav ref="navRef" class="obs-nav-groups" aria-label="主导航">
           <div v-for="group in flatNavGroups" :key="group.key" class="obs-nav-group">
             <div v-if="group.label" class="obs-nav-group-label">{{ group.label }}</div>
 
@@ -165,6 +165,7 @@
 
 <script setup lang="ts">
   import { useUiScale } from '@/hooks/core/useUiScale'
+  import { useNavGlide } from '@/hooks/core/useNavGlide'
   import AppConfig from '@/config'
   import type { AppRouteRecord } from '@/types/router'
   import { useSettingStore } from '@/store/modules/setting'
@@ -330,6 +331,8 @@
   // 路由相关
   const firstLevelMenuPath = computed(() => route.matched[0]?.path)
   const routerPath = computed(() => String(route.meta.activePath || route.path))
+  const navRef = ref<HTMLElement>()
+  useNavGlide(navRef, routerPath)
 
   // 菜单数据
   const firstLevelMenus = computed(() => {

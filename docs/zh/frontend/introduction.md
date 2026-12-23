@@ -52,7 +52,7 @@ src/
 ├── config/         # 应用与主题配置
 ├── directives/     # 自定义指令（v-auth, v-roles, v-ripple）
 ├── enums/          # 固定枚举
-├── hooks/          # 核心 hooks（useTable, useAuth, useTheme, useUiScale）
+├── hooks/          # 核心 hooks（useTable, useAuth, useTheme, useUiScale, useSky）
 ├── locales/        # 中英文国际化
 ├── router/         # 动态路由加载与守卫
 ├── store/          # Pinia 状态管理
@@ -84,32 +84,50 @@ const chartHeight = computed(() => Math.round(232 * uiScale.value))
 
 ## 动态星空背景
 
-`ArtStarfield` 使用原生 WebGL2 绘制，不引入第三方依赖。父元素需设置 `position: relative`。
+星空使用原生 WebGL2 绘制，不引入第三方依赖。内容区顶部只有一块常驻画布，各页面用 `useSky` 声明自己的画面，切换页面时平滑过渡；不声明时使用列表页的默认星空。
 
-```vue
-<ArtStarfield :count="1500" :speed="0.7" :origin="[0.62, 0.12]" />
+```ts
+import { useSky } from '@/hooks/core/useSky'
+
+const { pulse } = useSky(() => ({
+  height: 480,
+  speed: 0.42,
+  quiet: [0.38, 0.06],
+  at: (x) => ({ level: 0.1 + 0.4 * x, heat: x })
+}))
+
+// 一颗流星，表示一次事件
+pulse({ x: 0.98, bad: false })
 ```
 
-| 属性 | 默认值 | 说明 |
+| 字段 | 默认值 | 说明 |
 | --- | --- | --- |
-| `count` | `2600` | 星体数量，视口宽度小于 768px 时减半 |
-| `speed` | `0.55` | 目标速度，变化时平滑加减速 |
-| `enterSpeed` | - | 入场初始速度，用于承接上一页的跃迁 |
+| `height` | 整个画布 | 画面高度（CSS 像素） |
+| `speed` | `0.55` | 前进速度，变化时平滑加减速 |
+| `density` | `1` | 星星数量占总数的比例，取值 0～1 |
 | `nebula` | `1` | 星云强度，取值 0～1 |
-| `origin` | `[0, 0]` | 消失点偏移，以画布高度为单位 |
-| `day` | `false` | 日间“晨曦”场景，用于浅色主题 |
+| `origin` | `[0.5, 0.5]` | 消失点：横向为画布宽度的比例，纵向为窗口高度的比例 |
+| `quiet` | - | 横向从哪里到哪里逐渐安静下来，用于文字和表单所在的一侧 |
+| `fade` / `fadeTop` | - | 底部、顶部融入页面底色的高度（CSS 像素） |
+| `at` | - | 数据曲线：返回横坐标 `x` 处的高度 `level` 和冷暖 `heat`，缺省时不画 |
+| `rate` | `5` | 曲线走到新形状的速度 |
 
-属性中只有 `speed` 支持动态更新。需要跟随深浅色切换时，用 `key` 重建组件：
+登录页、异常页等没有内容区的页面直接使用组件，父元素需设置 `position: relative`：
 
 ```vue
-<ArtStarfield :key="String(isDark)" :day="!isDark" />
+<ArtStarfield :scene="{ speed: 0.5, origin: [0.3, 0.46] }" />
 ```
 
-页面不可见、组件离开视口或被缓存时自动暂停；系统开启“减弱动态效果”时渲染静态画面；浏览器不支持 WebGL2 时显示渐变底色。
+播放规则由 `useMotion` 统一调度：
+
+- 画面跟随显示器刷新率；页面不可见、画布离开视口时停下。
+- 90 秒没有操作时慢慢滑停，一有操作立即恢复。
+- 系统开启“减弱动态效果”或没有图形加速时显示静态画面；不支持 WebGL2 时保留纯色底。
+- 设置面板的“动态效果”可选自动、全开、省电和关闭。自动模式下，负担过重或电量不高于 20% 且未充电时改用省电画质。
 
 ## 核心特性与发版保护
 
-- **松林青石全幅视觉（Nordic Emerald Slate）**：默认深色，可切换亮色或跟随系统（暗色松林青石 `#171F21` / 亮色浅青 `#F3F9F8` + 极光翡翠青强调色）、登录页动态星空、总览页与侧栏随主题切换（暗色深空星空 / 亮色晨曦渐变）、三层静态分组导航、侧栏与内容区顶部共用整窗背景光、`1px` 发丝线直分全幅画布、跟随系统主题色的主按钮、自适应收起的筛选栏与右侧贴边抽屉。
+- **松林青石全幅视觉（Nordic Emerald Slate）**：默认深色，可切换亮色或跟随系统（暗色松林青石 `#081413` / 亮色浅青 `#F4FAF8` + 极光翡翠青强调色）、登录页与内容区顶部的动态星空、三层静态分组导航、`1px` 发丝线直分全幅画布、跟随系统主题色的主按钮、自适应收起的筛选栏与右侧贴边抽屉。
 - **零模板包袱**：仅保留核心系统功能与后端分布式能力实验页，不含静态演示页和冗余重型依赖，生产构建秒级完成。
-- **真实遥测指挥舱**：首页直连 `/common/health/ready`、RBAC 统计、Serilog 当日接口脉搏与 Redis 队列/锁状态。
+- **真实遥测指挥舱**：首页直连 `/common/health/ready`、RBAC 统计、Serilog 近 12 小时请求曲线与实时请求流与 Redis 队列/锁状态。
 - **发版无感更新**：生产构建自动生成 `dist/version.json`（Nginx 禁缓存），未刷新页面的旧标签页在切回前台或下次点击菜单时无缝重载到新版本并直达目标路由，配合 `vite:preloadError` / `router.onError` 兜底消除发版后旧 Chunk 404 问题。

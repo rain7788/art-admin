@@ -1,20 +1,20 @@
+<!-- 异常页：星空前的大号状态码 -->
 <template>
-  <div class="page-content !border-0 !bg-transparent min-h-screen flex-cc">
-    <div class="flex-cc max-md:!block max-md:text-center">
-      <ThemeSvg :src="data.imgUrl" size="100%" class="!w-100" />
-      <div class="ml-15 w-75 max-md:mx-auto max-md:mt-10 max-md:w-full max-md:text-center">
-        <p class="text-xl leading-7 text-g-600 max-md:text-lg">{{ data.desc }}</p>
-        <ElButton type="primary" size="large" @click="backHome" v-ripple class="mt-5">{{
-          data.btnText
-        }}</ElButton>
-      </div>
+  <div class="art-exception">
+    <ArtStarfield :scene="SCENE" />
+    <div class="art-exception-core">
+      <h1>{{ data.title }}</h1>
+      <p>{{ data.desc }}</p>
+      <ElButton type="primary" size="large" @click="backHome">{{ data.btnText }}</ElButton>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+  import ArtStarfield from '@/components/core/effects/art-starfield/index.vue'
   import { useCommon } from '@/hooks/core/useCommon'
   import { useUserStore } from '@/store/modules/user'
+  import type { SkyScene } from '@/utils/ui/starfield'
 
   const router = useRouter()
   const userStore = useUserStore()
@@ -26,16 +26,13 @@
     desc: string
     /** 按钮文本 */
     btnText: string
-    /** 图片地址 */
-    imgUrl: string
   }
 
-  withDefaults(
-    defineProps<{
-      data: ExceptionData
-    }>(),
-    {}
-  )
+  defineProps<{
+    data: ExceptionData
+  }>()
+
+  const SCENE: SkyScene = { speed: 0.4, origin: [0.68, 0.42], quiet: [0.5, 0.12] }
 
   const { homePath } = useCommon()
 
@@ -53,3 +50,38 @@
     router.push(targetHomePath)
   }
 </script>
+
+<style lang="scss" scoped>
+  .art-exception {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 100vh;
+    padding: 0 9vw 8vh;
+    overflow: hidden;
+    background: var(--art-shell-bg);
+    isolation: isolate;
+
+    > canvas {
+      z-index: -1;
+    }
+  }
+
+  .art-exception-core {
+    h1 {
+      margin: 0 0 0 -0.04em;
+      font-size: clamp(120px, 19vw, 300px);
+      font-weight: 620;
+      font-variant-numeric: tabular-nums;
+      line-height: 0.95;
+      color: var(--art-gray-900);
+      letter-spacing: -0.06em;
+    }
+
+    p {
+      margin: 22px 0 28px;
+      font-size: 21px;
+      color: var(--art-gray-800);
+    }
+  }
+</style>

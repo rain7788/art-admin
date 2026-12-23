@@ -3,7 +3,7 @@
   <ElDrawer
     v-model="visible"
     direction="rtl"
-    size="460px"
+    size="min(460px, 100%)"
     :close-on-click-modal="true"
     :close-on-press-escape="true"
     @closed="handleClosed"

@@ -1,233 +1,207 @@
-<!-- 请求依次经过 Api、Core、Infra 到数据库再返回，Domain 作为三层共用的底座 -->
+<!-- 请求像一道波依次经过 Api、Core、Infra 到数据库再返回；曲线的台阶对应四个落点，Domain 是共用的底座 -->
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { HomeLocaleContent } from '../data/homeContent'
 import { useFrame } from '../composables/useInView'
+import type { SkyPoint, SkyScene } from '../utils/starfield'
+import { bump, smooth } from '../utils/ease'
+import HomeSky from './HomeSky.vue'
 
-defineProps<{ content: HomeLocaleContent['layers'] }>()
+const props = defineProps<{ content: HomeLocaleContent['layers'] }>()
 
 /** 一轮动画的时间点（秒）：去程、查询停顿、返程、间歇 */
-const GO = 2.6
-const HOLD = 0.5
-const BACK = 1.7
+const GO = 2.8
+const HOLD = 0.6
+const BACK = 1.9
 const REST = 1
+/** 台阶高度，占画面的比例，与样式中的 --level 一致 */
+const LEVELS = [0.2, 0.32, 0.44, 0.56]
+const HEATS = [0.12, 0.42, 0.62, 0.95]
+
+const stops = computed(() => [
+  ...props.content.items,
+  { name: props.content.database, text: '', code: 'SELECT … FROM sys_role' },
+])
 
 const rootRef = ref<HTMLElement>()
-const time = ref(0)
-useFrame(rootRef, (dt) => (time.value = (time.value + dt) % (GO + HOLD + BACK + REST)))
+const skyRef = ref<InstanceType<typeof HomeSky>>()
+const current = ref(-1)
+let time = 0
+/** 请求所在的横坐标，-1 为间歇 */
+let position = -1
 
-const ease = (t: number) => t * t * (3 - 2 * t)
-const returning = computed(() => time.value > GO + HOLD)
-const at = computed(() => {
-  const t = time.value
-  if (t < GO) return ease(t / GO)
-  if (t < GO + HOLD) return 1
-  if (t < GO + HOLD + BACK) return 1 - ease((t - GO - HOLD) / BACK)
-  return 0
+useFrame(rootRef, (dt) => {
+  time = (time + dt) % (GO + HOLD + BACK + REST)
+  const from = 0.02
+  const to = 0.9
+  if (time < GO) position = from + (to - from) * smooth(0, GO, time)
+  else if (time < GO + HOLD) position = to
+  else if (time < GO + HOLD + BACK)
+    position = to - (to - from) * smooth(GO + HOLD, GO + HOLD + BACK, time)
+  else position = -1
+  const next = position < 0 ? -1 : Math.min(3, Math.floor(position * 4))
+  if (next === 3 && current.value === 2) skyRef.value?.pulse({ x: to, power: 1.1 })
+  current.value = next
 })
-const resting = computed(() => time.value > GO + HOLD + BACK)
-const current = computed(() =>
-  resting.value ? -1 : at.value > 0.985 ? 3 : Math.min(2, Math.floor(at.value * 3)),
-)
+
+/** 台阶之间平滑过渡，取相邻两级的混合 */
+const blend = (list: number[], x: number) => {
+  let value = list[0]
+  for (let i = 1; i < 4; i++) value += (list[i] - list[i - 1]) * smooth(i / 4 - 0.028, i / 4 + 0.028, x)
+  return value
+}
+let lift = [0, 0, 0, 0]
+
+const at = (x: number, t: number): SkyPoint => {
+  if (x === 0) lift = lift.map((v, i) => v + ((i === current.value ? 1 : 0) - v) * 0.12)
+  const wave = position < 0 ? 0 : bump(x, position, 0.03)
+  return {
+    level: blend(LEVELS, x) + 0.006 * Math.sin(x * 11 + t * 0.6) + blend(lift, x) * 0.02 + wave * 0.055,
+    heat: blend(HEATS, x),
+  }
+}
+
+const scene: SkyScene = { at, rate: 9, speed: 0.36, nebula: 0.7, origin: [0.6, 0.2], fade: 200, fadeTop: 160 }
 </script>
 
 <template>
-  <section ref="rootRef" class="lp-section layers">
-    <header>
+  <section ref="rootRef" class="layers">
+    <header class="lp-section">
       <h2>{{ content.title }}</h2>
       <p class="lp-lead">{{ content.lead }}</p>
     </header>
 
-    <div class="flow">
-      <div class="ends" aria-hidden="true">
-        <code>POST /admin/system/role/list</code>
-        <code :class="{ 'is-on': current === 3 }">{{ content.database }}</code>
-      </div>
-      <div class="track" aria-hidden="true">
-        <i :class="{ 'is-back': returning, 'is-rest': resting }" :style="{ '--at': at }" />
-      </div>
+    <div class="wall">
+      <HomeSky ref="skyRef" :scene="scene" :count="1100" />
       <ol>
-        <li v-for="(item, i) in content.items" :key="item.name" :class="{ 'is-on': i === current }">
+        <li
+          v-for="(item, i) in stops"
+          :key="item.name"
+          :class="{ 'is-on': i === current }"
+          :style="{ '--level': LEVELS[i] }"
+        >
           <h3>{{ item.name }}</h3>
-          <p>{{ item.text }}</p>
+          <p v-if="item.text">{{ item.text }}</p>
           <code>{{ item.code }}</code>
         </li>
       </ol>
-      <div class="domain" :class="{ 'is-on': current >= 0 }">
-        <h3>{{ content.domain.name }}</h3>
-        <p>{{ content.domain.text }}</p>
-        <code>{{ content.domain.code }}</code>
-      </div>
     </div>
-    <a class="lp-link" :href="content.link.link">{{ content.link.text }}</a>
+    <div class="domain" :class="{ 'is-on': current >= 0 }">
+      <h3>{{ content.domain.name }}</h3>
+      <p>{{ content.domain.text }}</p>
+      <a class="lp-link" :href="content.link.link">{{ content.link.text }}</a>
+    </div>
   </section>
 </template>
 
 <style scoped>
-.flow {
-  margin: 4rem 0 2rem;
-}
-
-.ends {
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.875rem;
-  color: var(--lp-text-3);
-}
-
-.ends code {
-  transition: color 0.3s ease;
-}
-
-.ends .is-on {
-  color: var(--lp-accent);
-}
-
-.track {
+.wall {
   position: relative;
-  height: 1px;
+  height: clamp(34rem, 74svh, 52rem);
   margin-top: 1rem;
-  background: var(--lp-line-strong);
 }
 
-/* 光点与拖尾 */
-.track i {
+ol {
   position: absolute;
-  top: -1px;
-  left: calc(var(--at) * 100%);
-  width: 0;
-  height: 3px;
-  transition: opacity 0.4s ease;
-}
-
-.track i::before {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: min(16rem, calc(var(--at) * 90vw));
-  height: 3px;
-  content: '';
-  background: linear-gradient(90deg, transparent, var(--lp-accent));
-}
-
-.track i.is-back::before {
-  right: auto;
-  left: 0;
-  width: min(16rem, calc((1 - var(--at)) * 90vw));
-  background: linear-gradient(270deg, transparent, var(--lp-accent));
-}
-
-.track i::after {
-  position: absolute;
-  top: -4px;
-  left: -5px;
-  width: 11px;
-  height: 11px;
-  content: '';
-  background: var(--lp-spark);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0.75rem var(--lp-accent),
-    0 0 2.5rem var(--lp-accent);
-}
-
-.track i.is-rest {
-  opacity: 0;
-}
-
-.flow ol {
+  inset: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
+  align-items: end;
 }
 
-.flow li {
-  padding: 2.25rem 2rem 2.75rem;
-  border-left: 1px solid var(--lp-line);
+li {
+  padding: 0 1.5rem 0 var(--lp-inset);
+  margin-bottom: calc((var(--level) + 0.09) * clamp(34rem, 74svh, 52rem) + 1.25rem);
 }
 
-.flow li:first-child {
-  padding-left: 0;
-  border-left: 0;
+li + li {
+  padding-left: 1.5rem;
 }
 
-.flow h3 {
-  font-size: clamp(1.5rem, 2.1vw, 2.375rem);
+h3 {
+  font-size: clamp(1.625rem, 2.5vw, 3rem);
   font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
   color: var(--lp-text-2);
   transition: color 0.35s ease;
 }
 
-.flow .is-on h3 {
+li p {
+  margin: 0.5rem 0 0.625rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--lp-text-2);
+}
+
+code {
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.875rem;
+  color: var(--lp-text-3);
+  transition: color 0.35s ease;
+}
+
+.is-on h3 {
   color: var(--lp-text-1);
 }
 
-.flow p {
-  margin: 0.625rem 0 1rem;
-  font-size: 1rem;
+.is-on code {
+  color: var(--lp-accent);
+}
+
+/* 三层共用的底座：垫在曲线下面 */
+.domain {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  align-items: baseline;
+  padding: 2rem 0;
+  background: var(--lp-raise);
+}
+
+.domain > * {
+  padding: 0 1.5rem;
+}
+
+.domain h3 {
+  padding-left: var(--lp-inset);
+}
+
+.domain p {
+  font-size: 1.0625rem;
   line-height: 1.7;
   color: var(--lp-text-2);
 }
 
-.flow li code,
-.domain code {
-  font-family: var(--vp-font-family-mono);
-  font-size: 0.875rem;
-  color: var(--lp-text-3);
-  transition: color 0.35s ease;
-}
-
-.flow .is-on code {
-  color: var(--lp-accent);
-}
-
-.domain {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  align-items: baseline;
-  padding: 1.75rem 0;
-  border-top: 1px solid var(--lp-line-strong);
-  border-bottom: 1px solid var(--lp-line-strong);
-}
-
-.domain p {
-  padding: 0 2rem;
-  margin: 0;
-}
-
-.domain code {
-  padding-left: 2rem;
-}
-
 @media (max-width: 860px) {
-  .flow {
-    margin-top: 2.5rem;
+  .wall {
+    height: auto;
+    padding-top: 17rem;
   }
 
-  .flow ol,
+  .wall :deep(.sky) {
+    height: 17rem;
+  }
+
+  ol {
+    position: static;
+    display: block;
+  }
+
+  li,
+  li + li {
+    padding: 1.25rem var(--lp-gutter);
+    margin: 0;
+    border-bottom: 1px solid var(--lp-line);
+  }
+
   .domain {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
   }
 
-  .flow li,
-  .flow li:first-child {
-    padding: 1.5rem 0;
-    border-left: 0;
-  }
-
-  .flow li + li {
-    border-top: 1px solid var(--lp-line);
-  }
-
-  .domain p,
-  .domain code {
-    padding: 0;
-  }
-
-  .domain p {
-    margin: 0.625rem 0 1rem;
+  .domain > *,
+  .domain h3 {
+    padding: 0 var(--lp-gutter);
   }
 }
 </style>

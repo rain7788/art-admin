@@ -6,6 +6,7 @@
     </aside>
 
     <main id="app-main">
+      <ArtPageLight />
       <div id="app-header" :class="{ 'is-scrolled': !arrivedState.top }">
         <ArtHeaderBar />
       </div>
@@ -21,6 +22,8 @@
 </template>
 
 <script setup lang="ts">
+  import ArtPageLight from '@/components/core/layouts/art-page-light/index.vue'
+
   defineOptions({ name: 'AppLayout' })
 
   const contentRef = ref<HTMLElement>()

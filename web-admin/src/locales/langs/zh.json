@@ -99,6 +99,7 @@
         "menuWidth": "菜单宽度",
         "tabStyle": "标签页风格",
         "pageTransition": "页面切换动画",
+        "motionLevel": "动态效果",
         "borderRadius": "自定义圆角"
       }
     },
@@ -106,6 +107,12 @@
       "default": "默认",
       "card": "卡片",
       "google": "谷歌"
+    },
+    "motion": {
+      "auto": "自动",
+      "full": "全开",
+      "eco": "省电",
+      "off": "关闭"
     },
     "transition": {
       "list": {
@@ -175,7 +182,9 @@
     "success": {
       "title": "登录成功",
       "message": "欢迎回来"
-    }
+    },
+    "username": "账号",
+    "password": "密码"
   },
   "forgetPassword": {
     "title": "忘记密码？",

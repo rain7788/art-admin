@@ -52,12 +52,31 @@ export interface SysLogListResponse {
   data: SysLogItem[]
 }
 
+/** 每小时请求量 */
+export interface SysLogTrendItem {
+  /** 小时 0-23 */
+  hour: number
+  count: number
+}
+
+/**
+ * 获取最近 12 小时（含当前小时）每小时的请求量，按时间升序
+ */
+export function fetchLogTrend() {
+  return request.get<SysLogTrendItem[]>({
+    url: '/admin/system/log/trend',
+    showErrorMessage: false
+  })
+}
+
 /**
  * 获取日志列表
  */
-export function fetchLogList(params: SysLogListRequest) {
+export function fetchLogList(params: SysLogListRequest, options?: { silent?: boolean }) {
   return request.post<SysLogListResponse>({
     url: '/admin/system/log/list',
-    data: params
+    data: params,
+    // 后台定时更新失败时不打扰用户
+    showErrorMessage: !options?.silent
   })
 }

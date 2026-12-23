@@ -110,6 +110,11 @@ export function useSettingsHandlers() {
       settingStore.setPageTransition(transition)
     ),
 
+    // 动态效果
+    motionLevel: createValueHandler<'auto' | 'full' | 'eco' | 'off'>((level) =>
+      settingStore.setMotionLevel(level)
+    ),
+
     // 圆角大小
     customRadius: createValueHandler<string>((radius: string) =>
       settingStore.setCustomRadius(radius)

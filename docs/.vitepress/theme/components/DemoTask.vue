@@ -14,7 +14,7 @@ const HOURS = [
     <div v-for="(hours, i) in HOURS" :key="i">
       <p>{{ content.items[i] }}</p>
       <div class="day" aria-hidden="true">
-        <i v-for="h in 24" :key="h" :class="{ 'is-on': hours.includes(h - 1) }" />
+        <i :style="{ left: `${(hours[0] / 24) * 100}%`, width: `${(hours.length / 24) * 100}%` }" />
       </div>
     </div>
     <div class="scale">
@@ -32,18 +32,16 @@ const HOURS = [
 }
 
 .day {
-  display: grid;
-  grid-template-columns: repeat(24, 1fr);
-  gap: 2px;
-  margin-bottom: 1rem;
-}
-
-.day i {
-  height: 1.5rem;
+  position: relative;
+  height: 0.5rem;
+  margin: 0.625rem 0 1.375rem;
   background: var(--lp-tint);
 }
 
-.day .is-on {
+.day i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
   background: var(--lp-accent);
 }
 

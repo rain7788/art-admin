@@ -2,7 +2,12 @@
 .lp {
   --lp-width: 88rem;
   --lp-gutter: clamp(1.25rem, 5vw, 6rem);
-  --lp-ground: #f3f9f8;
+  /* 通栏元素里的文字与居中版心左对齐 */
+  --lp-inset: max(var(--lp-gutter), calc((100vw - var(--lp-width)) / 2));
+  --lp-ground: #edf8f6;
+  --lp-raise: #e2f1ee;
+  --lp-bar-from: #cfe3df;
+  --lp-bar-to: #7fb3aa;
   --lp-text-1: #08231f;
   --lp-text-2: #3b5a56;
   --lp-text-3: #56716d;
@@ -28,17 +33,21 @@
   width: 100%;
   overflow-x: clip;
   color: var(--lp-text-1);
+  background: var(--lp-ground);
 }
 
 .dark .lp {
-  --lp-ground: #0a1315;
+  --lp-ground: #050d0d;
+  --lp-raise: #0b1817;
+  --lp-bar-from: #12302d;
+  --lp-bar-to: #5f9f97;
   --lp-text-1: #eaf4f2;
   --lp-text-2: #a9bfbb;
   --lp-text-3: #80968f;
   --lp-line: rgb(210 240 235 / 10%);
   --lp-line-strong: rgb(210 240 235 / 20%);
   --lp-window-line: rgb(210 240 235 / 18%);
-  --lp-window-shadow: 0 -1.5rem 9rem rgb(45 212 191 / 20%), 0 3rem 7rem rgb(0 0 0 / 60%);
+  --lp-window-shadow: 0 -1rem 5rem rgb(3 10 10 / 55%), 0 3rem 7rem rgb(0 0 0 / 60%);
   --lp-accent: #4fdcc4;
   --lp-spark: #c8fff3;
   --lp-sky: #7db4ff;
@@ -46,8 +55,8 @@
   --lp-danger: #f87171;
   --lp-tint: rgb(79 220 196 / 12%);
   --lp-tint-strong: rgb(79 220 196 / 30%);
-  --lp-chip: #16272a;
-  --lp-code: #0d181b;
+  --lp-chip: #142624;
+  --lp-code: #0b1817;
   --lp-tok-keyword: #4fdcc4;
   --lp-tok-type: #8cc4ff;
   --lp-tok-call: #c3b1ff;
@@ -59,33 +68,6 @@ html:has(.lp) {
   font-size: clamp(16px, calc(10.4px + 0.39vw), 21px);
 }
 
-/* 星空之外的内容铺底，上下边缘渐变过渡 */
-.lp-ground {
-  position: relative;
-  z-index: 1;
-  background: var(--lp-ground);
-}
-
-.lp-ground::before,
-.lp-ground::after {
-  position: absolute;
-  right: 0;
-  left: 0;
-  height: 9rem;
-  pointer-events: none;
-  content: '';
-}
-
-.lp-ground::before {
-  bottom: 100%;
-  background: linear-gradient(0deg, var(--lp-ground), transparent);
-}
-
-.lp-ground::after {
-  top: 100%;
-  background: linear-gradient(180deg, var(--lp-ground), transparent);
-}
-
 .lp-section {
   box-sizing: content-box;
   max-width: var(--lp-width);
@@ -93,16 +75,12 @@ html:has(.lp) {
   margin: 0 auto;
 }
 
-.lp-section:last-child {
-  padding-bottom: clamp(4.5rem, 9vw, 9.5rem);
-}
-
 .lp-section h2 {
   max-width: 24em;
-  font-size: clamp(2.125rem, 3.9vw, 4.5rem);
+  font-size: clamp(2.25rem, 4.6vw, 5.5rem);
   font-weight: 600;
   line-height: 1.18;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
   color: var(--lp-text-1);
   text-wrap: balance;
   /* 中文只在标点和空格处换行 */
@@ -131,10 +109,9 @@ html:has(.lp) {
   font-size: 1.0625rem;
   font-weight: 600;
   color: var(--lp-text-1);
-  background: color-mix(in srgb, var(--lp-ground) 55%, transparent);
+  background: color-mix(in srgb, var(--lp-ground) 78%, transparent);
   border: 1px solid var(--lp-line-strong);
   border-radius: 0.625rem;
-  backdrop-filter: blur(12px);
   transition:
     background-color 0.2s ease,
     border-color 0.2s ease;
@@ -230,7 +207,7 @@ html:has(.lp) {
     .lp-section > * {
       animation: lp-rise linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry min(30rem, 55%);
+      animation-range: entry 0% entry min(20rem, 45%);
     }
   }
 }
@@ -238,7 +215,7 @@ html:has(.lp) {
 @keyframes lp-rise {
   from {
     opacity: 0;
-    transform: translateY(3.5rem);
+    transform: translateY(1.25rem);
   }
 }
 
@@ -247,16 +224,13 @@ html:has(.lp) .VPLocalNav {
   display: none;
 }
 
-/* 首页导航与页脚：停在顶部时透出星空 */
+/* 首页导航停在顶部时透出星空；页脚接在星空之后，与底色一致 */
 html:has(.lp) .VPNavBar.VPNavBar.top {
   background-color: transparent !important;
   border-bottom-color: transparent !important;
-  backdrop-filter: none;
 }
 
 html:has(.lp) .VPFooter {
-  position: relative;
-  z-index: 1;
-  background: linear-gradient(0deg, var(--vp-c-bg-alt), transparent) !important;
+  background: var(--vp-c-bg-alt) !important;
   border-top-color: transparent !important;
 }

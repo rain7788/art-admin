@@ -105,6 +105,8 @@ export const useSettingStore = defineStore(
     const boxBorderMode = ref(SETTING_DEFAULT_CONFIG.boxBorderMode)
     /** 页面过渡效果 */
     const pageTransition = ref(SETTING_DEFAULT_CONFIG.pageTransition)
+    /** 动态效果档位 */
+    const motionLevel = ref(SETTING_DEFAULT_CONFIG.motionLevel)
     /** 标签页样式 */
     const tabStyle = ref(SETTING_DEFAULT_CONFIG.tabStyle)
     /** 自定义圆角 */
@@ -303,6 +305,14 @@ export const useSettingStore = defineStore(
     }
 
     /**
+     * 设置动态效果档位
+     * @param level 档位
+     */
+    const setMotionLevel = (level: typeof motionLevel.value) => {
+      motionLevel.value = level
+    }
+
+    /**
      * 设置标签页样式
      * @param style 样式名称
      */
@@ -386,6 +396,7 @@ export const useSettingStore = defineStore(
       colorWeak,
       showSettingGuide,
       pageTransition,
+      motionLevel,
       tabStyle,
       menuOpen,
       refresh,
@@ -420,6 +431,7 @@ export const useSettingStore = defineStore(
       hideSettingGuide,
       openSettingGuide,
       setPageTransition,
+      setMotionLevel,
       setTabStyle,
       setMenuOpen,
       reload,

@@ -144,48 +144,17 @@
     }
   }
 
-  // 深空侧栏：与登录页、总览页星空同一套底色，纯 CSS 绘制，不额外占用 GPU
+  // 深色侧栏：纯色底面，把注意力留给内容区的光
   .menu-left-dark {
-    --theme-color: #5eead4;
+    --theme-color: #35d9c2;
 
     // 跟随用户选择的主题色提亮；不支持相对颜色语法的浏览器使用上面的默认青绿
     @supports (color: oklch(from red l c h)) {
-      // stylelint-disable-next-line hue-degree-notation -- 0.86 为亮度而非色相
-      --theme-color: oklch(from var(--main-color) 0.86 0.13 h);
+      // stylelint-disable-next-line hue-degree-notation -- 0.8 为亮度而非色相
+      --theme-color: oklch(from var(--main-color) 0.8 0.13 h);
     }
 
-    background:
-      radial-gradient(130% 30% at 100% 4%, rgb(22 128 115 / 42%), transparent 72%),
-      radial-gradient(110% 32% at 0% 70%, rgb(28 66 140 / 30%), transparent 72%),
-      radial-gradient(100% 24% at 100% 100%, rgb(22 128 115 / 34%), transparent 74%),
-      #060f11 !important;
-    isolation: isolate;
-
-    // 暗色主题下整窗都是深空，侧栏不再单独铺底
-    @media only screen and (width > 800px) {
-      html.dark & {
-        background: transparent !important;
-      }
-    }
-
-    &::before {
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      content: '';
-      background-image:
-        radial-gradient(circle at 18% 12%, #fff 0.6px, transparent 1.2px),
-        radial-gradient(circle at 72% 26%, #a7f3e4 0.8px, transparent 1.5px),
-        radial-gradient(circle at 44% 48%, #cfe6ff 0.6px, transparent 1.2px),
-        radial-gradient(circle at 88% 64%, #fff 0.6px, transparent 1.2px),
-        radial-gradient(circle at 10% 78%, #7dd3fc 0.8px, transparent 1.5px),
-        radial-gradient(circle at 58% 92%, #fff 0.6px, transparent 1.2px);
-      background-size: 230px 270px;
-      opacity: 0.6;
-      // 星点只出现在下方留白处，避免落在菜单文字旁像污点
-      mask-image: linear-gradient(180deg, transparent 48%, #000 78%, #000 88%, transparent 92%);
-    }
+    background: #050d0d !important;
 
     .header,
     :deep(.el-menu) {
@@ -197,14 +166,9 @@
     }
   }
 
-  // 晨曦侧栏
+  // 浅色侧栏
   .menu-left-design {
-    // 小屏时侧栏是浮层，需要自己的底色
-    background: var(--art-backdrop) !important;
-
-    @media only screen and (width > 800px) {
-      background: transparent !important;
-    }
+    background: var(--art-shell-bg) !important;
 
     .header,
     :deep(.el-menu) {
@@ -336,7 +300,24 @@
     min-height: 0;
   }
 
+  // 切换菜单时底色在滑动元素上，选中项自身暂不显示底色
+  .obs-nav-groups.is-gliding :deep(.obs-nav-item.is-active) {
+    background: transparent;
+
+    &::before {
+      opacity: 0;
+    }
+  }
+
+  .obs-nav-groups :deep(.obs-nav-glider) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+  }
+
   .obs-nav-groups {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 18px;

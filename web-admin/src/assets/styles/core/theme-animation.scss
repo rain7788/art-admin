@@ -1,22 +1,19 @@
-// 定义基础变量
-$bg-animation-color-light: #000;
-$bg-animation-color-dark: #fff;
-$bg-animation-duration: 0.5s;
+// 明暗切换：新主题像晨光一样从点击处漫开，边缘柔和过渡
+$duration: 0.85s;
+// 光晕边缘的过渡宽度
+$feather: 260px;
+
+@property --dawn {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
 
 html {
-  --bg-animation-color: $bg-animation-color-light;
-
-  &.dark {
-    --bg-animation-color: $bg-animation-color-dark;
-  }
-
-  // View transition styles
-  &::view-transition-old(*) {
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    mix-blend-mode: normal;
     animation: none;
-  }
-
-  &::view-transition-new(*) {
-    animation: clip $bg-animation-duration ease-in both;
   }
 
   &::view-transition-old(root) {
@@ -24,40 +21,26 @@ html {
   }
 
   &::view-transition-new(root) {
-    z-index: 9999;
-  }
-
-  &.dark {
-    &::view-transition-old(*) {
-      animation: clip $bg-animation-duration ease-in reverse both;
-    }
-
-    &::view-transition-new(*) {
-      animation: none;
-    }
-
-    &::view-transition-old(root) {
-      z-index: 9999;
-    }
-
-    &::view-transition-new(root) {
-      z-index: 1;
-    }
+    z-index: 2;
+    mask-image: radial-gradient(
+      circle at var(--x) var(--y),
+      #000 calc(var(--dawn) - #{$feather}),
+      transparent var(--dawn)
+    );
+    animation: dawn $duration cubic-bezier(0.45, 0, 0.3, 1) both;
   }
 }
 
-// 定义动画
-@keyframes clip {
+@keyframes dawn {
   from {
-    clip-path: circle(0% at var(--x) var(--y));
+    --dawn: 0px;
   }
 
   to {
-    clip-path: circle(var(--r) at var(--x) var(--y));
+    --dawn: calc(var(--r) + #{$feather});
   }
 }
 
-// body 相关样式
 body {
-  background-color: var(--bg-animation-color);
+  background-color: var(--default-bg-color);
 }

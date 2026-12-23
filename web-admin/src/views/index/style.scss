@@ -3,22 +3,21 @@
   width: 100%;
   height: 100vh;
   overflow: hidden;
-  background: var(--art-backdrop);
+  background: var(--art-shell-bg);
 
   #app-sidebar {
     flex-shrink: 0;
   }
 
   #app-main {
+    position: relative;
     display: flex;
+    timeline-scope: --app-scroll;
     flex: 1;
     flex-direction: column;
     min-width: 0;
     height: 100vh;
-    // 顶部与侧栏共用整窗背景光，到数据区收成浅底色，底部留一点余光
-    background:
-      var(--art-canvas-glow),
-      linear-gradient(180deg, transparent, var(--default-bg-color) 192px);
+    background: var(--default-bg-color);
 
     #app-header {
       position: relative;
@@ -33,13 +32,15 @@
       // 内容滚到顶栏下方时才铺底
       &.is-scrolled {
         background: var(--art-glass-bg);
-        backdrop-filter: blur(14px);
         box-shadow: 0 1px 0 var(--art-card-border);
       }
     }
 
-    // 平铺内容区：延伸到顶栏下方，首屏星空可以一直铺到窗口顶部
+    // 平铺内容区：延伸到顶栏下方，星空可以一直铺到窗口顶部，并随内容一起滚动
     #app-content {
+      // 顶部星空据此随内容滚动，见 ArtPageLight；不设 z-index，页内抽屉和弹窗才能盖住顶栏
+      position: relative;
+      scroll-timeline: --app-scroll block;
       // 页面高度直接取内容区高度
       --art-full-height: 100%;
 
@@ -54,6 +55,9 @@
       scrollbar-color: var(--art-gray-400) transparent;
 
       :deep(.layout-content) {
+        // 首屏上移到顶栏后方时只移动页面自身，切页离场的旧页面才不会跳动
+        position: relative;
+        display: flow-root;
         box-sizing: border-box;
         width: 100%;
         height: 100%;
@@ -102,7 +106,6 @@
       width: 100%;
       height: auto;
       overflow: visible;
-      background: var(--art-ambient-glow) no-repeat var(--default-bg-color);
 
       #app-header {
         position: sticky;

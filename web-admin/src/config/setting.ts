@@ -77,6 +77,8 @@ export const SETTING_DEFAULT_CONFIG = {
   boxBorderMode: true,
   /** 页面过渡效果 */
   pageTransition: 'fade',
+  /** 动态效果：auto 按电脑性能自动调整，full 全开，eco 省电，off 关闭 */
+  motionLevel: 'auto' as 'auto' | 'full' | 'eco' | 'off',
   /** 标签页样式 */
   tabStyle: 'tab-default',
   /** 自定义圆角 */

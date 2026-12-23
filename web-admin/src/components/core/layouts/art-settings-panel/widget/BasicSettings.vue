@@ -38,6 +38,7 @@
     menuOpenWidth,
     tabStyle,
     pageTransition,
+    motionLevel,
     customRadius
   } = storeToRefs(settingStore)
 
@@ -56,6 +57,7 @@
     menuOpenWidth,
     tabStyle,
     pageTransition,
+    motionLevel,
     customRadius
   }
 

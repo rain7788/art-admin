@@ -99,6 +99,7 @@
         "menuWidth": "Menu width",
         "tabStyle": "Tab style",
         "pageTransition": "Page animation",
+        "motionLevel": "Motion effects",
         "borderRadius": "Custom radius"
       }
     },
@@ -106,6 +107,12 @@
       "default": "Default",
       "card": "Card",
       "google": "Chrome"
+    },
+    "motion": {
+      "auto": "Auto",
+      "full": "Full",
+      "eco": "Power saver",
+      "off": "Off"
     },
     "transition": {
       "list": {
@@ -175,7 +182,9 @@
     "success": {
       "title": "Login successful",
       "message": "Welcome back"
-    }
+    },
+    "username": "Username",
+    "password": "Password"
   },
   "forgetPassword": {
     "title": "Forgot password?",

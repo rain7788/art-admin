@@ -1,46 +1,42 @@
 <!-- Redis 分布式锁实验台（Obsidian Precision · 全幅发丝线工作台） -->
 <template>
   <div class="obs-lab-page">
-    <header class="obs-list-head">
-      <div>
-        <h1 class="obs-list-title">分布式锁实验</h1>
-        <p class="obs-list-sub">
-          实测 Redis SetNx + Lua 原子释放与看门狗续期：对比 TryLock（即时返回）与
-          LockAsync（排队等待）。
-        </p>
-      </div>
-      <div class="flex-c gap-2">
-        <ElButton :loading="statusLoading" @click="refreshStatus">
-          <ArtSvgIcon icon="ri:refresh-line" class="mr-1 text-sm" />
-          刷新状态
-        </ElButton>
-      </div>
-    </header>
+    <!-- 锁的示波器：最近 45 秒的持有情况，光高是剩余 TTL，排队越多光越暖 -->
+    <LabStage
+      ref="stageRef"
+      title="分布式锁"
+      desc="曲线的高度是锁的剩余时间，随时间向左流走。每个请求是一颗流星，没抢到锁的是暗红色。"
+      :at="at"
+      :ticks="ticks"
+    >
+      <template #figure>
+        <template v-if="held">
+          <b>{{ Math.ceil(remaining) }} 秒</b>
+          <span>剩余 TTL，{{ waiting }} 个请求在等</span>
+        </template>
+        <template v-else>
+          <b>空闲</b>
+          <span>等待下一次加锁</span>
+        </template>
+      </template>
+    </LabStage>
 
     <!-- 状态通栏指标带 -->
     <section class="lab-ribbon">
       <div class="lab-ribbon-cell">
-        <div class="lab-ribbon-label">当前锁状态</div>
-        <div class="flex-c gap-2 mt-2">
-          <span
-            class="size-2 rounded-full"
-            :class="lockStatus.isLocked ? 'bg-danger' : 'bg-success'"
-          />
-          <span class="text-lg font-semibold text-g-900">
-            {{ lockStatus.isLocked ? '已锁定' : '空闲可用' }}
-          </span>
-        </div>
-      </div>
-      <div class="lab-ribbon-cell">
-        <div class="lab-ribbon-label">锁键名 (Lock Key)</div>
+        <div class="lab-ribbon-label">锁键名</div>
         <div class="art-mono text-sm text-g-800 mt-2 truncate">
-          {{ lockStatus.lockKey || 'demo:distributed:lock' }}
+          {{ lockStatus.lockKey || '-' }}
         </div>
       </div>
       <div class="lab-ribbon-cell">
-        <div class="lab-ribbon-label">剩余 TTL</div>
-        <div class="art-mono text-lg font-semibold text-g-900 mt-2">
-          {{ lockStatus.isLocked ? `${lockStatus.remainingTtlSeconds}s` : '0s' }}
+        <div class="lab-ribbon-label">正在进行的请求</div>
+        <div class="lab-value">{{ inFlight }}</div>
+      </div>
+      <div class="lab-ribbon-cell">
+        <div class="lab-ribbon-label">本次打开后的结果</div>
+        <div class="lab-value">
+          {{ tally.acquired }}<small>次获取</small>{{ tally.rejected }}<small>次未获取</small>
         </div>
       </div>
     </section>
@@ -166,8 +162,8 @@
       <!-- 右侧 C# 参考代码区 -->
       <div class="lab-col">
         <div class="mb-4">
-          <h3 class="text-sm font-semibold text-g-900">后端 C# 调用参考</h3>
-          <p class="text-xs text-g-500 mt-1">基于 FreeRedis + Lua 原子脚本，支持 using 自动释放</p>
+          <h3 class="lab-block-title">后端 C# 调用参考</h3>
+          <p class="lab-block-desc">基于 FreeRedis + Lua 原子脚本，支持 using 自动释放</p>
         </div>
 
         <div class="mb-5">
@@ -216,8 +212,10 @@ await DoSomethingAsync();</code></pre>
 </template>
 
 <script setup lang="ts">
-  import { ref, onMounted, onUnmounted } from 'vue'
   import { fetchTryLock, fetchWaitLock, fetchLockStatus } from '@/api/demo'
+  import { usePagePolling } from '@/hooks/core/usePagePolling'
+  import LabStage from '../modules/lab-stage.vue'
+  import { useLockStage } from './modules/useLockStage'
 
   defineOptions({ name: 'DistributedLock' })
 
@@ -227,14 +225,11 @@ await DoSomethingAsync();</code></pre>
 
   const tryLocking = ref(false)
   const waitLocking = ref(false)
-  const statusLoading = ref(false)
   const concurrentTryLocking = ref(false)
   const concurrentWaitLocking = ref(false)
 
   const logs = ref<{ time: string; text: string; ok: boolean }[]>([])
   const lockStatus = ref({ isLocked: false, lockKey: '', remainingTtlSeconds: 0 })
-
-  let refreshTimer: number | null = null
 
   const appendLog = (text: string, ok: boolean) => {
     const time = new Date().toLocaleTimeString('zh-CN', { hour12: false })
@@ -243,20 +238,23 @@ await DoSomethingAsync();</code></pre>
   }
 
   const refreshStatus = async () => {
-    statusLoading.value = true
     try {
       lockStatus.value = await fetchLockStatus()
     } catch {
       // 全局拦截器已处理
-    } finally {
-      statusLoading.value = false
     }
   }
+
+  const stageRef = ref<InstanceType<typeof LabStage>>()
+  const { at, ticks, held, waiting, remaining, inFlight, tally, track } = useLockStage(lockStatus, {
+    refresh: () => void refreshStatus(),
+    pulse: (value) => stageRef.value?.pulse(value)
+  })
 
   const handleTryLock = async () => {
     tryLocking.value = true
     try {
-      const res = await fetchTryLock({ holdSeconds: tryLockHoldSeconds.value })
+      const res = await track('try', fetchTryLock({ holdSeconds: tryLockHoldSeconds.value }))
       appendLog(
         `TryLock: ${res.message}${res.acquired ? ` (持有 ${res.heldForMs}ms)` : ''}`,
         Boolean(res.acquired)
@@ -272,10 +270,13 @@ await DoSomethingAsync();</code></pre>
   const handleWaitLock = async () => {
     waitLocking.value = true
     try {
-      const res = await fetchWaitLock({
-        holdSeconds: waitLockHoldSeconds.value,
-        waitSeconds: waitLockWaitSeconds.value
-      })
+      const res = await track(
+        'wait',
+        fetchWaitLock({
+          holdSeconds: waitLockHoldSeconds.value,
+          waitSeconds: waitLockWaitSeconds.value
+        })
+      )
       appendLog(
         `LockAsync: ${res.message}${res.acquired ? ` (持有 ${res.heldForMs}ms)` : ''}`,
         Boolean(res.acquired)
@@ -294,7 +295,7 @@ await DoSomethingAsync();</code></pre>
     try {
       const results = await Promise.all(
         Array.from({ length: 3 }, () =>
-          fetchTryLock({ holdSeconds: 5 }).catch(() => ({
+          track('try', fetchTryLock({ holdSeconds: 5 })).catch(() => ({
             acquired: false,
             message: '请求失败',
             lockKey: '',
@@ -317,7 +318,7 @@ await DoSomethingAsync();</code></pre>
     try {
       const results = await Promise.all(
         Array.from({ length: 3 }, () =>
-          fetchWaitLock({ holdSeconds: 2, waitSeconds: 15 }).catch(() => ({
+          track('wait', fetchWaitLock({ holdSeconds: 2, waitSeconds: 15 })).catch(() => ({
             acquired: false,
             message: '请求失败',
             lockKey: '',
@@ -334,158 +335,9 @@ await DoSomethingAsync();</code></pre>
     }
   }
 
-  onMounted(() => {
-    void refreshStatus()
-    refreshTimer = window.setInterval(() => void refreshStatus(), 2000)
-  })
-
-  onUnmounted(() => {
-    if (refreshTimer) clearInterval(refreshTimer)
-  })
+  usePagePolling(refreshStatus, 2000)
 </script>
 
 <style lang="scss" scoped>
-  .obs-lab-page {
-    width: 100%;
-
-    :deep(.el-button + .el-button) {
-      margin-left: 0;
-    }
-  }
-
-  .lab-ribbon {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-top: 1px solid var(--art-card-border);
-    border-bottom: 1px solid var(--art-card-border);
-  }
-
-  .lab-ribbon-cell {
-    padding: 18px 32px;
-    border-right: 1px solid var(--art-card-border);
-
-    &:last-child {
-      border-right: none;
-    }
-  }
-
-  .lab-ribbon-label {
-    font-size: 13px;
-    color: var(--art-gray-500);
-  }
-
-  .lab-split {
-    display: grid;
-    grid-template-columns: 1.25fr 1fr;
-  }
-
-  .lab-col {
-    padding: 24px 32px 36px;
-  }
-
-  .lab-col-left {
-    border-right: 1px solid var(--art-card-border);
-  }
-
-  .lab-block {
-    padding-bottom: 20px;
-    margin-bottom: 20px;
-    border-bottom: 1px solid var(--art-card-border);
-
-    &.lab-block-last {
-      padding-bottom: 0;
-      margin-bottom: 0;
-      border-bottom: none;
-    }
-  }
-
-  .lab-block-head {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 6px;
-  }
-
-  .lab-tag {
-    padding: 2px 6px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--theme-color);
-    background: var(--art-el-active-color);
-    border-radius: 4px;
-  }
-
-  .lab-block-title {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 620;
-    color: var(--art-gray-900);
-  }
-
-  .lab-block-desc {
-    margin: 0 0 12px;
-    font-size: 14px;
-    color: var(--art-gray-600);
-  }
-
-  .lab-terminal {
-    min-height: 116px;
-    max-height: 220px;
-    padding: 12px 14px;
-    overflow-y: auto;
-    font-size: 13px;
-    line-height: 1.65;
-    background: var(--art-surface-subtle);
-    border: 1px solid var(--art-card-border);
-    border-radius: 8px;
-  }
-
-  .lab-code {
-    padding: 12px 14px;
-    margin: 0;
-    overflow-x: auto;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--art-gray-800);
-    background: var(--art-surface-subtle);
-    border: 1px solid var(--art-card-border);
-    border-radius: 8px;
-  }
-
-  .lab-spec-list {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--art-card-border);
-  }
-
-  .lab-spec-item {
-    display: flex;
-    gap: 12px;
-    align-items: baseline;
-    padding: 10px 0;
-    font-size: 14px;
-    color: var(--art-gray-600);
-    border-bottom: 1px solid var(--art-card-border);
-  }
-
-  @media (width <= 960px) {
-    .lab-ribbon,
-    .lab-split {
-      grid-template-columns: 1fr;
-    }
-
-    .lab-ribbon-cell,
-    .lab-col-left {
-      border-right: none;
-      border-bottom: 1px solid var(--art-card-border);
-    }
-  }
-
-  @media (width <= 640px) {
-    .lab-ribbon-cell,
-    .lab-col {
-      padding-right: 16px;
-      padding-left: 16px;
-    }
-  }
+  @use '../modules/lab';
 </style>

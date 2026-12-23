@@ -1,36 +1,41 @@
 <!-- Redis 延迟消息队列实验台（Obsidian Precision · 全幅发丝线工作台） -->
 <template>
   <div class="obs-lab-page">
-    <header class="obs-list-head">
-      <div>
-        <h1 class="obs-list-title">原子延迟队列</h1>
-        <p class="obs-list-sub">
-          基于 Redis Sorted Set 与 Lua 原子脚本实现：支持精准定时触发、不覆盖去重与实时队列预览。
-        </p>
-      </div>
-      <div class="flex-c gap-2">
-        <ElButton :loading="statusLoading || previewLoading" @click="refreshAll">
-          <ArtSvgIcon icon="ri:refresh-line" class="mr-1 text-sm" />
-          刷新队列
-        </ElButton>
-      </div>
-    </header>
+    <!-- 每条消息是一个波峰，向左靠近到期时刻，抵达后被后台 Worker 取走 -->
+    <LabStage
+      ref="stageRef"
+      title="延迟队列"
+      desc="每个波峰是一条延迟消息，向左移动，抵达左端时到期，由后台 Worker 用 Lua 脚本原子取走。"
+      :at="at"
+      :ticks="ticks"
+    >
+      <template #figure>
+        <template v-if="next">
+          <b>{{ next.seconds }} 秒</b>
+          <span class="delay-next">{{ next.message }}</span>
+        </template>
+        <template v-else>
+          <b>空</b>
+          <span>没有等待到期的消息</span>
+        </template>
+      </template>
+    </LabStage>
 
     <!-- 队列指标通栏带 -->
     <section class="lab-ribbon">
       <div class="lab-ribbon-cell">
         <div class="lab-ribbon-label">总消息数</div>
-        <div class="art-mono text-2xl font-semibold text-g-900 mt-1.5">{{ status.totalCount }}</div>
+        <div class="lab-value">{{ status.totalCount }}</div>
       </div>
       <div class="lab-ribbon-cell">
         <div class="lab-ribbon-label">已到期（待消费）</div>
-        <div class="art-mono text-2xl font-semibold text-danger mt-1.5">{{
+        <div class="lab-value" :class="status.readyCount ? 'text-danger' : 'text-g-900'">{{
           status.readyCount
         }}</div>
       </div>
       <div class="lab-ribbon-cell">
         <div class="lab-ribbon-label">等待到期</div>
-        <div class="art-mono text-2xl font-semibold text-warning mt-1.5">
+        <div class="lab-value text-warning">
           {{ status.pendingCount }}
         </div>
       </div>
@@ -144,7 +149,7 @@
       <!-- 右侧后端调用参考 -->
       <div class="lab-col">
         <div class="mb-4">
-          <h3 class="text-sm font-semibold text-g-900">后端 C# 调用参考</h3>
+          <h3 class="lab-block-title">后端 C# 调用参考</h3>
           <p class="text-xs text-g-500 mt-1"
             >ZRANGEBYSCORE + ZREM 封装在单次 Lua 脚本中，多节点并发安全</p
           >
@@ -191,7 +196,6 @@ foreach (var msg in messages)
 </template>
 
 <script setup lang="ts">
-  import { ref, onMounted, onUnmounted } from 'vue'
   import { ElMessage } from 'element-plus'
   import {
     fetchDelayEnqueue,
@@ -200,14 +204,16 @@ foreach (var msg in messages)
     fetchDelayQueuePreview
   } from '@/api/demo'
 
+  import LabStage from '../modules/lab-stage.vue'
+  import { useDelayStage, type DelayMessage } from './modules/useDelayStage'
+  import { usePagePolling } from '@/hooks/core/usePagePolling'
+
   defineOptions({ name: 'DelayQueue' })
 
   const messageInput = ref('')
   const delaySeconds = ref(10)
   const sending = ref(false)
   const batchSending = ref(false)
-  const statusLoading = ref(false)
-  const previewLoading = ref(false)
 
   const status = ref({
     totalCount: 0,
@@ -215,9 +221,9 @@ foreach (var msg in messages)
     pendingCount: 0,
     nextFireAtUtc: null as string | null
   })
-  const previewList = ref<any[]>([])
-
-  let refreshTimer: number | null = null
+  const previewList = shallowRef<DelayMessage[]>([])
+  const stageRef = ref<InstanceType<typeof LabStage>>()
+  const { at, ticks, next } = useDelayStage(previewList, (value) => stageRef.value?.pulse(value))
 
   const formatTime = (utcStr: string) => {
     if (!utcStr) return '-'
@@ -226,24 +232,18 @@ foreach (var msg in messages)
   }
 
   const refreshStatus = async () => {
-    statusLoading.value = true
     try {
       status.value = await fetchDelayQueueStatus()
     } catch {
       // 全局拦截器已处理
-    } finally {
-      statusLoading.value = false
     }
   }
 
   const refreshPreview = async () => {
-    previewLoading.value = true
     try {
       previewList.value = await fetchDelayQueuePreview(30)
     } catch {
       // 全局拦截器已处理
-    } finally {
-      previewLoading.value = false
     }
   }
 
@@ -308,23 +308,19 @@ foreach (var msg in messages)
     }
   }
 
-  onMounted(() => {
-    void refreshAll()
-    refreshTimer = window.setInterval(() => void refreshAll(), 2000)
-  })
-
-  onUnmounted(() => {
-    if (refreshTimer) clearInterval(refreshTimer)
-  })
+  usePagePolling(refreshAll, 2000)
 </script>
 
 <style lang="scss" scoped>
-  .obs-lab-page {
-    width: 100%;
+  @use '../modules/lab';
 
-    :deep(.el-button + .el-button) {
-      margin-left: 0;
-    }
+  // 消息内容可能很长，读数区只占右侧一角
+  .delay-next {
+    display: block;
+    max-width: 22em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .lab-preview-table {
@@ -333,136 +329,12 @@ foreach (var msg in messages)
     --el-table-header-bg-color: transparent;
   }
 
-  .lab-ribbon {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-top: 1px solid var(--art-card-border);
-    border-bottom: 1px solid var(--art-card-border);
-  }
-
-  .lab-ribbon-cell {
-    padding: 18px 32px;
-    border-right: 1px solid var(--art-card-border);
-
-    &:last-child {
-      border-right: none;
-    }
-  }
-
-  .lab-ribbon-label {
-    font-size: 13px;
-    color: var(--art-gray-500);
-  }
-
-  .lab-split {
-    display: grid;
-    grid-template-columns: 1.35fr 1fr;
-  }
-
-  .lab-col {
-    padding: 24px 32px 36px;
-  }
-
-  .lab-col-left {
-    border-right: 1px solid var(--art-card-border);
-  }
-
-  .lab-block {
-    padding-bottom: 20px;
-    margin-bottom: 20px;
-    border-bottom: 1px solid var(--art-card-border);
-
-    &.lab-block-last {
-      padding-bottom: 0;
-      margin-bottom: 0;
-      border-bottom: none;
-    }
-  }
-
-  .lab-block-head {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .lab-tag {
-    padding: 2px 6px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--theme-color);
-    background: var(--art-el-active-color);
-    border-radius: 4px;
-  }
-
-  .lab-block-title {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 620;
-    color: var(--art-gray-900);
-  }
-
   .lab-empty {
     padding: 28px 16px;
     font-size: 14px;
     color: var(--art-gray-500);
     text-align: center;
     background: var(--art-surface-subtle);
-    border: 1px dashed var(--default-border-dashed);
     border-radius: 8px;
-  }
-
-  .lab-code {
-    padding: 12px 14px;
-    margin: 0;
-    overflow-x: auto;
-    font-size: 13px;
-    line-height: 1.6;
-    color: var(--art-gray-800);
-    background: var(--art-surface-subtle);
-    border: 1px solid var(--art-card-border);
-    border-radius: 8px;
-  }
-
-  .lab-spec-list {
-    display: flex;
-    flex-direction: column;
-    border-top: 1px solid var(--art-card-border);
-  }
-
-  .lab-spec-item {
-    display: flex;
-    gap: 12px;
-    align-items: baseline;
-    padding: 10px 0;
-    font-size: 14px;
-    color: var(--art-gray-600);
-    border-bottom: 1px solid var(--art-card-border);
-  }
-
-  @media (width <= 1040px) {
-    .lab-ribbon {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .lab-split {
-      grid-template-columns: 1fr;
-    }
-
-    .lab-col-left {
-      border-right: none;
-      border-bottom: 1px solid var(--art-card-border);
-    }
-  }
-
-  @media (width <= 640px) {
-    .lab-ribbon {
-      grid-template-columns: 1fr;
-    }
-
-    .lab-ribbon-cell,
-    .lab-col {
-      padding-right: 16px;
-      padding-left: 16px;
-    }
   }
 </style>

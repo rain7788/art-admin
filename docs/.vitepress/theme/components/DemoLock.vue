@@ -3,6 +3,8 @@
 import { computed, reactive, ref } from 'vue'
 import type { HomeLocaleContent } from '../data/homeContent'
 import { useFrame } from '../composables/useInView'
+import type { SkyPoint, SkyScene } from '../utils/starfield'
+import HomeSky from './HomeSky.vue'
 
 const props = defineProps<{ content: HomeLocaleContent['infra']['lock'] }>()
 
@@ -21,7 +23,6 @@ const state = reactive({
   /** 宕机实例，-1 为没有 */
   down: -1,
   recover: 0,
-  renewed: 0,
 })
 const lines = ref<Array<{ id: number; text: string }>>([])
 let seq = 0
@@ -52,10 +53,32 @@ const crash = () => {
   log('crash', state.down)
 }
 
+/** 画面展示最近几秒 */
+const SPAN = 9
+const STEP = 0.05
+let samples: Array<{ level: number; heat: number }> = []
+let elapsed = 0
+const record = (real: number) => {
+  elapsed += real
+  while (elapsed >= STEP) {
+    elapsed -= STEP
+    samples.push({
+      level: 0.05 + (Math.max(0, state.ttl) / TIMEOUT) * 0.72,
+      heat: crashed.value ? 1 : 0.2 + (state.holder / 2) * 0.32,
+    })
+  }
+  if (samples.length > SPAN / STEP + 2) samples = samples.slice(-SPAN / STEP - 2)
+}
+// 横轴是时间，最右侧为现在；颜色区分实例，宕机后转为暖色
+const at = (x: number): SkyPoint => {
+  const sample = samples[samples.length - 1 - Math.round(((1 - x) * SPAN) / STEP)]
+  return sample ? sample : { level: 0.05, heat: 0.2 }
+}
+
 useFrame(rootRef, (real) => {
+  record(real)
   const dt = real * SPEED
   state.ttl -= dt
-  state.renewed = Math.max(0, state.renewed - real)
   if (crashed.value) {
     if (state.ttl > 0) return
     log('expire')
@@ -74,10 +97,11 @@ useFrame(rootRef, (real) => {
   if (state.renew <= 0) {
     state.renew += TIMEOUT / 3
     state.ttl = TIMEOUT
-    state.renewed = 0.5
     log('renew', state.holder)
   }
 })
+
+const scene: SkyScene = { at, rate: 24, speed: 0.3, nebula: 0, origin: [0.6, 0.1], fade: 24 }
 </script>
 
 <template>
@@ -94,10 +118,10 @@ useFrame(rootRef, (real) => {
         }}</em>
       </li>
     </ul>
-    <div class="ttl" :class="{ 'is-down': crashed, 'is-renewed': state.renewed > 0 }">
+    <div class="scope"><HomeSky :scene="scene" :count="300" /></div>
+    <div class="ttl">
       <code>lock:order:1001</code>
       <output>{{ Math.max(0, state.ttl).toFixed(1) }} s</output>
-      <div class="bar"><i :style="{ transform: `scaleX(${Math.max(0, state.ttl / TIMEOUT)})` }" /></div>
     </div>
     <ul class="lines">
       <li v-for="line in lines" :key="line.id">{{ line.text }}</li>
@@ -122,10 +146,7 @@ useFrame(rootRef, (real) => {
   font-size: 1rem;
   line-height: 1.6;
   color: var(--lp-text-3);
-  border-top: 2px solid var(--lp-line);
-  transition:
-    color 0.3s ease,
-    border-color 0.3s ease;
+  transition: color 0.3s ease;
 }
 
 .pods em {
@@ -136,15 +157,10 @@ useFrame(rootRef, (real) => {
 
 .pods .is-on {
   color: var(--lp-text-1);
-  border-color: var(--lp-accent);
 }
 
 .pods .is-on em {
   color: var(--lp-accent);
-}
-
-.pods .is-down {
-  border-color: var(--lp-danger);
 }
 
 .pods .is-down em {
@@ -156,7 +172,7 @@ useFrame(rootRef, (real) => {
   grid-template-columns: 1fr auto;
   gap: 0.75rem;
   align-items: baseline;
-  margin-top: 1rem;
+  padding: 0.875rem 0 0;
 }
 
 .ttl code {
@@ -166,33 +182,17 @@ useFrame(rootRef, (real) => {
 }
 
 .ttl output {
-  font-size: 1.75rem;
+  font-size: 2rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
   color: var(--lp-text-1);
 }
 
-.bar {
-  grid-column: 1 / -1;
-  height: 0.5rem;
-  background: var(--lp-tint);
-}
-
-.bar i {
-  display: block;
-  height: 100%;
-  background: var(--lp-accent);
-  transform-origin: 0 50%;
-}
-
-.is-renewed .bar i {
-  background: var(--lp-spark);
-  box-shadow: 0 0 1.5rem var(--lp-accent);
-}
-
-.is-down .bar i {
-  background: var(--lp-danger);
+.scope {
+  position: relative;
+  height: 12rem;
+  margin-top: 0.5rem;
 }
 
 .lines {

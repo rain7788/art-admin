@@ -19,9 +19,13 @@
   import { toggleTransition } from './utils/ui/animation'
   import { checkStorageCompatibility } from './utils/storage'
   import { initializeTheme } from './hooks/core/useTheme'
+  import { useMotion } from './hooks/core/useMotion'
 
   const userStore = useUserStore()
   const { language } = storeToRefs(userStore)
+
+  // 动效调度全站共用一份，随应用常驻
+  useMotion()
 
   const locales = {
     zh: zh,

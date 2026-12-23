@@ -1,77 +1,85 @@
-<!-- 贯穿首页的星空：滚动越快星轨越长，只有露出星空的区段可见时才渲染 -->
+<!-- 星空画布：首屏以外的等浏览器空闲时逐个创建；只在视口内播放，页面隐藏时停下；减弱动态效果或没有图形加速时只画一帧 -->
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { Starfield } from '../utils/starfield'
+import { useData } from 'vitepress'
+import { useInView } from '../composables/useInView'
+import { whenIdle } from '../utils/idle'
+import { isSoftwareRendering, Starfield, type SkyPulse, type SkyScene } from '../utils/starfield'
 
-const props = defineProps<{ day: boolean; boost: boolean }>()
+const props = withDefaults(defineProps<{ scene: SkyScene; count?: number }>(), { count: 2600 })
 
-const CRUISE = 0.5
 const canvasRef = ref<HTMLCanvasElement>()
+const inView = useInView(canvasRef)
+const { isDark } = useData()
 let field: Starfield | undefined
-let observer: IntersectionObserver | undefined
-let settle: ReturnType<typeof setTimeout> | undefined
-let lastY = 0
-let lastTime = 0
-const visible = new Set<Element>()
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+let observer: ResizeObserver | undefined
+let still = false
+let disposed = false
 
-const cruise = () => field?.setSpeed(props.boost ? 6 : CRUISE)
-const sync = () => {
-  if (visible.size && !document.hidden && !reduced()) field?.start()
-  else field?.stop()
+const draw = () => {
+  if (!field || field.running) return
+  field.setScene(props.scene, still)
+  field.render(0)
 }
-const resize = () => field?.resize()
-const onPointer = (e: PointerEvent) =>
-  field?.setPointer((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)
 
-const onScroll = () => {
-  const now = performance.now()
-  const velocity = Math.abs(scrollY - lastY) / Math.max(8, now - lastTime)
-  lastY = scrollY
-  lastTime = now
-  if (!visible.size) return
-  field?.setSpeed(CRUISE + Math.min(9, velocity * 2.4))
-  clearTimeout(settle)
-  settle = setTimeout(cruise, 110)
+const onPointer = ({ clientX, clientY }: PointerEvent) =>
+  field?.point((clientX / innerWidth) * 2 - 1, 1 - (clientY / innerHeight) * 2)
+
+const create = () => {
+  if (field || disposed) return
+  try {
+    field = new Starfield(canvasRef.value!, innerWidth < 768 ? Math.round(props.count / 2) : props.count)
+  } catch (error) {
+    console.warn('[HomeSky] 已降级为纯色背景', error)
+    disposed = true
+    return
+  }
+  field.setTheme(!isDark.value)
+  // 负担过重时隔一次刷新画一帧，并降低像素密度
+  field.onSlow = () => {
+    field!.stride = 2
+    field!.maxDpr = 1
+    field!.resize()
+  }
+  field.setScene(props.scene)
+  observer = new ResizeObserver(() => {
+    field?.resize()
+    if (still) draw()
+  })
+  observer.observe(canvasRef.value!)
+  addEventListener('pointermove', onPointer, { passive: true })
 }
 
 onMounted(() => {
-  try {
-    field = new Starfield(canvasRef.value!, {
-      count: innerWidth < 768 ? 900 : 2200,
-      speed: CRUISE,
-      nebula: 1,
-      origin: [0, 0.02],
-      day: props.day,
-    })
-  } catch (error) {
-    console.warn('[HomeSky] 已降级为静态背景', error)
-    return
-  }
-  // 从页面顶部进入时带一段减速入场
-  if (scrollY < 80 && !reduced()) field.jump(15)
-  lastY = scrollY
-  observer = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries)
-      isIntersecting ? visible.add(target) : visible.delete(target)
-    sync()
-  })
-  document.querySelectorAll('[data-sky]').forEach((el) => observer!.observe(el))
-  addEventListener('resize', resize)
-  addEventListener('scroll', onScroll, { passive: true })
-  addEventListener('pointermove', onPointer, { passive: true })
-  document.addEventListener('visibilitychange', sync)
+  still = matchMedia('(prefers-reduced-motion: reduce)').matches || isSoftwareRendering()
+  if (canvasRef.value!.getBoundingClientRect().top < innerHeight) create()
+  else whenIdle(create)
 })
-watch(() => props.boost, cruise)
+watch(inView, (visible) => {
+  if (visible) create()
+  if (visible && !still) field?.start()
+  else field?.stop()
+})
+watch(
+  isDark,
+  (dark) => {
+    field?.setTheme(!dark)
+    field?.render(0)
+  },
+  { flush: 'post' },
+)
+watch(
+  () => props.scene,
+  (scene) => (still ? draw() : field?.setScene(scene)),
+)
 onBeforeUnmount(() => {
-  clearTimeout(settle)
+  disposed = true
   observer?.disconnect()
-  removeEventListener('resize', resize)
-  removeEventListener('scroll', onScroll)
   removeEventListener('pointermove', onPointer)
-  document.removeEventListener('visibilitychange', sync)
   field?.destroy()
 })
+
+defineExpose({ pulse: (pulse: SkyPulse) => field?.running && field.pulse(pulse) })
 </script>
 
 <template>
@@ -80,16 +88,12 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .sky {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 0;
+  display: block;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  background: linear-gradient(0deg, #f4fbfa, #dbf4f6);
-}
-
-.dark .sky {
-  background: radial-gradient(circle at 50% 50%, #0d3a36, #03080a 75%);
+  background: var(--lp-ground);
 }
 </style>

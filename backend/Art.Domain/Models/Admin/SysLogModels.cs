@@ -159,4 +159,20 @@ public class SysLogListItem
     public string? Response { get; set; }
 }
 
+/// <summary>
+/// 每小时请求量
+/// </summary>
+public class SysLogTrendItem
+{
+    /// <summary>
+    /// 小时（0-23）
+    /// </summary>
+    public int Hour { get; set; }
+
+    /// <summary>
+    /// 请求数
+    /// </summary>
+    public int Count { get; set; }
+}
+
 #endregion

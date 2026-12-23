@@ -30,9 +30,6 @@ const id = computed(() =>
       BigInt(seq.value)
     : 0n,
 )
-const bits = computed(() => id.value.toString(2).padStart(64, '0').split(''))
-const group = (i: number) =>
-  i >= 64 - SEQ_BITS ? 'seq' : i >= 64 - SEQ_BITS - WORKER_BITS ? 'worker' : 'time'
 const clock = computed(() => {
   if (!time.value) return ''
   const d = new Date(time.value)
@@ -44,9 +41,7 @@ const clock = computed(() => {
 <template>
   <div>
     <output>{{ time ? id.toString() : '\u00a0' }}</output>
-    <div class="bits" aria-hidden="true">
-      <i v-for="(bit, i) in bits" :key="i" :class="[group(i), { 'is-one': bit === '1' }]" />
-    </div>
+    <div class="parts" aria-hidden="true"><i class="time" /><i class="worker" /><i class="seq" /></div>
     <dl>
       <div class="time">
         <dt>{{ content.time }}</dt>
@@ -76,22 +71,17 @@ output {
   color: var(--lp-text-1);
 }
 
-.bits {
+/* 三段的宽度按实际位数，时间段占绝大部分 */
+.parts {
   display: grid;
-  grid-template-columns: repeat(32, 1fr);
-  gap: 2px;
-  margin: 0.75rem 0;
+  grid-template-columns: 48fr 6fr 10fr;
+  gap: 3px;
+  margin: 1rem 0;
 }
 
-.bits i {
-  height: 0.875rem;
+.parts i {
+  height: 0.5rem;
   background: currentcolor;
-  opacity: 0.16;
-  transition: opacity 0.25s ease;
-}
-
-.bits .is-one {
-  opacity: 1;
 }
 
 .time {

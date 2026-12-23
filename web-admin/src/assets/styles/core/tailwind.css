@@ -47,34 +47,18 @@
   --default-border-dashed: rgba(16, 23, 24, 0.16);
 
   /* Surfaces — Nordic Mineral Light */
-  --art-shell-bg: #eef7f6;
+  --art-shell-bg: #e9f4f1;
   --art-surface-subtle: #eaf4f2;
   --art-surface-elev: #ffffff;
-  --art-glass-bg: rgba(255, 255, 255, 0.62);
+  --art-glass-bg: rgb(244 250 248 / 96%);
   --art-table-row-hover: #e7f4f1;
-  --art-ambient-glow:
-    radial-gradient(900px 340px at 78% -60px, rgb(96 165 250 / 24%), transparent 72%),
-    radial-gradient(980px 360px at 30% -80px, rgb(45 212 191 / 26%), transparent 72%),
-    radial-gradient(620px 260px at 100% 0, rgb(167 139 250 / 14%), transparent 70%);
-  /* 整窗晨光：侧栏与内容区顶部共用同一片背景 */
-  --art-backdrop:
-    radial-gradient(46% 62% at 10% -12%, rgb(45 212 191 / 30%), transparent 72%),
-    radial-gradient(52% 58% at 58% -14%, rgb(96 165 250 / 26%), transparent 74%),
-    radial-gradient(44% 64% at 104% -4%, rgb(167 139 250 / 28%), transparent 72%),
-    radial-gradient(34% 52% at -4% 72%, rgb(96 165 250 / 24%), transparent 74%),
-    radial-gradient(48% 40% at 22% 108%, rgb(45 212 191 / 24%), transparent 74%),
-    radial-gradient(44% 60% at 104% 104%, rgb(96 165 250 / 30%), transparent 72%), #eff8f7;
-  /* 内容区底部的余光，让留白处不显得死白 */
-  --art-canvas-glow:
-    radial-gradient(56% 64% at 104% 106%, rgb(96 165 250 / 17%), transparent 72%),
-    radial-gradient(46% 50% at 46% 112%, rgb(45 212 191 / 13%), transparent 74%);
   --art-window-shadow: none;
   --art-popover-shadow:
     0 12px 36px rgba(16, 23, 24, 0.1), 0 2px 8px rgba(16, 23, 24, 0.05);
 
   --art-full-height: calc(100vh - 70px);
   --art-header-height: 3.375rem;
-  --default-bg-color: #f3f9f8;
+  --default-bg-color: #f4faf8;
   --default-box-color: #ffffff;
 
   /* Hover & Active Colors */
@@ -86,7 +70,7 @@
 /* ==================== Dark Mode Variables (Nordic Emerald Slate · 松林青石) ==================== */
 .dark {
   /* Base Colors */
-  --art-color: #121819;
+  --art-color: #081413;
   --art-primary: #2dd4bf;
   --art-secondary: #14b8a6;
   --art-success: #4fdcc4;
@@ -101,13 +85,13 @@
   --art-primary-btn-fg: #06201d;
 
   /* Gray Scale — Nordic Emerald Slate (护眼冷峻青石阶梯) */
-  --art-gray-100: #161e20;
-  --art-gray-200: #1d272a;
-  --art-gray-300: #273438;
-  --art-gray-400: #3a4b50;
-  --art-gray-500: #829793;
-  --art-gray-600: #98aba8;
-  --art-gray-700: #bccbc9;
+  --art-gray-100: #0d1b1a;
+  --art-gray-200: #132422;
+  --art-gray-300: #1d3330;
+  --art-gray-400: #35504c;
+  --art-gray-500: #7f9b95;
+  --art-gray-600: #98b2ac;
+  --art-gray-700: #bdd0cb;
   --art-gray-800: #dce6e5;
   --art-gray-900: #eaf1f0;
 
@@ -117,30 +101,16 @@
   --default-border-dashed: rgba(210, 240, 235, 0.17);
 
   /* Surfaces — Full-Bleed Nordic Emerald Slate */
-  --art-shell-bg: #121819;
-  --art-surface-subtle: #1d272a;
-  --art-surface-elev: #232f32;
-  --art-glass-bg: rgba(23, 31, 33, 0.78);
-  --art-table-row-hover: #1c2629;
-  --art-ambient-glow: radial-gradient(
-    880px 300px at 36% 0px,
-    rgba(45, 212, 191, 0.105),
-    transparent 72%
-  );
-  /* 整窗深空 */
-  --art-backdrop:
-    radial-gradient(46% 62% at 8% -8%, rgb(22 128 115 / 48%), transparent 72%),
-    radial-gradient(52% 58% at 62% -16%, rgb(28 66 140 / 46%), transparent 74%),
-    radial-gradient(44% 64% at 104% -4%, rgb(70 52 150 / 38%), transparent 72%),
-    radial-gradient(34% 52% at -4% 72%, rgb(28 66 140 / 36%), transparent 74%),
-    radial-gradient(48% 40% at 22% 108%, rgb(22 128 115 / 40%), transparent 74%),
-    radial-gradient(44% 60% at 104% 104%, rgb(22 128 115 / 36%), transparent 72%), #050d0f;
-  --art-canvas-glow: none;
+  --art-shell-bg: #050d0d;
+  --art-surface-subtle: #112220;
+  --art-surface-elev: #112220;
+  --art-glass-bg: rgb(8 20 19 / 96%);
+  --art-table-row-hover: #0f201e;
   --art-window-shadow: none;
   --art-popover-shadow: 0 20px 56px rgba(4, 10, 11, 0.55);
 
-  --default-bg-color: #171f21;
-  --default-box-color: #171f21;
+  --default-bg-color: #081413;
+  --default-box-color: #0e1d1b;
 
   /* Hover & Active Colors */
   --art-hover-color: rgba(210, 240, 235, 0.048);
@@ -289,25 +259,37 @@
     display: flex;
     flex-wrap: wrap;
     gap: 14px;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    padding: 20px 32px 14px;
+    /* 与顶栏合计为光幕高度，见 ArtPageLight */
+    height: calc(176px - var(--art-header-height));
+    padding: 16px 32px 0;
+    margin-bottom: 20px;
     flex-shrink: 0;
   }
 
   .obs-list-title {
     margin: 0;
-    font-size: 26px;
-    font-weight: 660;
+    font-size: 38px;
+    font-weight: 620;
     line-height: 1.2;
     color: var(--art-gray-900);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.03em;
   }
 
   .obs-list-sub {
-    margin: 5px 0 0;
-    font-size: 14px;
+    max-width: 34em;
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
     color: var(--art-gray-600);
+    text-wrap: balance;
+  }
+
+  /* 标题区的次要按钮落在光上，用实色底保证清晰 */
+  .obs-list-head .obs-icon-refresh,
+  .obs-list-head .el-button:not(.el-button--primary) {
+    background: var(--art-glass-bg) !important;
   }
 
   /* 筛选栏（ArtFilterBar） */
@@ -468,6 +450,16 @@
     .obs-list-page > .obs-list-head {
       flex-wrap: nowrap;
       align-items: flex-start;
+      height: 104px;
+      padding-top: 18px;
+
+      .obs-list-sub {
+        display: none;
+      }
+
+      .obs-list-title {
+        font-size: 30px;
+      }
 
       > div:first-child {
         flex: 1;
