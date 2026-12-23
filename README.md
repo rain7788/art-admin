@@ -1,381 +1,172 @@
+<div align="center">
+
+<img src="docs/public/logo.svg" width="76" alt="">
+
 # Art Admin
 
-基于 Vue 3（深度定制的 Obsidian Precision 精密极客工作台）与 .NET 10 + **Minimal API** 后端，采用清洁架构设计，提供完整的权限管理、用户认证、多端 API 路由与前端发版无感更新能力。
+**为 AI 协作而生的全栈后台框架**
 
-## 🌟 特性
+.NET 10 与 Vue 3 写成的后台底座。权限、日志、队列和分布式锁都已就绪，<br>人和 AI 照着同一套约定写代码。
 
-- **清洁架构** - 四层分离设计（Api / Core / Domain / Infra）
-- **自动依赖注入** - 通过 `[Service]` 特性自动注册服务
-- **自动路由注册** - 基于接口的路由自动发现与注册
-- **多端 API 支持** - 管理端、应用端、公共端三套独立 API，可以随意扩展
-- **雪花 ID** - 支持 Redis 分布式 WorkerId 分配
-- **Token 认证** - 引用令牌鉴权，支持多端独立认证
-- **RBAC 权限** - 用户-角色-权限-菜单完整权限体系
-- **MySQL + Redis** - 数据持久化与缓存支持
-- **Serilog 日志** - 按日分表写入 MySQL
+[在线演示](https://admin.aftbay.com) &nbsp;·&nbsp; [官网](https://aftbay.com/zh/) &nbsp;·&nbsp; [文档](https://aftbay.com/zh/guide/introduction) &nbsp;·&nbsp; [快速开始](#快速开始) &nbsp;·&nbsp; [English Docs](https://aftbay.com/en/guide/introduction)
 
-## 🌐 在线演示
+<br>
 
-| 项目 | 地址 |
+<a href="https://admin.aftbay.com"><img src=".github/images/overview.webp" alt="总览页：请求趋势、健康状态和最近请求"></a>
+
+<sub>演示账号 <code>admin</code> / <code>123456</code>，只读。截图均为示例数据。</sub>
+
+</div>
+
+<br>
+
+## 界面
+
+默认深色，可以切换亮色或跟随系统。背景里的星空实时绘制，页面切到后台或长时间没有操作时会自动停下，不白耗电。
+
+<table>
+  <tr>
+    <td width="50%"><img src=".github/images/login.webp" alt="登录页：动态星空背景"></td>
+    <td width="50%"><img src=".github/images/distributed-lock.webp" alt="分布式锁实验页：锁的剩余时间曲线"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>登录</b><br><sub>星空就是背景，没有多余的装饰</sub></td>
+    <td align="center"><b>分布式锁</b><br><sub>曲线是锁的剩余时间，抢锁和排队都看得见</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src=".github/images/delay-queue.webp" alt="延迟队列实验页：每个波峰是一条等待到期的消息"></td>
+    <td width="50%"><img src=".github/images/message-queue.webp" alt="消息队列实验页：曲线长度表示待消费的消息数"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>延迟队列</b><br><sub>每个波峰是一条消息，走到最左端就到期</sub></td>
+    <td align="center"><b>消息队列</b><br><sub>一次推送 100 条，看后台逐条取走</sub></td>
+  </tr>
+</table>
+
+锁和队列的实验页连着真实的后端接口，在演示站上可以直接动手试。
+
+## 已经写好的部分
+
+| 能力 | 说明 |
 | --- | --- |
-| 项目主页 | [https://www.aftbay.com](https://www.aftbay.com) |
-| 管理后台 | [https://admin.aftbay.com](https://admin.aftbay.com) |
+| [登录与令牌](https://aftbay.com/zh/backend/authentication) | 引用令牌，可随时撤销；管理端和应用端互相隔离；连续输错密码会锁定 |
+| [角色权限](https://aftbay.com/zh/frontend/permission) | 用户、角色、菜单、按钮四级，后端接口和前端按钮用同一套权限编码 |
+| [系统日志](https://aftbay.com/zh/backend/logging) | 按天分表写入 MySQL，密码等敏感内容自动脱敏，30 天前的自动清理 |
+| [分布式锁](https://aftbay.com/zh/backend/distributed-lock) | 可以立即返回，也可以排队等待并自动续期 |
+| [消息队列](https://aftbay.com/zh/backend/message-queue) · [延迟队列](https://aftbay.com/zh/backend/delay-queue) | 直接用 Redis，不需要另外部署消息中间件 |
+| [任务调度](https://aftbay.com/zh/backend/task-scheduler) | 限定执行时段，多个实例同时在线也只跑一次，关闭时等任务收尾 |
+| [多租户](https://aftbay.com/zh/backend/multi-tenancy) | 实体实现一个接口，过滤和填充自动完成 |
+| [雪花 ID](https://aftbay.com/zh/backend/snowflake-id) | WorkerId 由 Redis 自动分配，前端不会丢精度 |
+| [表格与筛选](https://aftbay.com/zh/frontend/use-table) | 分页、搜索、刷新和列设置由一个 Hook 管理 |
 
-> 演示账号：`admin` / `123456`
->
-> 演示环境已开启 **Demo 模式**，所有修改操作（新增、编辑、删除、修改密码等）会被拦截，不会实际写入数据库。
->
-> 🎨 **前端架构说明**：管理端基于 Vue 3 + TypeScript + Element Plus + TailwindCSS 4 打造 **松林青石（Nordic Emerald Slate）** 全幅无框发丝线工作台，内置真实遥测总览指挥舱、Code-First 三层静态分组导航、自适应收起的筛选栏、权限右侧抽屉及发版无感热更新。
+## 为什么适合和 AI 一起写
 
-### Demo 模式
+仓库里有四份 `AGENTS.md`，按目录生效，写明用哪个基类、参考哪段实现、改完跑什么验证。AI 助手读完就能照着写，不用每次重新解释项目。
 
-项目内置了演示模式开关，适用于部署公开 Demo 站点。开启后，用户可以正常浏览和登录，但所有写操作会返回 `403 演示环境，不允许修改数据` 提示。
-
-演示模式**默认关闭**。部署演示站时通过环境变量显式开启：`Settings__DemoMode=true`（`deploy/apps/20-art-api.yaml` 即如此），也可以在对应环境的 `appsettings.{Environment}.json` 中设置：
-
-```json
-{
-  "Settings": {
-    "DemoMode": true
-  }
-}
-```
-
-> 💡 **完全删除演示模式**：如果不需要演示模式功能，可以删除 `backend/Art.Infra/Framework/Middlewares/DemoModeMiddleware.cs` 文件，并在 `backend/Art.Api/Program.cs` 中删除 `app.UseMiddleware<DemoModeMiddleware>();` 这一行。
-
-## 📁 项目结构
-
-```
-backend/
-├── Art.Api/              # API 层 - 路由定义、中间件配置
-│   ├── Routes/           # 路由定义（Admin/App/Common）
-│   ├── Hosting/          # 启动配置
-│   └── Program.cs        # 应用入口
-│
-├── Art.Core/             # 核心业务层 - 业务逻辑实现
-│   ├── Services/         # 业务服务
-│   │   ├── Admin/        # 管理端服务
-│   │   └── App/          # 应用端服务
-│   └── Workers/          # 后台任务
-│
-├── Art.Domain/           # 领域层 - 实体、枚举、常量
-│   ├── Entities/         # 数据实体
-│   ├── Enums/            # 枚举定义
-│   ├── Constants/        # 常量定义
-│   ├── Models/           # 数据模型
-│   └── Exceptions/       # 异常定义
-│
-└── Art.Infra/            # 基础设施层 - 数据访问、缓存、工具
-    ├── Data/             # EF Core DbContext
-    ├── Cache/            # Redis 封装
-    ├── Common/           # 通用工具（密码、雪花ID等）
-    ├── Framework/        # 框架核心
-    │   ├── Routes/       # 路由扩展
-    │   ├── Middlewares/  # 中间件
-    │   └── Jobs/         # 任务调度
-    ├── Logging/          # 日志扩展
-    └── MultiTenancy/     # 多租户支持
-```
-
-## 🛠️ 技术栈
-
-| 技术                             | 版本   | 说明         |
-| -------------------------------- | ------ | ------------ |
-| .NET                             | 10.0   | 运行时框架   |
-| ASP.NET Core                     | 10.0   | Web 框架     |
-| Entity Framework Core            | 9.0    | ORM          |
-| Pomelo.EntityFrameworkCore.MySql | 9.0    | MySQL 驱动   |
-| FreeRedis                        | 1.5.5  | Redis 客户端 |
-| Serilog                          | 4.3.0  | 结构化日志   |
-| Yitter.IdGenerator               | 1.0.14 | 雪花 ID 生成 |
-| Flurl.Http                       | 4.0.2  | HTTP 客户端  |
-
-## 🚀 快速开始
-
-### 环境要求
-
-- .NET 10 SDK
-- MySQL 8.0+
-- Redis 6.0+（必需：会话缓存、登录失败计数、分布式锁、任务调度、雪花 WorkerId 分配）
-
-### 配置
-
-编辑 `backend/Art.Api/appsettings.json`:
-
-```json
-{
-  "ConnectionStrings": {
-    "DefaultConnection": "Server=localhost;port=3306;Database=sea;User=root;Password=yourpassword;max pool size=100;",
-    "Redis": "localhost,password=yourpassword,defaultDatabase=10"
-  },
-  "Settings": {
-    "DemoMode": false
-  }
-}
-```
-
-### 数据库初始化
-
-```bash
-# 进入数据库目录，执行 SQL 脚本
-cd database
-# 按顺序执行 schemas/ 和 migrations/ 目录下的 SQL 文件
-# 可选：执行 seeds/ 目录下的初始数据
-```
-
-### 运行
-
-```bash
-cd backend/Art.Api
-dotnet run
-```
-
-接口运行在 `http://localhost:5055`
-
-### Docker 部署
-
-#### 后端
-
-```bash
-cd backend
-
-# 构建镜像
-docker build -t art-api .
-
-# 运行（默认生产环境，读取 appsettings.Production.json）
-docker run -d -p 5000:8080 art-api
-
-# 切换到开发环境（读取 appsettings.Development.json）
-docker run -d -p 5000:8080 -e ASPNETCORE_ENVIRONMENT=Development art-api
-```
-
-> 💡 **配置建议**：不同环境的数据库、Redis 等配置请在对应的 `appsettings.{Environment}.json` 中维护，通过 `ASPNETCORE_ENVIRONMENT` 环境变量切换，而非在命令行传递连接字符串。
-
-#### 前端
-
-```bash
-cd web-admin
-
-# 构建镜像
-docker build -t art-admin .
-
-# 运行（通过环境变量指定 API 地址）
-docker run -d -p 80:80 -e VITE_API_URL="https://api.example.com" art-admin
-```
-
-| 环境变量                 | 说明          | 示例                         |
-| ------------------------ | ------------- | ---------------------------- |
-| `ASPNETCORE_ENVIRONMENT` | 后端运行环境  | `Production` / `Development` |
-| `VITE_API_URL`           | 前端 API 地址 | `https://api.example.com`    |
-
-## 📖 核心功能
-
-### 自动依赖注入
-
-使用 `[Service]` 特性标记服务类，自动注册到 DI 容器：
+代码本身也没有藏起来的约定。加一个接口只需要两段，都会自动注册：
 
 ```csharp
-[Service(ServiceLifetime.Scoped)]
-public class UserService
-{
-    // 自动注入到 DI 容器
-}
-```
-
-### 路由定义
-
-实现 `IAdminRouterBase`、`IAppRouterBase` 或 `ICommonRouterBase` 接口，路由自动注册：
-
-```csharp
-public class UserRouter : IAdminRouterBase
+// Art.Api：路由只负责映射和权限，最终地址是 /admin/system/role/list
+public class SysRoleRouter : IAdminRouterBase
 {
     public void AddRoutes(RouteGroupBuilder group)
     {
-        group.MapGet("/users", GetUsers);
-        group.MapPost("/users", CreateUser);
+        var roleGroup = group.MapGroup("system/role");
+
+        roleGroup.MapPost("list", async (RoleListRequest request, SysRoleService service) =>
+            await service.GetRoleListAsync(request))
+            .RequireMenu(PermissionCodes.RolePage);
     }
 }
-```
 
-### API 分组
-
-- `/admin/*` - 管理端 API（需要平台端 Token）
-- `/app/*` - 应用端 API（需要客户端 Token）
-- `/common/*` - 公共 API（无需鉴权）
-
-### 雪花 ID
-
-```csharp
-// 生成雪花 ID
-var id = SnowflakeIdGenerator.NextId();
-```
-
-支持 Redis 自动分配 WorkerId，适合集群部署。
-
-### 后台任务
-
-框架内置了功能完善的后台任务调度器，支持两种任务类型：
-
-#### 1. 定时任务（Recurring Task）
-
-适用于周期性执行的任务，如日志清理、数据统计等。
-
-```csharp
-// 在 TaskConfiguration.cs 中配置
-public void ConfigureTasks(ITaskScheduler taskScheduler)
+// Art.Core：业务写在 Service，标上 [Service] 就能注入
+[Service(ServiceLifetime.Scoped)]
+public class SysRoleService
 {
-    taskScheduler.AddRecurringTask(
-        _dailyWorker.ClearLogs,              // 任务方法
-        TimeSpan.FromMinutes(21),            // 检查间隔
-        allowedHours: [2, 3],                // 仅在 2-3 点执行
-        preventDuplicateInterval: TimeSpan.FromHours(12),  // 12小时内不重复
-        useDistributedLock: true);           // 集群防重
-}
-```
-
-#### 2. 长任务（Long Running Task）
-
-适用于需要持续运行的任务，如实时数据处理、WebSocket 推送等。
-
-```csharp
-taskScheduler.AddLongRunningTask(
-    _worker.ProcessMessages,             // 任务方法
-    TimeSpan.FromSeconds(1),             // 本轮结束或抢锁失败后的冷却间隔
-    processingInterval: TimeSpan.FromMilliseconds(100),  // 每 100ms 处理一批
-    runDuration: TimeSpan.FromMinutes(1) // 单次运行窗口，结束后释放锁并进入冷却间隔
-);
-```
-
-#### 核心特性
-
-- **分布式锁** - 基于 Redis 的分布式锁；运行期 Redis 故障时跳过当前轮次并在下个周期重试
-- **优雅退出** - 应用关闭时通知 Worker 协作式取消，并在 Host 停止期限内等待任务退出
-- **时段控制** - 支持限制任务在特定时段执行（如凌晨维护窗口）
-- **防重保护** - 支持配置任务在指定时间内不重复执行
-- **自动恢复** - 任务失败会记录日志并在下个周期自动重试
-
-#### 实现 Worker
-
-```csharp
-[TaskWorker]
-public class DailyWorker
-{
-    public async Task ClearLogs(CancellationToken cancel)
+    public async Task<RoleListResponse> GetRoleListAsync(RoleListRequest request)
     {
-        try
-        {
-            // 业务逻辑
-            await Task.Delay(TimeSpan.FromSeconds(5), cancel);
-        }
-        catch (OperationCanceledException)
-        {
-            // 优雅退出时会触发此异常
-        }
+        // 查询、分页、返回
     }
 }
 ```
 
-**最佳实践：**
+把 `IAdminRouterBase` 换成 `IAppRouterBase` 或 `ICommonRouterBase`，接口就分到应用端 `/app/*` 或公共端 `/common/*`。
 
-- Worker 必须标记 `[TaskWorker]`，保持无状态和线程安全
-- Worker 只能注入 Singleton 服务；短生命周期资源通过 `IDbContextFactory` 等工厂创建
-- 任务方法中关键业务操作要使用 `CancellationToken`，支持优雅中断
-- 避免在 Worker 中注入 `RequestContext`（无用户上下文）
+## 快速开始
 
-### 优雅退出
+需要 .NET 10 SDK、Node.js 20+、pnpm 10+、MySQL 8.0+ 和 Redis 6.0+。
 
-框架实现了完善的优雅退出机制，确保应用关闭时不丢失正在处理的任务：
+**1. 建库**
 
-#### 工作原理
-
-```csharp
-public async Task StopAsync(CancellationToken cancellationToken)
-{
-    _cts.Cancel();  // 发送取消信号
-
-    // 等待所有任务完成，最长等待时间由 Host 的停止 Token 控制
-    var allTasks = Task.WhenAll(_runningTasks);
-    await allTasks.WaitAsync(cancellationToken);
-}
+```bash
+git clone https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture.git
+cd dotnet10-vue3-admin-clean-architecture
+mysql -u root -p -e "CREATE DATABASE art DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -u root -p art < database/schemas/01_core_tables.sql
+mysql -u root -p art < database/seeds/01_sys_user.sql
 ```
 
-#### 执行流程
+全新安装只需要这两个脚本。`database/migrations/` 用来[升级已有数据库](https://aftbay.com/zh/database/migration)。
 
-1. **接收停止信号** - Docker 发送 `SIGTERM` 或用户 `Ctrl+C`
-2. **取消任务循环** - 通知所有后台任务停止等待下一轮
-3. **等待任务完成** - Worker 在安全边界响应取消，调度器在 Host 停止期限内等待
-4. **释放资源** - 关闭 Redis 连接、刷新日志缓冲区
+**2. 启动后端**
 
-```csharp
-// Program.cs 中的资源清理
-app.Lifetime.ApplicationStopped.Register(() =>
-{
-    Redis.Dispose();      // 关闭 Redis 连接
-    Log.CloseAndFlush();  // 刷新日志到数据库
-});
+先在 `backend/Art.Api/appsettings.json` 里填好 MySQL 和 Redis 的连接，再运行：
+
+```bash
+cd backend/Art.Api
+ASPNETCORE_ENVIRONMENT=Development dotnet run
 ```
 
-#### 任务中的优雅退出
+**3. 启动管理端**
 
-```csharp
-public async Task ProcessData(CancellationToken cancel)
-{
-    while (!cancel.IsCancellationRequested)  // 检查取消信号
-    {
-        try
-        {
-            // 处理数据
-            await Task.Delay(TimeSpan.FromSeconds(5), cancel);
-        }
-        catch (OperationCanceledException)
-        {
-            _logger.LogWarning("任务被取消，正在清理...");
-            // 清理资源、保存状态
-            return;
-        }
-    }
-}
+```bash
+cd web-admin
+pnpm install
+pnpm dev
 ```
 
-**Docker 部署建议：**
+打开 `http://localhost:5173`，用 `admin` / `123456` 登录。后端在 `http://localhost:5055`。正式使用前请先修改初始密码。
 
-- Docker 的 `stop_grace_period` 应不小于应用配置的 Host 停止期限
-- 如果任务需要更长的清理时间，在 `docker-compose.yml` 中增加 `stop_grace_period`：
-  ```yaml
-  services:
-    api:
-      stop_grace_period: 30s # 给任务 30 秒完成时间
-  ```
+## 项目结构
 
-## 🎨 前端
+```text
+├── backend/
+│   ├── Art.Api/        路由、中间件和启动配置
+│   ├── Art.Core/       业务服务和后台任务
+│   ├── Art.Domain/     实体、枚举和业务异常，不依赖其他层
+│   └── Art.Infra/      数据库、Redis、日志和任务调度
+├── web-admin/          Vue 3 管理端
+├── database/           表结构、初始数据和升级脚本
+├── docs/               中英文文档站
+└── deploy/             K3s 清单和发布脚本
+```
 
-管理端位于 `web-admin/`，采用 **Vue 3 + TypeScript + Vite 7 + Element Plus + TailwindCSS 4 + Pinia** 构建，已剔除所有静态演示页与重型无用依赖，聚焦真实后台业务与分布式基础设施实验室。
+| | 技术栈 |
+| --- | --- |
+| 后端 | .NET 10 Minimal API · EF Core 9 · MySQL 8 · FreeRedis · Serilog |
+| 管理端 | Vue 3.5 · TypeScript · Element Plus · Tailwind CSS 4 · Vite 7 · Pinia 3 |
 
-📚 前端文档：[https://www.aftbay.com/zh/frontend/introduction](https://www.aftbay.com/zh/frontend/introduction)
+它是模块化单体，没有一上来就拆微服务，原因写在[这里](https://aftbay.com/zh/guide/why-not-microservices)。
 
-## 🤔 为什么不用微服务？
+## 部署
 
-Art Admin 采用**模块化单体架构**，而非微服务，原因如下：
+```bash
+docker build -t art-api backend
+docker run -d -p 5055:80 \
+  -e ConnectionStrings__DefaultConnection="server=...;database=art;user=...;password=..." \
+  -e ConnectionStrings__Redis="redis:6379" \
+  art-api
 
-1. **快速开发优先** - 本框架的设计目标是快速构建应用，在业务爆发前，单体架构能显著降低开发和运维复杂度
-2. **多端鉴权已内置** - 已支持管理端、应用端、公共端三套独立 API 和认证体系，满足绝大多数业务场景
-3. **清洁架构易拆分** - 四层分离设计使得未来拆分微服务成本极低，只需按 Domain 边界拆分即可
-4. **避免过早优化** - 在业务验证阶段，微服务的网络延迟、分布式事务、运维成本等问题往往得不偿失
+docker build -t art-web-admin web-admin
+docker run -d -p 8080:80 -e VITE_API_URL="https://api.example.com" art-web-admin
+```
 
-**如果业务确实需要微服务**，建议：
+更多内容见 [Docker](https://aftbay.com/zh/deployment/docker)、[Kubernetes](https://aftbay.com/zh/deployment/kubernetes) 和[手动发布](https://aftbay.com/zh/deployment/ci-cd)。要搭公开演示站，设置 `Settings__DemoMode=true` 就会[拦截写操作](https://aftbay.com/zh/guide/introduction#demo-模式)，实验页除外。
 
-- 按 `Art.Core/Services` 下的模块边界拆分
-- 每个服务独立部署，共享 `Domain` 和 `Infra` 层
-- 引入 API Gateway 统一入口
+## 参与
 
-## 📝 License
+欢迎提交 [Issue](https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture/issues) 和 Pull Request。改代码前先看对应目录的 `AGENTS.md`，里面有写法约定和需要跑的验证。
 
-MIT License
+## 许可
 
-## 🤝 贡献
-
-欢迎提交 Issue 和 Pull Request！
-
----
-
-> 如有问题或建议，请提交 Issue 或联系作者。
+[MIT](https://opensource.org/licenses/MIT)，可以免费商用。
