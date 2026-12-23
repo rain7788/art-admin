@@ -20,13 +20,13 @@
 }
 
 .lab-ribbon-label {
-  font-size: 15px;
+  font-size: 14px;
   color: var(--art-gray-600);
 }
 
 .lab-value {
   margin-top: 6px;
-  font-size: 32px;
+  font-size: 26px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
@@ -36,7 +36,7 @@
   small {
     margin: 0 14px 0 5px;
     white-space: nowrap;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 400;
     color: var(--art-gray-600);
     letter-spacing: 0;
@@ -90,14 +90,14 @@
 
 .lab-block-title {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 620;
   color: var(--art-gray-900);
 }
 
 .lab-block-desc {
   margin: 0 0 14px;
-  font-size: 15px;
+  font-size: 14px;
   color: var(--art-gray-600);
 }
 

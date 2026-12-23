@@ -14,7 +14,7 @@
   defineOptions({ name: 'ArtPageLight' })
 
   /** 列表页标题区的总高度，与样式 .obs-list-head 对应（设计稿像素） */
-  const LIST_HEIGHT = 176
+  const LIST_HEIGHT = 156
   const LIST_HEIGHT_NARROW = 104
   const COUNT = 1500
   /** 进入系统时承接登录页的加速，切换页面时只轻轻推一下 */

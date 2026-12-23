@@ -69,7 +69,7 @@ Art Admin 采用 **Code-First 后端路由与权限声明**——内置菜单、
 
 ## 界面缩放与样式单位
 
-根字号随视口在 16px～22px 之间变化（定义在 `src/assets/styles/core/app.scss`），大屏下文字、控件和间距等比放大。编写样式时：
+根字号随视口在 16px～19px 之间变化（定义在 `src/assets/styles/core/app.scss`），大屏下文字、控件和间距等比小幅放大。编写样式时：
 
 - **`<style>` 与 `.scss` / `.css` 中直接写 `px`**：构建时由 `vite.config.ts` 中的 `pxToRem` 按 `16px = 1rem` 转换，Element Plus 样式同样生效；`1px` 及以下保留为发丝线，媒体查询条件不转换。
 - **行内样式和组件属性写 `rem`**：这些值不经过 PostCSS，例如 `<ElDialog width="28.125rem">`、`style="width: 16.25rem"`。

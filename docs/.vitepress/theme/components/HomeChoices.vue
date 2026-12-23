@@ -33,7 +33,7 @@ defineProps<{ content: HomeLocaleContent['choices'] }>()
 }
 
 .choices dt {
-  font-size: clamp(1.5rem, 2.5vw, 2.75rem);
+  font-size: clamp(1.375rem, 1.6vw, 1.875rem);
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -0.025em;

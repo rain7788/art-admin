@@ -64,7 +64,7 @@ Art Admin uses a **Code-First menu & permission registry** — built-in routes, 
 
 ## UI Scaling and Style Units
 
-The root font size ranges from 16px to 22px depending on the viewport (defined in `src/assets/styles/core/app.scss`), so text, controls, and spacing scale together on large screens. When writing styles:
+The root font size ranges from 16px to 19px depending on the viewport (defined in `src/assets/styles/core/app.scss`), so text, controls, and spacing scale up together, slightly, on large screens. When writing styles:
 
 - **Write plain `px` in `<style>`, `.scss`, and `.css`**: `pxToRem` in `vite.config.ts` converts it at build time using `16px = 1rem`, including Element Plus styles. Values of `1px` or less stay as hairlines, and media query conditions are not converted.
 - **Write `rem` in inline styles and component props**: these values do not go through PostCSS, for example `<ElDialog width="28.125rem">` or `style="width: 16.25rem"`.

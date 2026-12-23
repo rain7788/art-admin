@@ -8,7 +8,7 @@
 
       <div class="login-form">
         <div class="login-brand">
-          <ArtLogo :size="Math.round(40 * uiScale)" />
+          <ArtLogo :size="Math.round(36 * uiScale)" />
           <span>{{ AppConfig.systemInfo.name }}</span>
         </div>
         <h1>{{ $t('login.title') }}</h1>
@@ -54,8 +54,8 @@
               <ArtDragVerify
                 ref="dragVerify"
                 v-model:value="isPassing"
-                :height="Math.round(52 * uiScale)"
-                :textSize="`${15 * uiScale}px`"
+                :height="Math.round(48 * uiScale)"
+                :textSize="`${14 * uiScale}px`"
                 radius="12px"
                 :text="$t('login.sliderText')"
                 textColor="var(--art-gray-700)"
@@ -269,11 +269,11 @@
 
   .login-form {
     width: 100%;
-    max-width: 420px;
+    max-width: 380px;
 
     h1 {
-      margin: 0 0 40px;
-      font-size: 46px;
+      margin: 0 0 32px;
+      font-size: 36px;
       font-weight: 620;
       line-height: 1.2;
       color: var(--art-gray-900);
@@ -285,8 +285,8 @@
     display: flex;
     gap: 13px;
     align-items: center;
-    margin-bottom: 30px;
-    font-size: 19px;
+    margin-bottom: 24px;
+    font-size: 17px;
     font-weight: 620;
     color: var(--art-gray-900);
     letter-spacing: -0.01em;
@@ -340,7 +340,7 @@
 
     :deep(.el-input__inner) {
       height: 50px;
-      font-size: 19px;
+      font-size: 17px;
       color: var(--art-gray-900);
 
       // 浏览器自动填充时保持底色一致
@@ -365,8 +365,8 @@
   }
 
   .login-submit-btn {
-    height: 56px !important;
-    font-size: 18px !important;
+    height: 50px !important;
+    font-size: 16px !important;
     font-weight: 620 !important;
     border-radius: 12px !important;
   }
@@ -399,7 +399,7 @@
 
       h1 {
         margin-bottom: 24px;
-        font-size: 32px;
+        font-size: 30px;
       }
 
       :deep(.el-form-item) {

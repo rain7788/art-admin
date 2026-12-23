@@ -9,7 +9,7 @@ import HomeSky from './HomeSky.vue'
 defineProps<{ content: HomeLocaleContent }>()
 
 const boost = ref(false)
-const scene = computed<SkyScene>(() => ({ speed: boost.value ? 5 : 0.6, origin: [0.5, 0.36], fadeTop: 220 }))
+const scene = computed<SkyScene>(() => ({ speed: boost.value ? 5 : 0.6, origin: [0.5, 0.5], fadeTop: 220 }))
 </script>
 
 <template>
@@ -26,9 +26,11 @@ const scene = computed<SkyScene>(() => ({ speed: boost.value ? 5 : 0.6, origin: 
 <style scoped>
 .final {
   position: relative;
-  height: min(100svh, 68rem);
-  min-height: 42rem;
-  margin-top: clamp(4.5rem, 9vw, 9.5rem);
+  display: grid;
+  align-items: center;
+  height: min(82svh, 50rem);
+  min-height: 34rem;
+  margin-top: clamp(4.5rem, 7.5vw, 8.5rem);
 }
 
 .final-copy {
@@ -41,16 +43,16 @@ const scene = computed<SkyScene>(() => ({ speed: boost.value ? 5 : 0.6, origin: 
 }
 
 .final h2 {
-  font-size: clamp(3.25rem, 9vw, 10.5rem);
+  font-size: clamp(2.75rem, 5vw, 6rem);
   font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.045em;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
   color: var(--lp-text-1);
 }
 
 .final p {
-  margin: 1.25rem 0 2.25rem;
-  font-size: 1.25rem;
+  margin: 1rem 0 2rem;
+  font-size: 1.1875rem;
   line-height: 1.7;
   color: var(--lp-text-2);
 }

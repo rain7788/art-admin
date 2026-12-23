@@ -103,7 +103,7 @@ article > h3 {
 }
 
 .large article > h3 {
-  font-size: clamp(1.5rem, 1.9vw, 2.125rem);
+  font-size: clamp(1.375rem, 1.5vw, 1.75rem);
   letter-spacing: -0.02em;
 }
 

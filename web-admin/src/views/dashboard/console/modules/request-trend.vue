@@ -159,7 +159,7 @@
   .mark {
     position: absolute;
     padding: 0 14px 12px;
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.3;
     color: var(--light-dim);
     white-space: nowrap;
@@ -167,7 +167,7 @@
 
     b {
       margin-right: 6px;
-      font-size: 22px;
+      font-size: 18px;
       font-weight: 620;
       font-variant-numeric: tabular-nums;
       color: var(--light-ink);
@@ -175,7 +175,7 @@
     }
 
     &.is-active b {
-      font-size: 28px;
+      font-size: 22px;
     }
   }
 
@@ -184,7 +184,7 @@
     position: absolute;
     right: 32px;
     bottom: 64%;
-    font-size: 14px;
+    font-size: 13px;
     font-variant-numeric: tabular-nums;
     color: var(--light-dim);
     white-space: nowrap;
@@ -196,7 +196,7 @@
 
     // 峰值就在右侧时让到它的标注上方
     &.is-lifted {
-      bottom: calc(60% + 38px);
+      bottom: calc(60% + 32px);
     }
   }
 

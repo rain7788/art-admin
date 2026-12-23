@@ -32,7 +32,7 @@
   const stageRef = ref<HTMLElement>()
   const { height: measured } = useElementSize(stageRef, undefined, { box: 'border-box' })
   // 页面被缓存时高度为 0，保留上次的值
-  const height = ref(400)
+  const height = ref(380)
   watch(measured, (value) => value && (height.value = value))
 
   const { pulse } = useSky(() => ({
@@ -54,28 +54,28 @@
 <style lang="scss" scoped>
   .lab-stage {
     position: relative;
-    height: 420px;
-    padding: calc(var(--art-header-height) + 26px) 32px 0;
+    height: 380px;
+    padding: calc(var(--art-header-height) + 16px) 32px 0;
     margin-top: calc(var(--art-header-height) * -1);
     margin-bottom: 38px;
 
     header {
-      max-width: 560px;
+      max-width: 760px;
     }
 
     h1 {
       margin: 0;
-      font-size: 44px;
+      font-size: 30px;
       font-weight: 620;
-      line-height: 1.18;
+      line-height: 1.2;
       color: var(--art-gray-900);
-      letter-spacing: -0.035em;
+      letter-spacing: -0.03em;
     }
 
     p {
-      margin: 12px 0 0;
-      font-size: 16px;
-      line-height: 1.65;
+      margin: 6px 0 0;
+      font-size: 14px;
+      line-height: 1.5;
       color: var(--art-gray-600);
       text-wrap: pretty;
     }
@@ -83,13 +83,13 @@
 
   .lab-figure {
     position: absolute;
-    top: calc(var(--art-header-height) + 20px);
+    top: calc(var(--art-header-height) + 14px);
     right: 32px;
     text-align: right;
 
     :slotted(b) {
       display: block;
-      font-size: 60px;
+      font-size: 42px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
       line-height: 1.1;
@@ -98,7 +98,7 @@
     }
 
     :slotted(span) {
-      font-size: 15px;
+      font-size: 14px;
       color: var(--art-gray-600);
     }
   }
@@ -127,7 +127,7 @@
       margin-top: 0;
 
       h1 {
-        font-size: 30px;
+        font-size: 26px;
       }
     }
 
@@ -138,7 +138,7 @@
       text-align: left;
 
       :slotted(b) {
-        font-size: 44px;
+        font-size: 36px;
       }
     }
 

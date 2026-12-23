@@ -116,21 +116,24 @@ const select = (id: typeof active.value) => {
 .hero-copy {
   position: relative;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   height: calc(var(--wall) - var(--vp-nav-height) - 9rem);
-  padding: clamp(1.5rem, 6vh, 5rem) var(--lp-inset) 0;
+  padding: 0 var(--lp-inset);
 }
 
 .hero h1 {
-  font-size: clamp(2.5rem, 7.4vw, 10rem);
+  font-size: clamp(2.5rem, 5vw, 6rem);
   font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.045em;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
   color: var(--lp-text-1);
 }
 
 .lp-en .hero h1 {
-  font-size: clamp(2.375rem, 6.6vw, 9rem);
-  line-height: 1.03;
+  font-size: clamp(2.375rem, 4.5vw, 5.5rem);
+  line-height: 1.06;
 }
 
 .hero h1 span {
@@ -139,8 +142,8 @@ const select = (id: typeof active.value) => {
 
 .hero-lead {
   max-width: 34rem;
-  margin: 1.75rem 0 2.25rem;
-  font-size: 1.25rem;
+  margin: 1.5rem 0 2rem;
+  font-size: 1.1875rem;
   line-height: 1.75;
   color: var(--lp-text-2);
 }
@@ -223,7 +226,7 @@ const select = (id: typeof active.value) => {
 
 .tabs strong {
   display: block;
-  font-size: 1.1875rem;
+  font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.5;
   color: var(--lp-text-3);
@@ -277,7 +280,9 @@ const select = (id: typeof active.value) => {
   }
 
   .hero-copy {
+    justify-content: flex-start;
     height: calc(var(--wall) - var(--vp-nav-height) - 4rem);
+    padding-top: 2rem;
   }
 
   .hero-lead {

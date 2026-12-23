@@ -220,7 +220,7 @@
   // —— 实时请求 ——
   const { height: measuredHeight } = useElementSize(heroRef, undefined, { box: 'border-box' })
   // 页面被缓存时元素高度为 0，保留上次的值
-  const heroHeight = ref(480)
+  const heroHeight = ref(440)
   watch(measuredHeight, (value) => value && (heroHeight.value = value))
   /** 由请求量换算的曲线高度，数据返回前贴着底部 */
   const levels = shallowRef<number[]>([])
@@ -429,7 +429,7 @@
   const uiScale = useUiScale()
   const { height: viewportHeight } = useWindowSize()
   const rowCount = computed(() => {
-    const extra = Math.floor((viewportHeight.value / uiScale.value - 900) / 48)
+    const extra = Math.floor((viewportHeight.value / uiScale.value - 810) / 44)
     return Math.min(MAX_ROWS, Math.max(MIN_ROWS, MIN_ROWS + extra))
   })
 
@@ -489,7 +489,7 @@
     --light-dim: #a5bfba;
 
     position: relative;
-    height: 480px;
+    height: 440px;
     margin-top: calc(var(--art-header-height) * -1);
     margin-bottom: 38px;
     color: var(--light-ink);
@@ -509,21 +509,21 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    padding: calc(var(--art-header-height) + 26px) 32px 0;
+    padding: calc(var(--art-header-height) + 16px) 32px 0;
     pointer-events: none;
   }
 
   .obs-hero-title {
     margin: 0;
-    font-size: 52px;
+    font-size: 36px;
     font-weight: 620;
     line-height: 1.15;
     letter-spacing: -0.035em;
   }
 
   .obs-hero-sub {
-    margin: 12px 0 0;
-    font-size: 17px;
+    margin: 8px 0 0;
+    font-size: 15px;
     color: var(--light-dim);
     text-wrap: balance;
   }
@@ -538,8 +538,8 @@
     display: inline-flex;
     gap: 6px;
     align-items: center;
-    height: 40px;
-    padding: 0 18px;
+    height: 36px;
+    padding: 0 16px;
     font-size: 14px;
     font-weight: 550;
     color: var(--light-ink);
@@ -572,7 +572,7 @@
   .obs-kpi {
     display: flex;
     flex-direction: column;
-    padding: 22px 20px;
+    padding: 18px 20px;
     text-align: left;
     cursor: pointer;
     background: none;
@@ -586,13 +586,13 @@
   }
 
   .obs-kpi-label {
-    font-size: 15px;
+    font-size: 14px;
     color: var(--art-gray-600);
   }
 
   .obs-kpi-value {
-    margin: 8px 0;
-    font-size: 54px;
+    margin: 6px 0;
+    font-size: 36px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     line-height: 1.1;
@@ -601,7 +601,7 @@
   }
 
   .obs-kpi-foot {
-    font-size: 14px;
+    font-size: 13px;
     color: var(--art-gray-500);
   }
 
@@ -623,7 +623,7 @@
 
     h2 {
       margin: 0;
-      font-size: 19px;
+      font-size: 17px;
       font-weight: 620;
       color: var(--art-gray-900);
     }
@@ -644,7 +644,7 @@
   }
 
   .obs-muted {
-    font-size: 14px;
+    font-size: 13px;
     color: var(--art-gray-500);
   }
 
@@ -654,10 +654,10 @@
     grid-template-columns: 64px minmax(0, 1fr) 96px 76px 74px 78px;
     gap: 12px;
     align-items: center;
-    height: 48px;
+    height: 44px;
     padding: 0 12px;
     margin: 0 -12px;
-    font-size: 15px;
+    font-size: 14px;
     cursor: pointer;
     border-radius: 8px;
 
@@ -748,8 +748,8 @@
     display: flex;
     gap: 11px;
     align-items: center;
-    height: 50px;
-    font-size: 15px;
+    height: 46px;
+    font-size: 14px;
     border-bottom: 1px solid var(--art-card-border);
   }
 
@@ -786,9 +786,9 @@
       display: flex;
       gap: 9px;
       align-items: center;
-      height: 50px;
+      height: 46px;
       padding: 0 16px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 520;
       color: var(--art-gray-800);
       cursor: pointer;
@@ -832,7 +832,7 @@
     }
 
     .obs-hero-title {
-      font-size: 34px;
+      font-size: 30px;
     }
 
     .obs-kpi,
@@ -846,7 +846,7 @@
     }
 
     .obs-kpi-value {
-      font-size: 38px;
+      font-size: 32px;
     }
 
     .obs-request {

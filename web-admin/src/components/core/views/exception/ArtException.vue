@@ -70,7 +70,7 @@
   .art-exception-core {
     h1 {
       margin: 0 0 0 -0.04em;
-      font-size: clamp(120px, 19vw, 300px);
+      font-size: clamp(104px, 13vw, 220px);
       font-weight: 620;
       font-variant-numeric: tabular-nums;
       line-height: 0.95;
@@ -80,7 +80,7 @@
 
     p {
       margin: 22px 0 28px;
-      font-size: 21px;
+      font-size: 18px;
       color: var(--art-gray-800);
     }
   }

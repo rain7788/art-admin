@@ -1,7 +1,5 @@
 /* 首页（.lp）共用样式：色值与管理端保持一致 */
 .lp {
-  --lp-width: 88rem;
-  --lp-gutter: clamp(1.25rem, 5vw, 6rem);
   /* 通栏元素里的文字与居中版心左对齐 */
   --lp-inset: max(var(--lp-gutter), calc((100vw - var(--lp-width)) / 2));
   --lp-ground: #edf8f6;
@@ -65,22 +63,25 @@
 
 /* 大屏同步放大字号，主题自带样式以 px 为单位，不受影响 */
 html:has(.lp) {
-  font-size: clamp(16px, calc(10.4px + 0.39vw), 21px);
+  --lp-width: 88rem;
+  --lp-gutter: clamp(1.25rem, 5vw, 6rem);
+
+  font-size: clamp(16px, calc(13.6px + 0.167vw), 18px);
 }
 
 .lp-section {
   box-sizing: content-box;
   max-width: var(--lp-width);
-  padding: clamp(4.5rem, 9vw, 9.5rem) var(--lp-gutter) 0;
+  padding: clamp(4.5rem, 7.5vw, 8.5rem) var(--lp-gutter) 0;
   margin: 0 auto;
 }
 
 .lp-section h2 {
   max-width: 24em;
-  font-size: clamp(2.25rem, 4.6vw, 5.5rem);
+  font-size: clamp(2rem, 2.9vw, 3.25rem);
   font-weight: 600;
-  line-height: 1.18;
-  letter-spacing: -0.04em;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
   color: var(--lp-text-1);
   text-wrap: balance;
   /* 中文只在标点和空格处换行 */
@@ -95,18 +96,18 @@ html:has(.lp) {
 
 .lp-lead {
   max-width: 44rem;
-  margin: 1.25rem 0 0;
-  font-size: 1.125rem;
-  line-height: 1.8;
+  margin: 1rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.75;
   color: var(--lp-text-2);
 }
 
 .lp-btn {
   display: inline-flex;
   align-items: center;
-  height: 3.25rem;
-  padding: 0 1.75rem;
-  font-size: 1.0625rem;
+  height: 3rem;
+  padding: 0 1.5rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--lp-text-1);
   background: color-mix(in srgb, var(--lp-ground) 78%, transparent);
@@ -221,6 +222,19 @@ html:has(.lp) {
 
 /* 首页没有大纲，不需要窄屏的目录条 */
 html:has(.lp) .VPLocalNav {
+  display: none;
+}
+
+/* 导航与正文左右对齐 */
+html:has(.lp) .VPNavBar.VPNavBar .wrapper {
+  padding: 0 var(--lp-gutter);
+}
+
+html:has(.lp) .VPNavBar.VPNavBar .container {
+  max-width: var(--lp-width);
+}
+
+html:has(.lp) .VPNavBar .divider {
   display: none;
 }
 

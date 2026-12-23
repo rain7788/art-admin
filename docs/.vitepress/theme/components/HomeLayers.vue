@@ -119,7 +119,7 @@ li + li {
 }
 
 h3 {
-  font-size: clamp(1.625rem, 2.5vw, 3rem);
+  font-size: clamp(1.5rem, 1.7vw, 2rem);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.03em;

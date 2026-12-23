@@ -262,7 +262,7 @@
     align-items: flex-start;
     justify-content: space-between;
     /* 与顶栏合计为光幕高度，见 ArtPageLight */
-    height: calc(176px - var(--art-header-height));
+    height: calc(156px - var(--art-header-height));
     padding: 16px 32px 0;
     margin-bottom: 20px;
     flex-shrink: 0;
@@ -270,7 +270,7 @@
 
   .obs-list-title {
     margin: 0;
-    font-size: 38px;
+    font-size: 30px;
     font-weight: 620;
     line-height: 1.2;
     color: var(--art-gray-900);
@@ -278,9 +278,9 @@
   }
 
   .obs-list-sub {
-    max-width: 34em;
-    margin: 8px 0 0;
-    font-size: 15px;
+    max-width: 48em;
+    margin: 6px 0 0;
+    font-size: 14px;
     line-height: 1.5;
     color: var(--art-gray-600);
     text-wrap: balance;
@@ -458,7 +458,7 @@
       }
 
       .obs-list-title {
-        font-size: 30px;
+        font-size: 26px;
       }
 
       > div:first-child {
