@@ -92,6 +92,16 @@ spec:
               value: 10.42.0.0/16
 ```
 
+### HTTP 跳转 HTTPS
+
+`30-ingress.yaml` 里的 Traefik `Middleware`（`redirect-https`）把 HTTP 请求永久跳转到 HTTPS，三个 Ingress 都通过注解引用它。新增 Ingress 时加上同一行注解：
+
+```yaml
+    traefik.ingress.kubernetes.io/router.middlewares: apps-redirect-https@kubernetescrd
+```
+
+`deploy.sh` 只更新镜像。改动 Ingress 后需要单独执行 `kubectl apply -f deploy/apps/30-ingress.yaml`。
+
 ## 创建 Secret
 
 ```bash

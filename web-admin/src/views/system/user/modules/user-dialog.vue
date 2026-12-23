@@ -4,6 +4,8 @@
     :title="dialogType === 'add' ? '新增用户' : '编辑用户'"
     width="31.25rem"
     align-center
+    :close-on-click-modal="false"
+    :close-on-press-escape="false"
     @close="handleClose"
   >
     <ElForm ref="formRef" :model="formData" :rules="rules" label-width="5rem">

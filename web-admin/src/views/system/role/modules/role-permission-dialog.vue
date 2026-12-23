@@ -4,8 +4,8 @@
     v-model="visible"
     direction="rtl"
     size="min(460px, 100%)"
-    :close-on-click-modal="true"
-    :close-on-press-escape="true"
+    :close-on-click-modal="false"
+    :close-on-press-escape="false"
     @closed="handleClosed"
   >
     <template #header>

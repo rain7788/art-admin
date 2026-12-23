@@ -6,6 +6,8 @@
     width="33.75rem"
     align-center
     class="menu-dialog"
+    :close-on-click-modal="false"
+    :close-on-press-escape="false"
     @update:model-value="handleCancel"
     @closed="handleClosed"
   >

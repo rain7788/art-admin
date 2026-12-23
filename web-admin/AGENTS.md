@@ -22,7 +22,7 @@
 
 - 分页、加载、搜索参数和刷新由 `useTable` 管理；不要在页面重复实现。搜索时更新 `searchParams`，重置使用 `resetSearchParams`；筛选表单从接口的 `SearchParams` 类型取字段，不用 `Record<string, any>`。
 - 表格列沿用 `columnsFactory`；操作按钮使用现有类型和图标，并通过 `v-auth` 或 `useAuth` 校验权限；单行短值列（时间、IP、编码、耗时等）明确宽度并加 `whitespace-nowrap` / `showOverflowTooltip`。
-- 表单统一使用 `ElForm` 配合 `ElDialog` / `ElDrawer`，覆盖初始化、校验、提交中、成功关闭、失败恢复和关闭后重置；异步状态在 `finally` 中可靠恢复。
+- 表单统一使用 `ElForm` 配合 `ElDialog` / `ElDrawer`，覆盖初始化、校验、提交中、成功关闭、失败恢复和关闭后重置；关闭 `close-on-click-modal` 和 `close-on-press-escape`，避免误点或输入法按 Esc 丢失内容；异步状态在 `finally` 中可靠恢复。
 - 固定枚举放 `src/enums/`；后端枚举使用 `getEnumOptions()` / `getEnumLabel()`，不重复缓存或映射。
 
 ## API 与契约

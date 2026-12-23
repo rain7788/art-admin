@@ -1,3 +1,14 @@
+# HTTP 请求永久跳转到 HTTPS，由下方各 Ingress 通过注解引用（命名空间-名称@kubernetescrd）
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: redirect-https
+  namespace: apps
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
+---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -5,6 +16,7 @@ metadata:
   namespace: apps
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.middlewares: apps-redirect-https@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:
@@ -30,6 +42,7 @@ metadata:
   namespace: apps
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.middlewares: apps-redirect-https@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:
@@ -55,6 +68,7 @@ metadata:
   namespace: apps
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.middlewares: apps-redirect-https@kubernetescrd
 spec:
   ingressClassName: traefik
   tls:

@@ -83,6 +83,16 @@ The service only trusts `X-Forwarded-For` from networks in `Settings:TrustedProx
               value: 10.42.0.0/16
 ```
 
+### HTTP to HTTPS Redirect
+
+The Traefik `Middleware` (`redirect-https`) in `30-ingress.yaml` permanently redirects HTTP requests to HTTPS. All three Ingresses reference it through an annotation. Add the same line to any new Ingress:
+
+```yaml
+    traefik.ingress.kubernetes.io/router.middlewares: apps-redirect-https@kubernetescrd
+```
+
+`deploy.sh` only updates images. After changing an Ingress, run `kubectl apply -f deploy/apps/30-ingress.yaml` separately.
+
 ## Deploy Steps
 
 ```bash

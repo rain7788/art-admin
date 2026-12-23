@@ -1,6 +1,6 @@
 <template>
   <ElDialog v-model="visible" :title="dialogType === 'add' ? '新增角色' : '编辑角色'" width="31.25rem" align-center
-    @closed="handleClosed">
+    :close-on-click-modal="false" :close-on-press-escape="false" @closed="handleClosed">
     <ElForm ref="formRef" :model="form" :rules="rules" label-width="7.5rem">
       <ElFormItem label="角色名称" prop="name">
         <ElInput v-model="form.name" placeholder="请输入角色名称" />
