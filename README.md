@@ -4,69 +4,71 @@
 
 # Art Admin
 
-**让 AI 来写的全栈后台框架**
+**The full-stack admin framework for AI coding agents**
 
-用 .NET 10 和 Vue 3 写成，权限、日志、队列和分布式锁都已就绪。<br>AI 读完规则就能接着写，你负责提需求和验收。
+Written in .NET 10 and Vue 3, with permissions, logging, queues, and distributed locks ready to use.<br>Your AI agent reads the rules and keeps building. You set the requirements and review the results.
 
-[在线演示](https://admin.aftbay.com) &nbsp;·&nbsp; [官网](https://aftbay.com/zh/) &nbsp;·&nbsp; [文档](https://aftbay.com/zh/guide/introduction) &nbsp;·&nbsp; [快速开始](#快速开始) &nbsp;·&nbsp; [English Docs](https://aftbay.com/en/guide/introduction)
+English &nbsp;|&nbsp; [简体中文](README.zh-CN.md)
+
+[Live demo](https://admin.aftbay.com) &nbsp;·&nbsp; [Website](https://aftbay.com/en/) &nbsp;·&nbsp; [Docs](https://aftbay.com/en/guide/introduction) &nbsp;·&nbsp; [Quick start](#quick-start)
 
 <br>
 
-<a href="https://admin.aftbay.com"><img src=".github/images/overview.webp" alt="总览页：请求趋势、健康状态和最近请求"></a>
+<a href="https://admin.aftbay.com"><img src=".github/images/overview.webp" alt="Overview page with request trend, health status, and recent requests"></a>
 
-<sub>演示账号 <code>admin</code> / <code>123456</code>，只读。截图均为示例数据。</sub>
+<sub>Demo login <code>admin</code> / <code>123456</code>, read-only. The admin pages are currently in Chinese. Screenshots show sample data.</sub>
 
 </div>
 
 <br>
 
-## 界面
+## A look inside
 
-默认深色，可以切换亮色或跟随系统。背景里的星空实时绘制，页面切到后台或长时间没有操作时会自动停下，不白耗电。
+Dark by default, with a light theme and a follow-system option. The starfield is drawn in real time and stops when the page is in the background or has been idle for a while, so it doesn't waste power.
 
 <table>
   <tr>
-    <td width="50%"><img src=".github/images/login.webp" alt="登录页：动态星空背景"></td>
-    <td width="50%"><img src=".github/images/distributed-lock.webp" alt="分布式锁实验页：锁的剩余时间曲线"></td>
+    <td width="50%"><img src=".github/images/login.webp" alt="Sign-in page with a live starfield background"></td>
+    <td width="50%"><img src=".github/images/distributed-lock.webp" alt="Distributed lock lab with a curve of the remaining lock time"></td>
   </tr>
   <tr>
-    <td align="center"><b>登录</b><br><sub>星空就是背景，没有多余的装饰</sub></td>
-    <td align="center"><b>分布式锁</b><br><sub>曲线是锁的剩余时间，抢锁和排队都看得见</sub></td>
+    <td align="center"><b>Sign in</b><br><sub>Just the starfield, nothing extra</sub></td>
+    <td align="center"><b>Distributed lock</b><br><sub>The curve shows the time left on the lock</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src=".github/images/delay-queue.webp" alt="延迟队列实验页：每个波峰是一条等待到期的消息"></td>
-    <td width="50%"><img src=".github/images/message-queue.webp" alt="消息队列实验页：曲线长度表示待消费的消息数"></td>
+    <td width="50%"><img src=".github/images/delay-queue.webp" alt="Delay queue lab where each peak is a message waiting to come due"></td>
+    <td width="50%"><img src=".github/images/message-queue.webp" alt="Message queue lab where the curve length is the number of pending messages"></td>
   </tr>
   <tr>
-    <td align="center"><b>延迟队列</b><br><sub>每个波峰是一条消息，走到最左端就到期</sub></td>
-    <td align="center"><b>消息队列</b><br><sub>一次推送 100 条，看后台逐条取走</sub></td>
+    <td align="center"><b>Delay queue</b><br><sub>Each peak is a message, due when it reaches the left edge</sub></td>
+    <td align="center"><b>Message queue</b><br><sub>Push 100 messages and watch them drain</sub></td>
   </tr>
 </table>
 
-锁和队列的实验页连着真实的后端接口，在演示站上可以直接动手试。
+The lock and queue labs call the real backend, and you can try them on the demo site.
 
-## 已经写好的部分
+## What's already built
 
-| 能力 | 说明 |
+| Feature | Details |
 | --- | --- |
-| [登录与令牌](https://aftbay.com/zh/backend/authentication) | 引用令牌，可随时撤销；管理端和应用端互相隔离；连续输错密码会锁定 |
-| [角色权限](https://aftbay.com/zh/frontend/permission) | 用户、角色、菜单、按钮四级，后端接口和前端按钮用同一套权限编码 |
-| [系统日志](https://aftbay.com/zh/backend/logging) | 按天分表写入 MySQL，密码等敏感内容自动脱敏，30 天前的自动清理 |
-| [分布式锁](https://aftbay.com/zh/backend/distributed-lock) | 可以立即返回，也可以排队等待并自动续期 |
-| [消息队列](https://aftbay.com/zh/backend/message-queue) · [延迟队列](https://aftbay.com/zh/backend/delay-queue) | 直接用 Redis，不需要另外部署消息中间件 |
-| [任务调度](https://aftbay.com/zh/backend/task-scheduler) | 限定执行时段，多个实例同时在线也只跑一次，关闭时等任务收尾 |
-| [多租户](https://aftbay.com/zh/backend/multi-tenancy) | 实体实现一个接口，过滤和填充自动完成 |
-| [雪花 ID](https://aftbay.com/zh/backend/snowflake-id) | WorkerId 由 Redis 自动分配，前端不会丢精度 |
-| [表格与筛选](https://aftbay.com/zh/frontend/use-table) | 分页、搜索、刷新和列设置由一个 Hook 管理 |
+| [Sign-in and tokens](https://aftbay.com/en/backend/authentication) | Reference tokens you can revoke at any time, separate for admin and app clients, with lockout after repeated wrong passwords |
+| [Role permissions](https://aftbay.com/en/frontend/permission) | Users, roles, menus, and buttons. API endpoints and front-end buttons share the same permission codes |
+| [System logs](https://aftbay.com/en/backend/logging) | One MySQL table per day, with passwords and other sensitive values masked and logs older than 30 days removed |
+| [Distributed locks](https://aftbay.com/en/backend/distributed-lock) | Return at once, or wait in line with automatic renewal |
+| [Message queue](https://aftbay.com/en/backend/message-queue) · [Delay queue](https://aftbay.com/en/backend/delay-queue) | Built on Redis, with no message broker to deploy |
+| [Task scheduler](https://aftbay.com/en/backend/task-scheduler) | Runs in a set time window, once across all instances, and waits for running tasks on shutdown |
+| [Multi-tenancy](https://aftbay.com/en/backend/multi-tenancy) | Implement one interface on an entity, and filtering and tenant IDs are handled for you |
+| [Snowflake IDs](https://aftbay.com/en/backend/snowflake-id) | Redis assigns the WorkerId, and IDs keep full precision in the browser |
+| [Tables and filters](https://aftbay.com/en/frontend/use-table) | One hook handles paging, search, refresh, and column settings |
 
-## 为什么适合交给 AI 写
+## Why it works well with AI agents
 
-仓库里有四份 `AGENTS.md`，按目录生效，写明用哪个基类、参考哪段实现、改完跑什么验证。AI 助手读完就能照着写，不用每次重新解释项目。后台接口忘了声明访问规则，或者权限编码忘了登记，测试会直接不通过。
+Four `AGENTS.md` files apply by directory. They name the base class to use, the code to follow, and the checks to run after a change, so you don't have to explain the project every time. If an admin endpoint has no access rule, or a permission code isn't registered, the tests fail.
 
-代码本身也没有藏起来的约定。加一个接口只需要两段，都会自动注册：
+The code has no hidden conventions either. A new endpoint takes two pieces, and both are registered automatically:
 
 ```csharp
-// Art.Api：路由只负责映射和权限，最终地址是 /admin/system/role/list
+// Art.Api: the router only maps routes and permissions. Final path: /admin/system/role/list
 public class SysRoleRouter : IAdminRouterBase
 {
     public void AddRoutes(RouteGroupBuilder group)
@@ -79,24 +81,24 @@ public class SysRoleRouter : IAdminRouterBase
     }
 }
 
-// Art.Core：业务写在 Service，标上 [Service] 就能注入
+// Art.Core: business logic lives in services. [Service] makes the class injectable
 [Service(ServiceLifetime.Scoped)]
 public class SysRoleService
 {
     public async Task<RoleListResponse> GetRoleListAsync(RoleListRequest request)
     {
-        // 查询、分页、返回
+        // Query, page, return
     }
 }
 ```
 
-把 `IAdminRouterBase` 换成 `IAppRouterBase` 或 `ICommonRouterBase`，接口就分到应用端 `/app/*` 或公共端 `/common/*`。
+Implement `IAppRouterBase` or `ICommonRouterBase` instead of `IAdminRouterBase`, and the endpoint moves to `/app/*` for app clients or `/common/*` for public access.
 
-## 快速开始
+## Quick start
 
-需要 .NET 10 SDK、Node.js 20+、pnpm 10+、MySQL 8.0+ 和 Redis 6.0+。
+You need .NET 10 SDK, Node.js 20+, pnpm 10+, MySQL 8.0+, and Redis 6.0+.
 
-**1. 建库**
+**1. Create the database**
 
 ```bash
 git clone https://github.com/rain7788/art-admin.git
@@ -106,18 +108,20 @@ mysql -u root -p art < database/schemas/01_core_tables.sql
 mysql -u root -p art < database/seeds/01_sys_user.sql
 ```
 
-全新安装只需要这两个脚本。`database/migrations/` 用来[升级已有数据库](https://aftbay.com/zh/database/migration)。
+A fresh install needs only these two scripts. `database/migrations/` is for [upgrading an existing database](https://aftbay.com/en/database/migration).
 
-**2. 启动后端**
+**2. Start the backend**
 
-先在 `backend/Art.Api/appsettings.json` 里填好 MySQL 和 Redis 的连接，再运行：
+Set the MySQL and Redis connections in `backend/Art.Api/appsettings.json`, then run:
 
 ```bash
 cd backend/Art.Api
 ASPNETCORE_ENVIRONMENT=Development dotnet run
 ```
 
-**3. 启动管理端**
+**3. Start the admin**
+
+In another terminal, from the repository root:
 
 ```bash
 cd web-admin
@@ -125,30 +129,30 @@ pnpm install
 pnpm dev
 ```
 
-打开 `http://localhost:5173`，用 `admin` / `123456` 登录。后端在 `http://localhost:5055`。正式使用前请先修改初始密码。
+Open `http://localhost:5173` and sign in with `admin` / `123456`. The API runs at `http://localhost:5055`. Change the default password before real use.
 
-## 项目结构
+## Project structure
 
 ```text
 ├── backend/
-│   ├── Art.Api/        路由、中间件和启动配置
-│   ├── Art.Core/       业务服务和后台任务
-│   ├── Art.Domain/     实体、枚举和业务异常，不依赖其他层
-│   └── Art.Infra/      数据库、Redis、日志和任务调度
-├── web-admin/          Vue 3 管理端
-├── database/           表结构、初始数据和升级脚本
-├── docs/               中英文文档站
-└── deploy/             K3s 清单和发布脚本
+│   ├── Art.Api/        Routes, middleware setup, and startup
+│   ├── Art.Core/       Business services and background workers
+│   ├── Art.Domain/     Entities, enums, and exceptions, with no dependency on other layers
+│   └── Art.Infra/      Database, Redis, logging, and task scheduling
+├── web-admin/          Vue 3 admin
+├── database/           Schema, seed data, and upgrade scripts
+├── docs/               Website and docs in Chinese and English
+└── deploy/             K3s manifests and release script
 ```
 
-| | 技术栈 |
+| | Stack |
 | --- | --- |
-| 后端 | .NET 10 Minimal API · EF Core 9 · MySQL 8 · FreeRedis · Serilog |
-| 管理端 | Vue 3.5 · TypeScript · Element Plus · Tailwind CSS 4 · Vite 7 · Pinia 3 |
+| Backend | .NET 10 Minimal API · EF Core 9 · MySQL 8 · FreeRedis · Serilog |
+| Admin | Vue 3.5 · TypeScript · Element Plus · Tailwind CSS 4 · Vite 7 · Pinia 3 |
 
-它是模块化单体，没有一上来就拆微服务，原因写在[这里](https://aftbay.com/zh/guide/why-not-microservices)。
+It is a modular monolith by choice. Here is [why it doesn't start with microservices](https://aftbay.com/en/guide/why-not-microservices).
 
-## 部署
+## Deployment
 
 ```bash
 docker build -t art-api backend
@@ -161,12 +165,12 @@ docker build -t art-web-admin web-admin
 docker run -d -p 8080:80 -e VITE_API_URL="https://api.example.com" art-web-admin
 ```
 
-更多内容见 [Docker](https://aftbay.com/zh/deployment/docker)、[Kubernetes](https://aftbay.com/zh/deployment/kubernetes) 和[手动发布](https://aftbay.com/zh/deployment/ci-cd)。要搭公开演示站，设置 `Settings__DemoMode=true` 就会[拦截写操作](https://aftbay.com/zh/guide/introduction#demo-模式)，实验页除外。
+See [Docker](https://aftbay.com/en/deployment/docker), [Kubernetes](https://aftbay.com/en/deployment/kubernetes), and [manual releases](https://aftbay.com/en/deployment/ci-cd) for more. To run a public demo, set `Settings__DemoMode=true` to [block writes](https://aftbay.com/en/guide/introduction#demo-mode) everywhere except the lab pages.
 
-## 参与
+## Contributing
 
-欢迎提交 [Issue](https://github.com/rain7788/art-admin/issues) 和 Pull Request。改代码前先看对应目录的 `AGENTS.md`，里面有写法约定和需要跑的验证。
+[Issues](https://github.com/rain7788/art-admin/issues) and pull requests are welcome. Before changing code, read the `AGENTS.md` in that directory for the conventions and the checks to run. The rules are written in Chinese, and AI agents can follow them as they are.
 
-## 许可
+## License
 
-[MIT](https://opensource.org/licenses/MIT)，可以免费商用。
+[MIT](LICENSE), free for commercial use.
