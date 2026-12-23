@@ -53,7 +53,7 @@ web-admin/
 │   ├── api/                # API 封装（按模块分文件）
 │   ├── views/              # 页面视图
 │   ├── components/         # 公共组件
-│   ├── composables/        # 组合式函数（useTable 等）
+│   ├── hooks/              # 组合式函数（useTable 等）
 │   ├── router/             # 路由配置
 │   ├── store/              # Pinia 状态管理
 │   ├── utils/              # 工具函数
@@ -74,9 +74,8 @@ database/
 │   └── 01_core_tables.sql
 ├── seeds/                    # 种子数据（INSERT）
 │   └── 01_sys_user.sql
-└── migrations/               # 增量迁移（ALTER / INSERT）
-    ├── 20260117_snowflake_id.sql
-    └── 20260217_*.sql
+└── migrations/               # 增量迁移，仅用于升级已有数据库
+    └── yyyyMMdd_desc.sql
 ```
 
 ## 依赖方向

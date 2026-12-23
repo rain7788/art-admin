@@ -19,31 +19,13 @@ Format: `yyyyMMdd_description.sql`
 
 ```
 migrations/
-├── 20260117_snowflake_id.sql
-├── 20260217_add_delay_queue_demo_menu.sql
-├── 20260217_add_distributed_lock_demo_menu.sql
 ├── 20260217_add_sys_user_last_active_time.sql
-├── 20260217_restore_demo_menus.sql
 ├── 20261207_hash_tokens.sql
-└── 20261207_unique_rbac_codes.sql
+├── 20261207_unique_rbac_codes.sql
+└── 20261210_prune_template_menus.sql
 ```
 
 ## Migration Examples
-
-### Adding a Menu
-
-```sql
-INSERT INTO `sys_menu` (
-  `id`, `parent_id`, `name`, `code`, `path`,
-  `component`, `icon`, `sort`, `is_visible`, `status`
-)
-VALUES (
-  1891234567890123459, 1891234567890123456,
-  'Delay Queue', 'DelayQueue', '/demo/delay-queue',
-  '/examples/delay-queue/index', 'ri:timer-line',
-  3, 1, 1
-);
-```
 
 ### Adding a Column
 
@@ -53,11 +35,27 @@ ADD COLUMN `last_active_time` datetime(6) DEFAULT NULL
 COMMENT 'Last active time' AFTER `last_login_time`;
 ```
 
-## New Pages Require Menu Records
+## New Pages Need No Menu SQL
 
 ::: warning Important
-When adding new pages, you **must** insert `sys_menu` records in `database/migrations/`. The frontend uses backend routing mode — menus come from the database.
+Menus, page routes and button permissions are declared in the backend `PermissionCodes` and `BuiltinMenuManifest`, and the API syncs them to `sys_menu` and `sys_permission` on startup. Menus inserted by hand that are missing from the manifest are deleted on the next startup.
 :::
+
+```csharp
+// Art.Domain/Constants/PermissionCodes.cs
+public const string OrderPage = "order";
+public const string OrderAdd = "business:order:add";
+
+// Art.Core/Services/Admin/System/BuiltinMenuManifest.cs
+// Menus: ID, parent code, name, code, route, component, icon, sort
+new(1000000000002005, "system", "Orders", PermissionCodes.OrderPage,
+    "/system/order", "/system/order", "ri:file-list-3-line", 4),
+
+// Permissions: ID, page code, name, code, sort
+new(1000000000003009, PermissionCodes.OrderPage, "Add", PermissionCodes.OrderAdd, 1),
+```
+
+After the API restarts, super admins get the new menu and permissions automatically. Grant them to other roles in Role Management.
 
 ## Running Migrations
 
@@ -73,6 +71,7 @@ A fresh install only needs `schemas/` and `seeds/`, which already include the re
 | --- | --- |
 | `20261207_hash_tokens.sql` | Converts plaintext tokens in `token_access` / `token_refresh` to SHA-256 digests in place, keeping existing sessions valid; safe to rerun |
 | `20261207_unique_rbac_codes.sql` | Makes role, menu and permission codes unique. First run the queries in the script's comments to confirm there are no duplicate codes; merge or rename duplicates before running it |
+| `20261210_prune_template_menus.sql` | Removes the sample menus from the early template and moves to the current three-level grouping; keeps users, roles and existing grants, and is safe to rerun |
 
 ## Guidelines
 

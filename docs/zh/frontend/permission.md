@@ -61,16 +61,12 @@ system:role:assign      # 系统-角色-分配权限
 order:list:export       # 订单-列表-导出
 ```
 
-## 数据库配置
+## 声明新权限
 
-权限标识存储在 `sys_menu` 表中：
+按钮权限在后端代码中声明，不需要写 SQL：
 
-```sql
-INSERT INTO sys_menu (id, parent_id, name, type, auth_mark)
-VALUES (1001, 100, '新增用户', 3, 'system:user:add');
--- type = 3 表示按钮级权限
-```
+1. 在 `PermissionCodes` 中增加编码常量。
+2. 在 `BuiltinMenuManifest` 的 `Permissions` 中登记，并指定所属页面。
+3. 后端接口用 `RequirePermission`，前端按钮用 `v-auth`，两处使用同一个编码。
 
-::: tip
-新增按钮权限时，需在 `database/migrations/` 中添加迁移脚本插入 `sys_menu` 记录，前端只需使用对应的 `auth_mark` 字符串即可。
-:::
+API 启动时会把清单同步到 `sys_permission` 表。完整写法见[数据库迁移](/zh/database/migration#新增页面不写菜单-sql)。

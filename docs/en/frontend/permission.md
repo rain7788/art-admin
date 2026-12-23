@@ -57,12 +57,12 @@ system:role:assign     # System - Role - Assign permissions
 order:list:export      # Order - List - Export
 ```
 
-## Database Configuration
+## Declaring a New Permission
 
-Permission identifiers are stored in the `sys_menu` table:
+Button permissions are declared in backend code, so no SQL is needed:
 
-```sql
-INSERT INTO sys_menu (id, parent_id, name, type, auth_mark)
-VALUES (1001, 100, 'Add User', 3, 'system:user:add');
--- type = 3 means button-level permission
-```
+1. Add a code constant to `PermissionCodes`.
+2. Register it under `Permissions` in `BuiltinMenuManifest` with the page it belongs to.
+3. Use the same code in `RequirePermission` on the endpoint and in `v-auth` on the button.
+
+The API syncs the manifest to the `sys_permission` table on startup. See [Database Migrations](/en/database/migration#new-pages-need-no-menu-sql) for a full example.

@@ -2,10 +2,23 @@
 
 本文件适用于 `web-admin/`，同时遵循仓库根目录 `AGENTS.md`。
 
+## 目录
+
+| 路径（`src/` 下） | 内容 |
+| --- | --- |
+| `views/` | 页面：`system/` 业务页、`dashboard/` 总览、`examples/` 实验页、`auth/` 登录 |
+| `api/`、`types/api/api.d.ts` | 接口函数和全局类型 `Api.*` |
+| `components/core/` | 公共组件：`tables/`、`forms/`、`layouts/`、`effects/` 等 |
+| `hooks/core/` | `useTable`、`useAuth`、`usePagePolling`、`useUiScale`、`useSky`、`useMotion` 等 |
+| `store/modules/`、`router/`、`directives/` | 状态、路由和菜单处理、`v-auth` 等指令 |
+| `assets/styles/core/` | 设计 token、`.obs-*` 工具类、Element Plus 和深色样式 |
+| `utils/`、`enums/`、`locales/` | HTTP 封装、枚举字典、固定枚举、多语言 |
+
 ## 实现方式
 
-- 使用 Vue 3 `<script setup>`、Element Plus、Pinia、Tailwind CSS 4 和现有 Art 组件；先检查自动导入和路径别名，不重复配置。
-- 页面放 `src/views/{module}/{page}/index.vue`，搜索、弹窗等页面专用组件放相邻 `modules/`。
+- 使用 Vue 3 `<script setup>`、Element Plus、Pinia、Tailwind CSS 4 和现有 Art 组件。Vue、Vue Router、Pinia、VueUse 的函数，以及模板中用到的 `src/components/` 组件会自动导入；`h()` 渲染函数里用到的自有组件，以及 `src/hooks/`、`src/api/` 和工具函数，从 `@/` 显式导入。
+- 页面放 `src/views/{module}/{page}/index.vue`，用 `defineOptions({ name })` 命名，弹窗、抽屉等页面专用组件放相邻 `modules/`。
+- 业务页面文案直接写中文；布局和公共组件用 `$t`，同时更新 `locales/langs/zh.json` 和 `en.json`。
 - 开发前先阅读同类生产页面及其公共组件或 Hook；已有能力必须复用，不能为单个页面复制表格、表单、请求或状态基础设施。
 - 生产页面决定结构和业务流程；`views/examples/` 仅存放对接后端真实能力的分布式基础设施实验页（分布式锁、延迟队列、消息队列）。
 
@@ -29,17 +42,26 @@
 
 - 后端调用只放在 `src/api/`，使用 `@/utils/http` 的 `request`，View 和组件不直接创建请求。
 - API 函数使用 `fetch + 动作 + 资源` 命名；请求和响应定义明确类型并与后端字段一致，不用 `any` 掩盖契约差异。
+- 列表接口用 `request.post` 传 `params`，HTTP 层会放进请求体。`useTable` 默认识别 `items`、`total`，分页参数为 `pageIndex`、`pageSize`。
+- 雪花 ID 的类型写 `string`，原样传回，不用 `Number()` 转换。
 - HTTP 层已统一展示失败信息；业务 `catch` 只恢复本地状态，不重复显示通用错误。
 - API 地址通过 `getApiUrl()` 或 HTTP 封装读取，不硬编码域名。
 
-## 路由、菜单与样式
+## 路由与菜单
 
-- 菜单与按钮权限由后端 `BuiltinMenuManifest`（Code-First）声明并同步到 `sys_menu` / `sys_permission`；业务页面不修改 `asyncRoutes.ts` 或 `routesAlias.ts`。
-- 保持松林青石（Nordic Emerald Slate）全幅发丝线布局密度和交互，复用设计 token（`var(--art-*)`）和 `.obs-*` 工具类，不引入独立页面风格或重复硬编码样式。
+- 菜单与按钮权限由后端 `BuiltinMenuManifest`（Code-First）声明并同步到 `sys_menu` / `sys_permission`；业务页面不修改 `asyncRoutes.ts` 或 `routesAlias.ts`。`v-auth` 使用的编码与后端 `PermissionCodes` 一致。
+- 清单里的 `Component` 对应 `src/views` 下的路径，`/system/user` 会加载 `views/system/user/index.vue`。
+
+## 样式与动效
+
+- 保持松林青石（Nordic Emerald Slate）全幅发丝线布局密度和交互，复用设计 token（`var(--art-*)`）和 `.obs-*` 工具类，不引入独立页面风格或重复硬编码样式。默认深色，改动后浅色和深色都要检查。
+- 根字号随屏幕放大。`<style>`、`.scss` 和 `.css` 里写 `px`，构建时自动转 `rem`；行内样式和组件属性写 `rem`，如 `width="28.125rem"`；画布、图标等只能传数字的尺寸乘以 `useUiScale()`。`ArtTable` 的列宽已自动处理。
+- 图标用 `<ArtSvgIcon icon="ri:..." />`，图标名写全，不用变量拼接，否则会加载完整图标集。
+- 星空由布局统一绘制，页面只用 `useSky` 声明画面，不新建画布。其他持续动画遵循 `useMotion` 的开关和休眠；定时刷新用 `usePagePolling`，不直接写 `setInterval`。
 - 修改公共组件时检查所有调用方，保持默认 props、事件和插槽语义。
 
 ## 验证
 
 - 始终运行 `pnpm --dir web-admin exec vue-tsc --noEmit`。
-- 对改动的 TypeScript、Vue、JavaScript 文件运行 `pnpm --dir web-admin exec eslint <changed-files...>`。
+- 对改动的 TypeScript、Vue、JavaScript 文件运行 `pnpm --dir web-admin exec eslint <changed-files...>`。首次检出要先运行一次 dev 或 build，生成 ESLint 依赖的 `.auto-import.json`。
 - 涉及生产代码、Vite、依赖或构建行为时尽可能运行 `pnpm --dir web-admin build`；被基线问题阻断时保留证据并说明。
