@@ -77,6 +77,16 @@ const uiScale = useUiScale()
 const chartHeight = computed(() => Math.round(232 * uiScale.value))
 ```
 
+## Icons
+
+All icons come from [Remix Icon](https://remixicon.com/), written as `ri:` plus the icon name. The data is served from your own site, so it works on an internal network:
+
+```vue
+<ArtSvgIcon icon="ri:home-line" />
+```
+
+The build picks out the icons written in `src` and ships them with the first load, so new icons need no registration. Other icons, such as ones chosen in menu management, load the full icon set the first time they are shown. Write icon names in full, for example `on ? 'ri:sun-line' : 'ri:moon-line'`. Names assembled from variables cannot be detected at build time: they still display, but they trigger loading the full icon set.
+
 ## Animated Starfield Background
 
 The starfield renders with native WebGL2 and adds no third-party dependency. A single persistent canvas sits at the top of the content area. Each page declares its own scene with `useSky`, and route changes transition smoothly between scenes. Pages that declare nothing get the default list-page starfield.

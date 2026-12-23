@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import vueDevTools from 'vite-plugin-vue-devtools'
@@ -24,6 +25,34 @@ const pxToRem = {
       (raw, skip, num) => (skip || Math.abs(num) <= 1 ? raw : `${+(num / 16).toFixed(4)}rem`)
     )
     if (next !== decl.value) decl.value = next
+  }
+}
+
+/**
+ * 虚拟模块 virtual:used-icons：从 Remix Icon 全集中挑出 src 里写到的 `ri:` 图标，随首包加载
+ * 其余图标（如后台自选的菜单图标）由 iconify-loader 按需加载全集
+ */
+const usedIcons = {
+  name: 'art-used-icons',
+  resolveId: (id: string) => (id === 'virtual:used-icons' ? `\0${id}` : undefined),
+  load(id: string) {
+    if (id !== '\0virtual:used-icons') return
+    const names = new Set<string>()
+    for (const file of fs.readdirSync(resolvePath('src'), { recursive: true }) as string[]) {
+      if (!/\.(vue|ts)$/.test(file)) continue
+      const code = fs.readFileSync(resolvePath(`src/${file}`), 'utf8')
+      for (const [, name] of code.matchAll(/\bri:([a-z0-9-]+)/g)) names.add(name)
+    }
+    const { prefix, width, height, icons } = JSON.parse(
+      fs.readFileSync(resolvePath('node_modules/@iconify-json/ri/icons.json'), 'utf8')
+    )
+    const picked = Object.fromEntries(
+      [...names]
+        .filter((name) => icons[name])
+        .sort()
+        .map((name) => [name, icons[name]])
+    )
+    return `export default ${JSON.stringify({ prefix, width, height, icons: picked })}`
   }
 }
 
@@ -81,18 +110,12 @@ export default ({ mode, command }: { mode: string; command: string }) => {
         warnOnError: true,
         exclude: [],
         include: ['src/views/**/*.vue']
-      },
-      rollupOptions: {
-        output: {
-          // 离线图标集（菜单图标来自数据库，需完整注册）体积大且很少变化：
-          // 单独成包，与入口并行预加载，发版后仍可命中浏览器缓存
-          manualChunks: (id) => (id.includes('@iconify-json/ri') ? 'iconify-ri' : undefined)
-        }
       }
     },
     plugins: [
       vue(),
       tailwindcss(),
+      usedIcons,
       // 自动按需导入 API
       AutoImport({
         imports: ['vue', 'vue-router', 'pinia', '@vueuse/core'],

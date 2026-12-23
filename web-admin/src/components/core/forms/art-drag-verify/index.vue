@@ -99,7 +99,7 @@
     completedColor: 'var(--theme-color)',
     circle: false,
     radius: 'calc(var(--custom-radius) / 3 + 2px)',
-    handlerIcon: 'solar:double-alt-arrow-right-linear',
+    handlerIcon: 'ri:arrow-right-double-line',
     successIcon: 'ri:check-fill',
     handlerBg: '#fff',
     textSize: '13px',

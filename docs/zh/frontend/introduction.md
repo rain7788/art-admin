@@ -82,6 +82,16 @@ const uiScale = useUiScale()
 const chartHeight = computed(() => Math.round(232 * uiScale.value))
 ```
 
+## 图标
+
+统一使用 [Remix Icon](https://remixicon.com/)，写法为 `ri:` 加图标名，数据全部来自本站，内网环境可用：
+
+```vue
+<ArtSvgIcon icon="ri:home-line" />
+```
+
+构建时自动挑出 `src` 中写到的图标，随首包加载，新增图标无需登记。其他图标（例如在菜单编排中自选的图标）首次显示时再加载完整图标集。图标名要写全，例如 `on ? 'ri:sun-line' : 'ri:moon-line'`；用变量拼接的名称无法在构建时识别，仍能显示，但会触发加载完整图标集。
+
 ## 动态星空背景
 
 星空使用原生 WebGL2 绘制，不引入第三方依赖。内容区顶部只有一块常驻画布，各页面用 `useSky` 声明自己的画面，切换页面时平滑过渡；不声明时使用列表页的默认星空。

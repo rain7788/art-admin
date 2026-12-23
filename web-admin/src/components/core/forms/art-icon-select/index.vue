@@ -14,7 +14,7 @@
 
         <!-- 图标选择弹窗 -->
         <ElDialog v-model="dialogVisible" title="选择图标" width="50rem" align-center :close-on-click-modal="false"
-            @opened="handleDialogOpened" @closed="handleDialogClosed">
+            @open="loadAllIcons" @opened="handleDialogOpened" @closed="handleDialogClosed">
             <!-- 搜索框 -->
             <ElInput ref="searchInputRef" v-model="searchText" placeholder="搜索图标名称..." clearable class="mb-3">
                 <template #prefix>
@@ -26,7 +26,7 @@
             </ElInput>
 
             <!-- 图标列表 -->
-            <ElScrollbar height="400px">
+            <ElScrollbar v-loading="loading" height="400px">
                 <div v-if="filteredIcons.length" class="icon-grid">
                     <div v-for="icon in filteredIcons" :key="icon" class="icon-item"
                         :class="{ active: modelValue === `ri:${icon}` }" :title="icon" @click="handleSelect(icon)">
@@ -35,7 +35,7 @@
                     <!-- 占位元素，补齐最后一行 -->
                     <div v-for="n in placeholderCount" :key="`placeholder-${n}`" class="icon-placeholder"></div>
                 </div>
-                <ElEmpty v-else description="未找到匹配的图标" :image-size="60" />
+                <ElEmpty v-else-if="!loading" description="未找到匹配的图标" :image-size="60" />
             </ElScrollbar>
 
             <!-- 分页信息 -->
@@ -49,7 +49,7 @@
 
 <script setup lang="ts">
 import { CircleClose } from '@element-plus/icons-vue'
-import riIcons from '@iconify-json/ri/icons.json'
+import { addCollection } from '@iconify/vue'
 
 interface Props {
     modelValue?: string
@@ -74,10 +74,26 @@ const dialogVisible = ref(false)
 const searchText = ref('')
 const searchInputRef = ref()
 
-// 获取所有图标名称
-const allIcons = computed(() => {
-    return Object.keys(riIcons.icons || {})
-})
+// 所有图标名称，首次打开弹窗时加载
+const allIcons = shallowRef<string[]>([])
+const loading = ref(false)
+
+/**
+ * 加载完整图标集；失败时保持为空，重新打开弹窗会再次加载
+ */
+const loadAllIcons = async (): Promise<void> => {
+    if (loading.value || allIcons.value.length) return
+    loading.value = true
+    try {
+        const { default: riIcons } = await import('@iconify-json/ri/icons.json')
+        addCollection(riIcons)
+        allIcons.value = Object.keys(riIcons.icons)
+    } catch {
+        ElMessage.error('图标加载失败，请重新打开再试')
+    } finally {
+        loading.value = false
+    }
+}
 
 // 线条风格图标（更清爽）
 const lineIcons = computed(() => {

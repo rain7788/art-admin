@@ -1,22 +1,19 @@
 /**
  * 离线图标加载器
  *
- * 用于在内网环境下支持 Iconify 图标的离线加载。
- * 通过预加载图标集数据，避免运行时从 CDN 获取图标。
+ * 图标数据全部来自本站，不请求 Iconify 的在线接口，内网环境可用：
+ * - 代码中写到的 `ri:` 图标在构建时挑出，随首包加载（见 vite.config.ts 的 usedIcons）
+ * - 其余图标（如后台自选的菜单图标）首次用到时再加载完整图标集
  *
- * 使用方式：
- * 1. 安装所需图标集：pnpm add -D @iconify-json/[icon-set-name]
- * 2. 在此文件中导入并注册图标集
- * 3. 在组件中使用：<ArtSvgIcon icon="ri:home-line" />
+ * 使用方式：<ArtSvgIcon icon="ri:home-line" />，仅支持 Remix Icon（`ri:` 前缀）
  *
  * @module utils/ui/iconify-loader
  * @author Art Admin Team
  */
 
-import { addCollection } from '@iconify/vue'
+import { addCollection, setCustomIconsLoader } from '@iconify/vue'
+import usedIcons from 'virtual:used-icons'
 
-// 导入离线图标数据 (仅保留 Remix Icon，其他已替换为 ri 图标)
-import riIcons from '@iconify-json/ri/icons.json'
+addCollection(usedIcons)
 
-// 注册离线图标集
-addCollection(riIcons)
+setCustomIconsLoader(async () => (await import('@iconify-json/ri/icons.json')).default, 'ri')

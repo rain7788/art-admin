@@ -72,12 +72,12 @@ export function useSettingsConfig() {
     {
       value: ContainerWidthEnum.FULL,
       label: t('setting.container.list[0]'),
-      icon: 'icon-park-outline:auto-width'
+      icon: 'ri:expand-width-line'
     },
     {
       value: ContainerWidthEnum.BOXED,
       label: t('setting.container.list[1]'),
-      icon: 'ix:width'
+      icon: 'ri:contract-left-right-line'
     }
   ])
 
