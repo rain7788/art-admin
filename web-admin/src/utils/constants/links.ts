@@ -7,10 +7,10 @@
  */
 export const WEB_LINKS = {
   // Github 主页
-  GITHUB_HOME: 'https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture',
+  GITHUB_HOME: 'https://github.com/rain7788/art-admin',
 
   // 项目 Github 主页
-  GITHUB: 'https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture',
+  GITHUB: 'https://github.com/rain7788/art-admin',
 
   // 个人博客 / 项目官网
   BLOG: 'https://aftbay.com',
@@ -22,13 +22,13 @@ export const WEB_LINKS = {
   SWAGGER: 'https://api.aftbay.com/swagger',
 
   // 精简版本
-  LiteVersion: 'https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture',
+  LiteVersion: 'https://github.com/rain7788/art-admin',
 
   // 历史版本
-  OldVersion: 'https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture/releases',
+  OldVersion: 'https://github.com/rain7788/art-admin/releases',
 
   // 项目社区 / Issues
-  COMMUNITY: 'https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture/issues',
+  COMMUNITY: 'https://github.com/rain7788/art-admin/issues',
 
   // 备用演示入口
   BILIBILI: 'https://aftbay.com/zh/guide/quick-start',

@@ -3,9 +3,9 @@ layout: page
 sidebar: false
 aside: false
 footer: true
-title: Art Admin — AI 友好的全栈后台框架
+title: Art Admin — 让 AI 来写的全栈后台框架
 titleTemplate: false
-description: 基于 .NET 10 Minimal API + Vue 3 + Element Plus，四层清洁架构、开箱即用、为 AI 协作开发而设计
+description: 基于 .NET 10 Minimal API + Vue 3 + Element Plus。写法统一，规则写进 AGENTS.md，漏写权限会被测试拦下。
 ---
 
 <HomePage locale="zh" />

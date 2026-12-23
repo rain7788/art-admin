@@ -1,10 +1,10 @@
 # Introduction
 
-Art Admin is an **AI-friendly full-stack admin framework** built on **.NET 10 Minimal API** + **Vue 3**. It features a clean architecture design with complete permission management, user authentication, and multi-client API routing.
+Art Admin is a **full-stack admin framework built for AI coding agents**, based on **.NET 10 Minimal API** + **Vue 3**. It features a clean architecture design with complete permission management, user authentication, and multi-client API routing.
 
 ## Why Art Admin?
 
-### Designed for AI Collaboration
+### Designed for AI Coding Agents
 
 Traditional admin frameworks have redundant code, inconsistent styles, and many implicit conventions — making it hard for AI to understand and generate correct code. Art Admin solves this at the architecture level:
 
@@ -12,6 +12,7 @@ Traditional admin frameworks have redundant code, inconsistent styles, and many 
 - **Convention over Configuration** — `[Service]` for auto-DI, `IAdminRouterBase` for auto-routing, zero boilerplate
 - **Consistent Code Patterns** — All Services, Routers, and Entities follow the same conventions
 - **Built-in Agent Instructions** — `AGENTS.md` with complete coding and testing guidelines
+- **Guarded by Tests** — tests fail when an admin endpoint has no access rule or a permission code is not registered
 
 ### Batteries Included
 

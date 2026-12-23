@@ -2,7 +2,7 @@ import { defineConfig } from 'vitepress'
 
 export default defineConfig({
     title: 'Art Admin',
-    description: 'AI-Friendly Full-Stack Admin Framework',
+    description: 'Full-stack admin framework built for AI coding agents',
 
     // 自定义域名部署，base 设为 /
     base: '/',
@@ -14,8 +14,8 @@ export default defineConfig({
         ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
         ['meta', { name: 'theme-color', content: '#050d0d' }],
         ['meta', { property: 'og:type', content: 'website' }],
-        ['meta', { property: 'og:title', content: 'Art Admin — AI 友好的全栈后台框架' }],
-        ['meta', { property: 'og:description', content: '基于 .NET 10 Minimal API + Vue 3 + Element Plus，清洁架构、开箱即用、为 AI 协作开发而设计' }],
+        ['meta', { property: 'og:title', content: 'Art Admin — 让 AI 来写的全栈后台框架' }],
+        ['meta', { property: 'og:description', content: '基于 .NET 10 Minimal API + Vue 3 + Element Plus。写法统一，规则写进 AGENTS.md，漏写权限会被测试拦下。' }],
         ['meta', { property: 'og:image', content: 'https://aftbay.com/images/hero-og.jpg' }],
     ],
 
@@ -102,7 +102,7 @@ export default defineConfig({
                     label: '本页目录',
                 },
                 editLink: {
-                    pattern: 'https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture/edit/main/docs/:path',
+                    pattern: 'https://github.com/rain7788/art-admin/edit/main/docs/:path',
                     text: '在 GitHub 上编辑此页',
                 },
                 lastUpdated: {
@@ -196,7 +196,7 @@ export default defineConfig({
                     ]
                 },
                 editLink: {
-                    pattern: 'https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture/edit/main/docs/:path',
+                    pattern: 'https://github.com/rain7788/art-admin/edit/main/docs/:path',
                     text: 'Edit this page on GitHub',
                 },
                 footer: {
@@ -210,7 +210,7 @@ export default defineConfig({
     themeConfig: {
         logo: '/logo.svg',
         socialLinks: [
-            { icon: 'github', link: 'https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture' },
+            { icon: 'github', link: 'https://github.com/rain7788/art-admin' },
         ],
         search: {
             provider: 'local',

@@ -4,9 +4,9 @@
 
 # Art Admin
 
-**为 AI 协作而生的全栈后台框架**
+**让 AI 来写的全栈后台框架**
 
-.NET 10 与 Vue 3 写成的后台底座。权限、日志、队列和分布式锁都已就绪，<br>人和 AI 照着同一套约定写代码。
+用 .NET 10 和 Vue 3 写成，权限、日志、队列和分布式锁都已就绪。<br>AI 读完规则就能接着写，你负责提需求和验收。
 
 [在线演示](https://admin.aftbay.com) &nbsp;·&nbsp; [官网](https://aftbay.com/zh/) &nbsp;·&nbsp; [文档](https://aftbay.com/zh/guide/introduction) &nbsp;·&nbsp; [快速开始](#快速开始) &nbsp;·&nbsp; [English Docs](https://aftbay.com/en/guide/introduction)
 
@@ -59,9 +59,9 @@
 | [雪花 ID](https://aftbay.com/zh/backend/snowflake-id) | WorkerId 由 Redis 自动分配，前端不会丢精度 |
 | [表格与筛选](https://aftbay.com/zh/frontend/use-table) | 分页、搜索、刷新和列设置由一个 Hook 管理 |
 
-## 为什么适合和 AI 一起写
+## 为什么适合交给 AI 写
 
-仓库里有四份 `AGENTS.md`，按目录生效，写明用哪个基类、参考哪段实现、改完跑什么验证。AI 助手读完就能照着写，不用每次重新解释项目。
+仓库里有四份 `AGENTS.md`，按目录生效，写明用哪个基类、参考哪段实现、改完跑什么验证。AI 助手读完就能照着写，不用每次重新解释项目。后台接口忘了声明访问规则，或者权限编码忘了登记，测试会直接不通过。
 
 代码本身也没有藏起来的约定。加一个接口只需要两段，都会自动注册：
 
@@ -99,8 +99,8 @@ public class SysRoleService
 **1. 建库**
 
 ```bash
-git clone https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture.git
-cd dotnet10-vue3-admin-clean-architecture
+git clone https://github.com/rain7788/art-admin.git
+cd art-admin
 mysql -u root -p -e "CREATE DATABASE art DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 mysql -u root -p art < database/schemas/01_core_tables.sql
 mysql -u root -p art < database/seeds/01_sys_user.sql
@@ -165,7 +165,7 @@ docker run -d -p 8080:80 -e VITE_API_URL="https://api.example.com" art-web-admin
 
 ## 参与
 
-欢迎提交 [Issue](https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture/issues) 和 Pull Request。改代码前先看对应目录的 `AGENTS.md`，里面有写法约定和需要跑的验证。
+欢迎提交 [Issue](https://github.com/rain7788/art-admin/issues) 和 Pull Request。改代码前先看对应目录的 `AGENTS.md`，里面有写法约定和需要跑的验证。
 
 ## 许可
 

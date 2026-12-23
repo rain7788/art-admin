@@ -1,8 +1,8 @@
 # Design Philosophy
 
-## AI-Friendly
+## Designed for AI Coding Agents
 
-Art Admin's core goal: **let AI efficiently participate in development**.
+Art Admin's core goal: **let AI agents read the rules and write code that follows them**.
 
 Traditional framework problems:
 - Inconsistent code structure, AI needs extensive context to understand

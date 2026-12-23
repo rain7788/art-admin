@@ -84,7 +84,7 @@ export interface HomeLocaleContent {
 }
 
 const DEMO_URL = 'https://admin.aftbay.com'
-const REPO_URL = 'https://github.com/rain7788/dotnet10-vue3-admin-clean-architecture'
+const REPO_URL = 'https://github.com/rain7788/art-admin'
 
 /** 摘自 backend/Art.Api/Routes/Admin/System/SysRoleRouter.cs */
 export const ROUTER_CODE = `public class SysRoleRouter : IAdminRouterBase
@@ -121,7 +121,7 @@ public class SysRoleService
 
 const SETUP_COMMANDS = {
   database: `git clone ${REPO_URL}.git
-cd dotnet10-vue3-admin-clean-architecture
+cd art-admin
 mysql -u root -p -e "CREATE DATABASE art DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 mysql -u root -p art < database/schemas/01_core_tables.sql
 mysql -u root -p art < database/seeds/01_sys_user.sql`,
@@ -140,8 +140,8 @@ const STACK = {
 export const homeContent: Record<LocaleKey, HomeLocaleContent> = {
   zh: {
     hero: {
-      title: ['为 AI 协作而生的', '全栈后台框架'],
-      lead: '.NET 10 与 Vue 3 写成的后台底座。权限、日志、队列和分布式锁都已就绪，人和 AI 照着同一套约定写代码。',
+      title: ['让 AI 来写的', '全栈后台框架'],
+      lead: '用 .NET 10 和 Vue 3 写成，权限、日志、队列和分布式锁都已就绪。AI 读完规则就能接着写，你负责提需求和验收。',
       demo: { text: '进入在线演示', link: DEMO_URL },
       start: { text: '快速开始', link: '/zh/guide/quick-start' },
       note: '演示账号 admin / 123456，只读。MIT 开源，可商用。',
@@ -318,8 +318,8 @@ export const homeContent: Record<LocaleKey, HomeLocaleContent> = {
   },
   en: {
     hero: {
-      title: ['The full-stack admin', 'built for AI teamwork'],
-      lead: 'An admin foundation written in .NET 10 and Vue 3. Permissions, logging, queues, and distributed locks are ready to use, and people and AI write code by the same conventions.',
+      title: ['The full-stack admin', 'for AI coding agents'],
+      lead: 'Written in .NET 10 and Vue 3, with permissions, logging, queues, and distributed locks ready to use. Your AI agent reads the rules and keeps building. You set the requirements and review the results.',
       demo: { text: 'Open the live demo', link: DEMO_URL },
       start: { text: 'Get started', link: '/en/guide/quick-start' },
       note: 'Demo login admin / 123456, read-only. MIT licensed for commercial use.',
