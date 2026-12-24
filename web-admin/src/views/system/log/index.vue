@@ -97,7 +97,7 @@
       :empty-text="hasFilter ? '没有符合条件的日志' : undefined"
       :table-config="{ rowKey: 'id' }"
       :row-class-name="getRowClass"
-      @row-click="showLogDetail"
+      @row-click="handleRowClick"
       @pagination:size-change="handleSizeChange"
       @pagination:current-change="handleCurrentChange"
     />
@@ -314,6 +314,12 @@
   const resetAllFilters = () => {
     searchForm.value = {}
     resetSearchParams()
+  }
+
+  const handleRowClick = (row: SysLogItem) => {
+    // 拖选单元格文本复制时不误打开详情抽屉
+    if (window.getSelection()?.toString().trim()) return
+    showLogDetail(row)
   }
 
   const showLogDetail = (row: SysLogItem) => {

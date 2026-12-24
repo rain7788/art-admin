@@ -18,11 +18,36 @@
     "search": {
       "title": "Search"
     },
+    "actions": {
+      "collapseSidebar": "Collapse sidebar",
+      "expandSidebar": "Expand sidebar",
+      "swaggerDocs": "Swagger API docs",
+      "lightMode": "Switch to light mode",
+      "darkMode": "Switch to dark mode",
+      "settings": "Interface settings"
+    },
+    "health": {
+      "checking": "Checking service health",
+      "checkingTip": "Probing /common/health/ready",
+      "healthy": "API · Redis · MySQL Healthy",
+      "healthyTip": "All infrastructure nodes are ready",
+      "degraded": "Partial dependency degraded",
+      "degradedTip": "Check MySQL / Redis connectivity",
+      "error": "Health probe failed",
+      "errorTip": "Unable to reach /common/health/ready"
+    },
+    "auth": {
+      "themeColor": "Choose theme color",
+      "language": "Switch language",
+      "toggleTheme": "Toggle color mode"
+    },
     "user": {
       "userCenter": "User center",
       "docs": "Document",
       "github": "Github",
       "lockScreen": "Lock screen",
+      "changePassword": "Change password",
+      "language": "Language",
       "logout": "Log out"
     },
     "guide": {
@@ -31,6 +56,10 @@
       "menu": "Open top menu",
       "description": "More configurations"
     }
+  },
+  "sidebar": {
+    "searchPlaceholder": "Search or jump…",
+    "mainNav": "Main navigation"
   },
   "common": {
     "tips": "Prompt",
@@ -41,6 +70,7 @@
   "search": {
     "placeholder": "Search page",
     "historyTitle": "Search history",
+    "empty": "No matching pages found",
     "switchKeydown": "Navigate",
     "selectKeydown": "Select",
     "exitKeydown": "Close"

@@ -12,37 +12,50 @@
     <div class="flex-cc gap-1.5 mr-2 max-sm:mr-5">
       <div class="color-picker-expandable relative flex-c max-sm:!hidden">
         <div
-          class="color-dots absolute right-0 rounded-full flex-c gap-2 rounded-5 px-2.5 py-2 pr-9 pl-2.5 opacity-0"
+          class="color-dots absolute right-0 rounded-full flex-c gap-2 rounded-5 px-2.5 py-2 pr-10 pl-2.5 opacity-0"
         >
-          <div
+          <button
             v-for="(color, index) in mainColors"
             :key="color"
-            class="color-dot relative size-5 c-p flex-cc rounded-full opacity-0"
+            type="button"
+            class="color-dot relative size-5 c-p flex-cc rounded-full border-0 p-0 opacity-0"
             :class="{ active: color === systemThemeColor }"
             :style="{ background: color, '--index': index }"
+            :aria-label="`${$t('topBar.auth.themeColor')} ${color}`"
+            :aria-pressed="color === systemThemeColor"
             @click="changeThemeColor(color)"
           >
             <ArtSvgIcon v-if="color === systemThemeColor" icon="ri:check-fill" class="text-white" />
-          </div>
+          </button>
         </div>
-        <div class="btn palette-btn relative z-[2] h-8 w-8 c-p flex-cc tad-300">
+        <button
+          type="button"
+          class="btn palette-btn relative z-[2] h-8 w-8 c-p flex-cc border-0 bg-transparent p-0 rounded-lg tad-300"
+          :title="$t('topBar.auth.themeColor')"
+          :aria-label="$t('topBar.auth.themeColor')"
+        >
           <ArtSvgIcon
             icon="ri:palette-line"
             class="text-xl text-g-800 transition-colors duration-300"
           />
-        </div>
+        </button>
       </div>
       <ElDropdown
         v-if="shouldShowLanguage"
         @command="changeLanguage"
         popper-class="langDropDownStyle"
       >
-        <div class="btn language-btn h-8 w-8 c-p flex-cc tad-300">
+        <button
+          type="button"
+          class="btn language-btn h-8 w-8 c-p flex-cc border-0 bg-transparent p-0 rounded-lg tad-300"
+          :title="$t('topBar.auth.language')"
+          :aria-label="$t('topBar.auth.language')"
+        >
           <ArtSvgIcon
             icon="ri:translate-2"
             class="text-[19px] text-g-800 transition-colors duration-300"
           />
-        </div>
+        </button>
         <template #dropdown>
           <ElDropdownMenu>
             <div v-for="lang in languageOptions" :key="lang.value" class="lang-btn-item">
@@ -57,16 +70,19 @@
           </ElDropdownMenu>
         </template>
       </ElDropdown>
-      <div
+      <button
         v-if="shouldShowThemeToggle && !hideThemeToggle"
-        class="btn theme-btn h-8 w-8 c-p flex-cc tad-300"
+        type="button"
+        class="btn theme-btn h-8 w-8 c-p flex-cc border-0 bg-transparent p-0 rounded-lg tad-300"
+        :title="isDark ? $t('topBar.actions.lightMode') : $t('topBar.actions.darkMode')"
+        :aria-label="isDark ? $t('topBar.actions.lightMode') : $t('topBar.actions.darkMode')"
         @click="themeAnimation"
       >
         <ArtSvgIcon
           :icon="isDark ? 'ri:sun-fill' : 'ri:moon-line'"
           class="text-xl text-g-800 transition-colors duration-300"
         />
-      </div>
+      </button>
     </div>
   </div>
 </template>
@@ -139,15 +155,23 @@
     transform: translateX(0) scale(1.1);
   }
 
-  .color-picker-expandable:hover .color-dots {
+  .color-picker-expandable:hover .color-dots,
+  .color-picker-expandable:focus-within .color-dots {
     pointer-events: auto;
     opacity: 1;
     transform: translateX(0);
   }
 
-  .color-picker-expandable:hover .color-dot {
+  .color-picker-expandable:hover .color-dot,
+  .color-picker-expandable:focus-within .color-dot {
     opacity: 1;
     transform: translateX(0) scale(1);
+  }
+
+  .btn:focus-visible,
+  .color-dot:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--theme-color) 65%, transparent);
+    outline-offset: 2px;
   }
 
   .dark .color-dots {
@@ -155,7 +179,8 @@
     box-shadow: none;
   }
 
-  .color-picker-expandable:hover .palette-btn :deep(.art-svg-icon) {
+  .color-picker-expandable:hover .palette-btn :deep(.art-svg-icon),
+  .color-picker-expandable:focus-within .palette-btn :deep(.art-svg-icon) {
     color: v-bind(color);
   }
 </style>

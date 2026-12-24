@@ -336,6 +336,19 @@
       background: transparent !important;
       border-radius: 0 !important;
       box-shadow: 0 1px 0 var(--art-gray-400) !important;
+      transition: box-shadow 0.2s ease;
+    }
+
+    &:hover :deep(.el-input__wrapper) {
+      box-shadow: 0 1px 0 var(--art-gray-500) !important;
+    }
+
+    html:not(.dark) & :deep(.el-input__wrapper) {
+      box-shadow: 0 1px 0 rgb(8 72 66 / 32%) !important;
+    }
+
+    html:not(.dark) &:hover :deep(.el-input__wrapper) {
+      box-shadow: 0 1px 0 rgb(8 72 66 / 52%) !important;
     }
 
     :deep(.el-input__inner) {

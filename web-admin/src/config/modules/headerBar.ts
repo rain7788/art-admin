@@ -19,8 +19,8 @@ export const headerBarConfig: HeaderBarFeatureConfig = {
     description: '控制左侧菜单的展开/收起按钮'
   },
   refreshButton: {
-    enabled: true,
-    description: '页面刷新按钮'
+    enabled: false,
+    description: '页面刷新按钮（已由各页面内部刷新按钮承接）'
   },
   fastEnter: {
     enabled: false,
@@ -35,8 +35,8 @@ export const headerBarConfig: HeaderBarFeatureConfig = {
     description: '全局搜索功能，支持快捷键 Ctrl+K 或 Cmd+K'
   },
   fullscreen: {
-    enabled: true,
-    description: '全屏切换功能'
+    enabled: false,
+    description: '全屏切换功能（顶栏已精简）'
   },
   notification: {
     enabled: false,

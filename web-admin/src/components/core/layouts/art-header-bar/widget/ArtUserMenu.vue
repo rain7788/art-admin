@@ -23,9 +23,10 @@
         <ArtSvgIcon icon="ri:expand-up-down-line" class="text-xs text-g-500 shrink-0" />
       </button>
 
-      <div
+      <button
         v-else
-        class="flex-c gap-2 pl-1 pr-2.5 py-1 c-p rounded-full border border-[var(--default-border)] bg-[var(--art-surface-subtle)] hover:border-[var(--default-border-dashed)] transition-colors max-sm:pr-1"
+        type="button"
+        class="topbar-user-chip flex-c gap-2 pl-1 pr-2.5 py-1 c-p rounded-full border border-[var(--default-border)] bg-[var(--art-surface-subtle)] hover:border-[var(--default-border-dashed)] transition-colors max-sm:pr-1"
       >
         <span class="topbar-user-avatar art-mono">
           {{ userInitial }}
@@ -33,7 +34,7 @@
         <span class="text-xs font-medium text-g-800 max-w-24 truncate max-sm:hidden">
           {{ userInfo.realName || userInfo.username }}
         </span>
-      </div>
+      </button>
     </template>
     <template #default>
       <div class="pt-2.5 pb-1">
@@ -51,21 +52,25 @@
           </div>
         </div>
         <ul class="pt-3 mt-1 border-t border-[var(--art-card-border)]">
-          <li class="btn-item" @click="openChangePassword()">
-            <ArtSvgIcon icon="ri:lock-password-line" />
-            <span>修改密码</span>
+          <li>
+            <button type="button" class="btn-item" @click="openChangePassword()">
+              <ArtSvgIcon icon="ri:lock-password-line" />
+              <span>{{ $t('topBar.user.changePassword') }}</span>
+            </button>
           </li>
-          <li class="btn-item" @click="toggleLanguage()">
-            <ArtSvgIcon icon="ri:translate-2" />
-            <span class="flex-1">界面语言</span>
-            <span class="art-mono text-[12px] text-g-500">
-              {{ locale === 'zh' ? '中文' : 'EN' }}
-            </span>
+          <li v-if="shouldShowLanguage">
+            <button type="button" class="btn-item" @click="toggleLanguage()">
+              <ArtSvgIcon icon="ri:translate-2" />
+              <span class="flex-1 text-left">{{ $t('topBar.user.language') }}</span>
+              <span class="art-mono text-[12px] text-g-500">
+                {{ locale === 'zh' ? '中文' : 'EN' }}
+              </span>
+            </button>
           </li>
           <div class="w-full h-px my-2 bg-[var(--art-card-border)]"></div>
-          <div class="log-out c-p" @click="loginOut">
+          <button type="button" class="log-out c-p w-full" @click="loginOut">
             {{ $t('topBar.user.logout') }}
-          </div>
+          </button>
         </ul>
       </div>
     </template>
@@ -78,6 +83,7 @@
   import { ElMessageBox } from 'element-plus'
   import { LanguageEnum } from '@/enums/appEnum'
   import { useUserStore } from '@/store/modules/user'
+  import { useHeaderBar } from '@/hooks/core/useHeaderBar'
   import ChangePasswordDialog from './ChangePasswordDialog.vue'
 
   defineOptions({ name: 'ArtUserMenu' })
@@ -93,6 +99,7 @@
 
   const { t, locale } = useI18n()
   const userStore = useUserStore()
+  const { shouldShowLanguage } = useHeaderBar()
 
   const { getUserInfo: userInfo } = storeToRefs(userStore)
   const userMenuPopover = ref()
@@ -169,6 +176,16 @@
       &:hover {
         background-color: var(--art-hover-color);
       }
+
+      &:focus-visible {
+        outline: 2px solid color-mix(in srgb, var(--theme-color) 65%, transparent);
+        outline-offset: -2px;
+      }
+    }
+
+    .topbar-user-chip:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--theme-color) 65%, transparent);
+      outline-offset: 2px;
     }
 
     .sidebar-user-avatar {
@@ -239,7 +256,7 @@
     }
 
     .btn-item {
-      @apply flex items-center px-2.5 py-2 mb-1 select-none rounded-lg cursor-pointer text-g-700 transition-colors last:mb-0;
+      @apply flex w-full items-center px-2.5 py-2 mb-1 select-none rounded-lg cursor-pointer text-g-700 transition-colors border-0 bg-transparent text-left;
 
       span {
         @apply text-sm;
@@ -254,10 +271,20 @@
 
         background-color: var(--art-hover-color);
       }
+
+      &:focus-visible {
+        outline: 2px solid color-mix(in srgb, var(--theme-color) 65%, transparent);
+        outline-offset: -2px;
+      }
     }
   }
 
   .log-out {
-    @apply py-1.5 mt-2.5 text-xs font-medium text-center text-g-700 border border-[var(--default-border)] rounded-lg transition-all duration-200 hover:border-danger/40 hover:text-danger hover:bg-danger/5;
+    @apply py-1.5 mt-2.5 text-xs font-medium text-center text-g-700 bg-transparent border border-[var(--default-border)] rounded-lg transition-all duration-200 hover:border-danger/40 hover:text-danger hover:bg-danger/5;
+
+    &:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--art-danger) 65%, transparent);
+      outline-offset: 2px;
+    }
   }
 </style>

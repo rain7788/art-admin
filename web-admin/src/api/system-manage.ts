@@ -4,10 +4,14 @@ import { AppRouteRecord } from '@/types/router'
 // ===================== 用户管理 =====================
 
 // 获取用户列表
-export function fetchGetUserList(params: Api.SystemManage.UserSearchParams) {
+export function fetchGetUserList(
+  params: Api.SystemManage.UserSearchParams,
+  options?: { silent?: boolean }
+) {
   return request.post<Api.SystemManage.UserList>({
     url: '/admin/system/user/list',
-    params
+    params,
+    showErrorMessage: !options?.silent
   })
 }
 
@@ -37,10 +41,14 @@ export function fetchChangePassword(data: Api.SystemManage.ChangePasswordParams)
 // ===================== 角色管理 =====================
 
 // 获取角色列表
-export function fetchGetRoleList(params: Api.SystemManage.RoleSearchParams) {
+export function fetchGetRoleList(
+  params: Api.SystemManage.RoleSearchParams,
+  options?: { silent?: boolean }
+) {
   return request.post<Api.SystemManage.RoleList>({
     url: '/admin/system/role/list',
-    params
+    params,
+    showErrorMessage: !options?.silent
   })
 }
 
@@ -69,9 +77,10 @@ export function fetchDeleteRole(id: string) {
 // ===================== 菜单管理 =====================
 
 // 获取菜单树（管理端）
-export function fetchGetMenuTree() {
+export function fetchGetMenuTree(options?: { silent?: boolean }) {
   return request.get<Api.SystemManage.MenuTreeItem[]>({
-    url: '/admin/system/menu/tree'
+    url: '/admin/system/menu/tree',
+    showErrorMessage: !options?.silent
   })
 }
 

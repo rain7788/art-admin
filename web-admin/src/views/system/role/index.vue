@@ -206,7 +206,7 @@
                     key: 'delete',
                     label: '删除角色',
                     icon: 'ri:delete-bin-4-line',
-                    color: '#ef4444',
+                    color: 'var(--art-danger)',
                     auth: 'system:role:delete'
                   }
                 ],

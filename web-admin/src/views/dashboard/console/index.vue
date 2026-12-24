@@ -23,7 +23,12 @@
           >
             <ArtSvgIcon icon="ri:refresh-line" :class="refreshing ? 'animate-spin' : ''" />刷新
           </button>
-          <button type="button" class="obs-hero-btn is-solid" @click="goPath('/system/log')">
+          <button
+            v-if="canViewLogs"
+            type="button"
+            class="obs-hero-btn is-solid"
+            @click="goPath('/system/log')"
+          >
             查看日志
           </button>
         </div>
@@ -36,10 +41,15 @@
         :key="kpi.label"
         type="button"
         class="obs-kpi"
-        @click="goPath(kpi.to)"
+        :class="{ 'is-disabled': !kpi.clickable }"
+        :disabled="!kpi.clickable"
+        @click="kpi.clickable && goPath(kpi.to)"
       >
         <span class="obs-kpi-label">{{ kpi.label }}</span>
-        <span class="obs-kpi-value"><RollingNumber :value="kpi.value" /></span>
+        <span class="obs-kpi-value">
+          <RollingNumber v-if="kpi.valueAuthorized" :value="kpi.value" />
+          <template v-else>—</template>
+        </span>
         <span class="obs-kpi-foot">{{ kpi.foot }}</span>
       </button>
     </section>
@@ -48,22 +58,34 @@
       <div class="obs-panel is-main">
         <div class="obs-panel-head">
           <h2>最近请求</h2>
-          <button type="button" class="obs-link-btn" @click="goPath('/system/log')">
+          <button
+            v-if="canViewLogs"
+            type="button"
+            class="obs-link-btn"
+            @click="goPath('/system/log')"
+          >
             全部日志
           </button>
         </div>
         <!-- 首次加载占位：行高与真实数据一致，数据返回后页面高度不变 -->
-        <template v-if="!loaded">
+        <template v-if="!loaded && canViewLogs">
           <div v-for="n in rowCount" :key="n" class="obs-request is-skeleton"><i /><i /></div>
         </template>
-        <div class="obs-requests">
+        <div v-else-if="!canViewLogs" class="obs-panel-empty">
+          当前账号未分配系统日志权限，仅展示已授权的运行概览。
+        </div>
+        <div v-else class="obs-requests">
           <div ref="rowsRef">
             <div
               v-for="item in logs.slice(0, rowCount)"
               :key="item.id"
+              role="button"
+              tabindex="0"
               class="obs-request"
               :class="{ 'is-bad': (item.statusCode || 0) >= 500, 'is-new': liveIds.has(item.id) }"
-              @click="goPath('/system/log')"
+              @click="handleRequestRowClick"
+              @keydown.enter.prevent="goPath('/system/log')"
+              @keydown.space.prevent="goPath('/system/log')"
             >
               <span class="obs-request-method art-mono">{{ item.requestMethod }}</span>
               <span class="obs-request-path art-mono">{{ item.requestPath }}</span>
@@ -93,13 +115,13 @@
 
         <div class="obs-panel-head mt-8"><h2>实验室</h2></div>
         <div class="obs-labs">
-          <button type="button" @click="goPath('/demo/distributed-lock')">
+          <button v-if="canViewLock" type="button" @click="goPath('/demo/distributed-lock')">
             <ArtSvgIcon icon="ri:lock-line" />分布式锁
           </button>
-          <button type="button" @click="goPath('/demo/delay-queue')">
+          <button v-if="canViewDelay" type="button" @click="goPath('/demo/delay-queue')">
             <ArtSvgIcon icon="ri:timer-line" />延迟队列
           </button>
-          <button type="button" @click="goPath('/demo/message-queue')">
+          <button v-if="canViewQueue" type="button" @click="goPath('/demo/message-queue')">
             <ArtSvgIcon icon="ri:mail-send-line" />消息队列
           </button>
           <button type="button" @click="openExternal(WEB_LINKS.SWAGGER)">
@@ -115,9 +137,11 @@
   import { fetchGetUserList, fetchGetRoleList, fetchGetMenuTree } from '@/api/system-manage'
   import { fetchLogList, fetchLogTrend, type SysLogItem } from '@/api/system-log'
   import { fetchLockStatus, fetchQueueStatus, fetchDelayQueueStatus } from '@/api/demo'
+  import { fetchHealthReady } from '@/api/common'
   import { useUiScale } from '@/hooks/core/useUiScale'
+  import { useMenuStore } from '@/store/modules/menu'
+  import type { AppRouteRecord } from '@/types/router'
   import { WEB_LINKS } from '@/utils/constants'
-  import request from '@/utils/http'
   import { useMotion } from '@/hooks/core/useMotion'
   import { useSky } from '@/hooks/core/useSky'
   import RequestTrend, { type HourlyCount } from './modules/request-trend.vue'
@@ -138,9 +162,42 @@
   const SAMPLE_SIZE = 100
 
   const router = useRouter()
+  const menuStore = useMenuStore()
+  const { menuList } = storeToRefs(menuStore)
   const refreshing = ref(false)
   /** 首次数据是否已返回，返回前只占位不显示默认值 */
   const loaded = ref(false)
+
+  const normalizeRoutePath = (path: string): string => {
+    const trimmed = path.trim().replace(/\/+$/, '')
+    return trimmed.startsWith('/') ? trimmed : `/${trimmed}`
+  }
+
+  /** 当前登录角色已授权的页面路径集合，避免总览页向无权限接口发请求触发 403 */
+  const authorizedPaths = computed(() => {
+    const paths = new Set<string>()
+    const collect = (items: AppRouteRecord[]) => {
+      for (const item of items) {
+        if (item.path) paths.add(normalizeRoutePath(item.path))
+        if (item.children?.length) collect(item.children)
+      }
+    }
+    collect(menuList.value)
+    return paths
+  })
+
+  const hasMenuAccess = (path: string) => authorizedPaths.value.has(normalizeRoutePath(path))
+  const canViewUsers = computed(() => hasMenuAccess('/system/user'))
+  const canViewRoles = computed(() => hasMenuAccess('/system/role'))
+  const canViewMenus = computed(() => hasMenuAccess('/system/menu'))
+  const canViewMenuTree = computed(() => canViewMenus.value || canViewRoles.value)
+  const canViewLogs = computed(() => hasMenuAccess('/system/log'))
+  const canViewLock = computed(() => hasMenuAccess('/demo/distributed-lock'))
+  const canViewQueue = computed(() => hasMenuAccess('/demo/message-queue'))
+  const canViewDelay = computed(() => hasMenuAccess('/demo/delay-queue'))
+  const canViewAnyDemo = computed(
+    () => canViewLock.value || canViewQueue.value || canViewDelay.value
+  )
 
   const heroRef = ref<HTMLElement>()
   const { enabled: motionOn } = useMotion()
@@ -290,13 +347,15 @@
     }
   }
 
-  const { markSeen } = useRequestStream({ ready: loaded, onLand: landRequest })
+  const streamReady = computed(() => loaded.value && canViewLogs.value)
+  const { markSeen } = useRequestStream({ ready: streamReady, onLand: landRequest })
 
   const isErrorLog = (log: SysLogItem): boolean =>
     (log.statusCode ?? 0) >= 500 || log.level === 'Error' || log.level === 'Fatal'
 
   /** 失败时保留现有曲线 */
   const loadTrend = async () => {
+    if (!canViewLogs.value) return
     try {
       hourlyCounts.value = (await fetchLogTrend()).map(({ hour, count }) => ({
         hour: String(hour).padStart(2, '0'),
@@ -314,25 +373,31 @@
 
     const [userRes, roleRes, menuRes, logRes, healthRes, lockRes, queueRes, delayRes] =
       await Promise.allSettled([
-        fetchGetUserList({ pageIndex: 1, pageSize: 1 }),
-        fetchGetRoleList({ pageIndex: 1, pageSize: 1 }),
-        fetchGetMenuTree(),
-        fetchLogList({ queryDate: getLocalToday(), pageIndex: 1, pageSize: SAMPLE_SIZE }),
-        request.get<{ status?: string; checks?: Record<string, { status?: string }> }>({
-          url: '/common/health/ready',
-          showErrorMessage: false
-        }),
-        fetchLockStatus(),
-        fetchQueueStatus(),
-        fetchDelayQueueStatus(),
+        canViewUsers.value
+          ? fetchGetUserList({ pageIndex: 1, pageSize: 1 }, { silent: true })
+          : Promise.resolve(null),
+        canViewRoles.value
+          ? fetchGetRoleList({ pageIndex: 1, pageSize: 1 }, { silent: true })
+          : Promise.resolve(null),
+        canViewMenuTree.value ? fetchGetMenuTree({ silent: true }) : Promise.resolve(null),
+        canViewLogs.value
+          ? fetchLogList(
+              { queryDate: getLocalToday(), pageIndex: 1, pageSize: SAMPLE_SIZE },
+              { silent: true }
+            )
+          : Promise.resolve(null),
+        fetchHealthReady(),
+        canViewLock.value ? fetchLockStatus({ silent: true }) : Promise.resolve(null),
+        canViewQueue.value ? fetchQueueStatus({ silent: true }) : Promise.resolve(null),
+        canViewDelay.value ? fetchDelayQueueStatus({ silent: true }) : Promise.resolve(null),
         loadTrend()
       ])
 
-    if (userRes.status === 'fulfilled') {
-      metrics.userTotal = userRes.value?.total ?? 0
+    if (userRes.status === 'fulfilled' && userRes.value) {
+      metrics.userTotal = userRes.value.total ?? 0
     }
-    if (roleRes.status === 'fulfilled') {
-      metrics.roleTotal = roleRes.value?.total ?? 0
+    if (roleRes.status === 'fulfilled' && roleRes.value) {
+      metrics.roleTotal = roleRes.value.total ?? 0
     }
     if (menuRes.status === 'fulfilled' && Array.isArray(menuRes.value)) {
       const counts = countMenusAndPerms(menuRes.value)
@@ -340,10 +405,10 @@
       metrics.permissionCount = counts.perms
     }
 
-    logsFailed.value = logRes.status === 'rejected'
-    if (logRes.status === 'fulfilled') {
-      const list = Array.isArray(logRes.value?.data) ? logRes.value.data : []
-      metrics.todayLogTotal = logRes.value?.total ?? list.length
+    logsFailed.value = canViewLogs.value && logRes.status === 'rejected'
+    if (canViewLogs.value && logRes.status === 'fulfilled' && logRes.value) {
+      const list = Array.isArray(logRes.value.data) ? logRes.value.data : []
+      metrics.todayLogTotal = logRes.value.total ?? list.length
       logs.value = list.filter(isRequestLog)
       markSeen(list)
     }
@@ -389,6 +454,7 @@
   })
 
   const heroSubtitle = computed(() => {
+    if (!canViewLogs.value) return '基础设施探针正常，当前账号未分配日志查看权限'
     const { size, failed, avgElapsed } = sample.value
     if (logsFailed.value) return '请稍后刷新重试'
     if (!size) return '今天还没有请求记录'
@@ -397,30 +463,53 @@
   })
 
   const kpis = computed(() => {
+    const demoFootParts: string[] = []
+    if (canViewDelay.value) demoFootParts.push(`延迟队列 ${metrics.delayTotal}`)
+    if (canViewLock.value) demoFootParts.push(`锁${metrics.isLocked ? '占用中' : '空闲'}`)
     return [
       {
         label: '今日请求',
         value: metrics.todayLogTotal,
-        foot: `平均 ${sample.value.avgElapsed} ms`,
-        to: '/system/log'
+        foot: canViewLogs.value ? `平均 ${sample.value.avgElapsed} ms` : '未授权访问',
+        to: '/system/log',
+        valueAuthorized: canViewLogs.value,
+        clickable: canViewLogs.value
       },
       {
         label: '用户',
         value: metrics.userTotal,
-        foot: `${metrics.roleTotal} 个角色`,
-        to: '/system/user'
+        foot: !canViewUsers.value
+          ? '未授权访问'
+          : canViewRoles.value
+            ? `${metrics.roleTotal} 个角色`
+            : '点击进入管理',
+        to: '/system/user',
+        valueAuthorized: canViewUsers.value,
+        clickable: canViewUsers.value
       },
       {
         label: '菜单',
         value: metrics.menuCount,
-        foot: `${metrics.permissionCount} 项按钮权限`,
-        to: '/system/menu'
+        foot: canViewMenuTree.value ? `${metrics.permissionCount} 项按钮权限` : '未授权访问',
+        to: canViewMenus.value ? '/system/menu' : '/system/role',
+        valueAuthorized: canViewMenuTree.value,
+        clickable: canViewMenuTree.value
       },
       {
         label: '待消费消息',
         value: metrics.queuePending,
-        foot: `延迟队列 ${metrics.delayTotal} · 锁${metrics.isLocked ? '占用中' : '空闲'}`,
-        to: '/demo/message-queue'
+        foot: !canViewAnyDemo.value
+          ? '未授权访问'
+          : demoFootParts.length > 0
+            ? demoFootParts.join(' · ')
+            : '点击进入实验室',
+        to: canViewQueue.value
+          ? '/demo/message-queue'
+          : canViewDelay.value
+            ? '/demo/delay-queue'
+            : '/demo/distributed-lock',
+        valueAuthorized: canViewQueue.value,
+        clickable: canViewAnyDemo.value
       }
     ]
   })
@@ -448,6 +537,11 @@
 
   const goPath = (path: string) => {
     router.push(path)
+  }
+
+  const handleRequestRowClick = () => {
+    if (window.getSelection()?.toString().trim()) return
+    goPath('/system/log')
   }
 
   const openExternal = (url: string) => {
@@ -553,6 +647,11 @@
       background: color-mix(in srgb, var(--light-ink) 15%, transparent);
     }
 
+    &:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--theme-color) 75%, transparent);
+      outline-offset: 2px;
+    }
+
     &.is-solid {
       color: var(--art-primary-btn-fg);
       background: var(--art-primary-btn-bg);
@@ -580,8 +679,18 @@
     border-radius: 12px;
     transition: background-color 0.16s;
 
-    &:hover {
+    &:hover:not(:disabled) {
       background: var(--art-hover-color);
+    }
+
+    &:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--theme-color) 65%, transparent);
+      outline-offset: -2px;
+    }
+
+    &.is-disabled {
+      cursor: default;
+      opacity: 0.72;
     }
   }
 
@@ -641,6 +750,18 @@
     &:hover {
       color: var(--art-gray-900);
     }
+
+    &:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--theme-color) 65%, transparent);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+  }
+
+  .obs-panel-empty {
+    padding: 28px 0;
+    font-size: 14px;
+    color: var(--art-gray-500);
   }
 
   .obs-muted {
@@ -663,6 +784,11 @@
 
     &:hover {
       background: var(--art-hover-color);
+    }
+
+    &:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--theme-color) 65%, transparent);
+      outline-offset: -2px;
     }
 
     &.is-bad {
@@ -798,6 +924,11 @@
 
       &:hover {
         background: var(--art-active-color);
+      }
+
+      &:focus-visible {
+        outline: 2px solid color-mix(in srgb, var(--theme-color) 65%, transparent);
+        outline-offset: 2px;
       }
     }
   }

@@ -24,7 +24,12 @@
           v-if="isLeftMenu && shouldShowMenuButton"
           icon="ri:sidebar-fold-line"
           class="!size-7 !text-[16px] mr-2.5 -ml-1 text-g-500 hover:text-g-900"
-          :title="menuOpen ? '收起侧边栏' : '展开侧边栏'"
+          :title="
+            menuOpen ? $t('topBar.actions.collapseSidebar') : $t('topBar.actions.expandSidebar')
+          "
+          :aria-label="
+            menuOpen ? $t('topBar.actions.collapseSidebar') : $t('topBar.actions.expandSidebar')
+          "
           @click="visibleMenu"
         />
 
@@ -44,15 +49,10 @@
         <!-- 服务健康脉冲胶囊 -->
         <div
           class="hidden lg:inline-flex items-center gap-1.5 h-6 px-2.5 mr-1 rounded-full text-[13px] font-medium"
-          :class="
-            healthState === 'degraded' ? 'bg-danger/12 text-danger' : 'bg-success/12 text-success'
-          "
+          :class="healthBadgeClass"
           :title="healthTooltip"
         >
-          <span
-            class="size-1.5 rounded-full"
-            :class="healthState === 'degraded' ? 'bg-danger' : 'bg-success'"
-          ></span>
+          <span class="size-1.5 rounded-full" :class="healthDotClass"></span>
           <span>{{ healthLabel }}</span>
         </div>
 
@@ -60,14 +60,16 @@
         <ArtIconButton
           icon="ri:code-s-slash-line"
           class="!size-7.5 !text-[17px] max-md:!hidden"
-          title="Swagger API 文档"
+          :title="$t('topBar.actions.swaggerDocs')"
+          :aria-label="$t('topBar.actions.swaggerDocs')"
           @click="openSwaggerDocs"
         />
 
         <!-- 搜索（顶部/折叠菜单时在顶栏保留 ⌘K 入口；左侧展开时已内置在侧栏） -->
-        <div
+        <button
           v-if="shouldShowGlobalSearch && (!isLeftMenu || !menuOpen)"
-          class="flex-cb w-40 h-7.5 px-2.5 c-p bg-[var(--art-surface-subtle)] border border-[var(--default-border)] hover:border-theme/45 rounded-lg transition-colors duration-200 max-md:!hidden"
+          type="button"
+          class="topbar-search-btn flex-cb w-40 h-7.5 px-2.5 c-p bg-[var(--art-surface-subtle)] border border-[var(--default-border)] hover:border-theme/45 rounded-lg transition-colors duration-200 max-md:!hidden"
           @click="openSearchDialog"
         >
           <div class="flex-c">
@@ -83,13 +85,14 @@
             <ArtSvgIcon v-else icon="ri:command-fill" class="text-[12px]" />
             <span class="art-mono ml-0.5 text-[12px]">K</span>
           </div>
-        </div>
+        </button>
 
         <!-- 主题切换按钮 -->
         <ArtIconButton
           v-if="shouldShowThemeToggle"
           class="!size-7 !text-[16px]"
-          :title="isDark ? '切换亮色模式' : '切换暗色模式'"
+          :title="isDark ? $t('topBar.actions.lightMode') : $t('topBar.actions.darkMode')"
+          :aria-label="isDark ? $t('topBar.actions.lightMode') : $t('topBar.actions.darkMode')"
           @click="themeAnimation"
           :icon="isDark ? 'ri:sun-line' : 'ri:moon-line'"
         />
@@ -107,7 +110,8 @@
                 <ArtIconButton
                   icon="ri:settings-3-line"
                   class="setting-btn !size-7 !text-[16px]"
-                  title="界面设置"
+                  :title="$t('topBar.actions.settings')"
+                  :aria-label="$t('topBar.actions.settings')"
                   @click="openSetting"
                 />
               </div>
@@ -146,8 +150,9 @@
   import { themeAnimation } from '@/utils/ui/animation'
   import { useCommon } from '@/hooks/core/useCommon'
   import { useHeaderBar } from '@/hooks/core/useHeaderBar'
+  import { usePagePolling } from '@/hooks/core/usePagePolling'
   import { WEB_LINKS } from '@/utils/constants'
-  import request from '@/utils/http'
+  import { fetchHealthReady } from '@/api/common'
   import ArtUserMenu from './widget/ArtUserMenu.vue'
 
   defineOptions({ name: 'ArtHeaderBar' })
@@ -156,7 +161,7 @@
   const isWindows = navigator.userAgent.includes('Windows')
 
   const router = useRouter()
-  const { locale } = useI18n()
+  const { t, locale } = useI18n()
   const { width } = useWindowSize()
 
   const settingStore = useSettingStore()
@@ -178,29 +183,37 @@
   const { language } = storeToRefs(userStore)
   const { menuList } = storeToRefs(menuStore)
 
-  const healthState = ref<'healthy' | 'degraded'>('healthy')
-  const healthLabel = ref('API · Redis · MySQL 正常')
-  const healthTooltip = ref('后端健康状态检测中')
+  type HealthState = 'checking' | 'healthy' | 'degraded' | 'error'
+  const HEALTH_POLL_INTERVAL = 60_000
+
+  const healthState = ref<HealthState>('checking')
+
+  const healthBadgeClass = computed(() => {
+    if (healthState.value === 'healthy') return 'bg-success/12 text-success'
+    if (healthState.value === 'checking') return 'bg-g-200/70 text-g-500'
+    return 'bg-danger/12 text-danger'
+  })
+
+  const healthDotClass = computed(() => {
+    if (healthState.value === 'healthy') return 'bg-success'
+    if (healthState.value === 'checking') return 'bg-g-400'
+    return 'bg-danger'
+  })
+
+  const healthLabel = computed(() => t(`topBar.health.${healthState.value}`))
+  const healthTooltip = computed(() => t(`topBar.health.${healthState.value}Tip`))
 
   const checkBackendHealth = async () => {
     try {
-      const res = await request.get<{
-        status?: string
-        checks?: Record<string, { status: string }>
-      }>({
-        url: '/common/health/ready',
-        showErrorMessage: false
-      })
+      const res = await fetchHealthReady()
       const isHealthy = String(res?.status || '').toLowerCase() === 'healthy'
       healthState.value = isHealthy ? 'healthy' : 'degraded'
-      healthLabel.value = isHealthy ? 'API · Redis · MySQL 正常' : '部分依赖异常'
-      healthTooltip.value = isHealthy ? '所有基础设施节点就绪' : '请检查 MySQL / Redis 连接状态'
     } catch {
-      healthState.value = 'degraded'
-      healthLabel.value = '服务探测异常'
-      healthTooltip.value = '无法连接 /common/health/ready'
+      healthState.value = 'error'
     }
   }
+
+  usePagePolling(checkBackendHealth, HEALTH_POLL_INTERVAL)
 
   const openSwaggerDocs = () => {
     window.open(WEB_LINKS.SWAGGER, '_blank', 'noopener,noreferrer')
@@ -219,7 +232,6 @@
     initLanguage()
     // Demo 站点默认不展示“设置引导”提示
     settingStore.hideSettingGuide()
-    void checkBackendHealth()
   })
 
   /**
@@ -266,6 +278,11 @@
 </script>
 
 <style lang="scss" scoped>
+  .topbar-search-btn:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--theme-color) 65%, transparent);
+    outline-offset: 2px;
+  }
+
   /* Custom animations */
   @keyframes rotate180 {
     0% {

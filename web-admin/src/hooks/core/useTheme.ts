@@ -81,7 +81,7 @@ export function useTheme() {
     const currentTheme = AppConfig.systemThemeStyles[theme as keyof SystemThemeTypes]
 
     if (currentTheme) {
-      el.setAttribute('class', currentTheme.className)
+      el.classList.toggle(SystemThemeEnum.DARK, isDark)
     }
 
     // 设置按钮颜色加深或变浅（松林青石默认强调色按明暗自动适配）
@@ -144,12 +144,12 @@ export function initializeTheme() {
   const settingStore = useSettingStore()
   const prefersDark = usePreferredDark()
 
-  // 平滑迁移旧版默认主题色与多标签默认设置到 Obsidian Precision，保留用户后续手动调整
-  if (LEGACY_DEFAULT_THEME_COLORS.includes(settingStore.systemThemeColor?.toUpperCase())) {
-    settingStore.systemThemeColor = AppConfig.systemMainColor[0]
-  }
+  // 仅在首次迁移到新版默认主题时重置旧版默认色，避免覆盖用户主动选择的 #6366F1 等官方预设色
   try {
     if (!localStorage.getItem(OBSIDIAN_MIGRATION_KEY)) {
+      if (LEGACY_DEFAULT_THEME_COLORS.includes(settingStore.systemThemeColor?.toUpperCase())) {
+        settingStore.systemThemeColor = AppConfig.systemMainColor[0]
+      }
       settingStore.showWorkTab = false
       settingStore.menuOpenWidth = 248
       localStorage.setItem(OBSIDIAN_MIGRATION_KEY, '1')
@@ -186,14 +186,14 @@ export function initializeTheme() {
       settingStore.systemThemeType = actualTheme
     }
 
-    // 设置主题 class
+    // 设置主题 class（使用 classList 保留 color-weak 等辅助类名）
+    const isDark = actualTheme === SystemThemeEnum.DARK
     const currentTheme = AppConfig.systemThemeStyles[actualTheme as keyof SystemThemeTypes]
     if (currentTheme) {
-      el.setAttribute('class', currentTheme.className)
+      el.classList.toggle(SystemThemeEnum.DARK, isDark)
     }
 
     // 设置主题颜色（松林青石暗色自动使用极光翡翠青 #2DD4BF）
-    const isDark = actualTheme === SystemThemeEnum.DARK
     const primary = resolveAdaptiveThemeColor(settingStore.systemThemeColor, isDark)
     setElementThemeColor(primary)
 
@@ -204,17 +204,14 @@ export function initializeTheme() {
   // 应用主题
   applyThemeByMode()
 
-  // 如果是 AUTO 模式，监听系统主题变化（使用 VueUse 的响应式特性）
-  if (settingStore.systemThemeMode === SystemThemeEnum.AUTO) {
-    watch(
-      prefersDark,
-      () => {
-        // 只有在 AUTO 模式下才响应系统主题变化
-        if (settingStore.systemThemeMode === SystemThemeEnum.AUTO) {
-          applyThemeByMode()
-        }
-      },
-      { immediate: false }
-    )
-  }
+  // 持续监听系统主题偏好，用户后续切换为 AUTO 模式时也能立即响应
+  watch(
+    prefersDark,
+    () => {
+      if (settingStore.systemThemeMode === SystemThemeEnum.AUTO) {
+        applyThemeByMode()
+      }
+    },
+    { immediate: false }
+  )
 }

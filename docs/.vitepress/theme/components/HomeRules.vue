@@ -86,6 +86,7 @@ const isHit = (file: string, line: number) => rule.value.file === file && rule.v
   line-height: 1.6;
   color: var(--lp-text-3);
   text-align: left;
+  text-wrap: balance;
   transition: color 0.25s ease;
 }
 

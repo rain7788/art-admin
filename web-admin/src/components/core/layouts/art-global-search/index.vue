@@ -48,10 +48,13 @@
           class="flex flex-col items-center justify-center py-10 text-g-500"
         >
           <ArtSvgIcon icon="ri:search-eye-line" class="text-3xl mb-2 opacity-60" />
-          <p class="text-xs">未找到匹配页面</p>
+          <p class="text-xs">{{ $t('search.empty') }}</p>
         </div>
 
-        <div v-show="!searchVal && searchResult.length === 0 && historyResult.length > 0">
+        <div
+          v-show="!searchVal && searchResult.length === 0 && historyResult.length > 0"
+          class="history-result"
+        >
           <p class="px-1 text-xs font-medium text-g-500">{{ $t('search.historyTitle') }}</p>
           <div class="mt-1.5 w-full">
             <div

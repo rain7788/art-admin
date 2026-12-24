@@ -18,11 +18,36 @@
     "search": {
       "title": "搜索"
     },
+    "actions": {
+      "collapseSidebar": "收起侧边栏",
+      "expandSidebar": "展开侧边栏",
+      "swaggerDocs": "Swagger API 文档",
+      "lightMode": "切换亮色模式",
+      "darkMode": "切换暗色模式",
+      "settings": "界面设置"
+    },
+    "health": {
+      "checking": "正在探测服务状态",
+      "checkingTip": "正在探测 /common/health/ready",
+      "healthy": "API · Redis · MySQL 正常",
+      "healthyTip": "所有基础设施节点就绪",
+      "degraded": "部分依赖异常",
+      "degradedTip": "请检查 MySQL / Redis 连接状态",
+      "error": "服务探测异常",
+      "errorTip": "无法连接 /common/health/ready"
+    },
+    "auth": {
+      "themeColor": "选择主题色",
+      "language": "切换界面语言",
+      "toggleTheme": "切换明暗模式"
+    },
     "user": {
       "userCenter": "个人中心",
       "docs": "使用文档",
       "github": "Github",
       "lockScreen": "锁定屏幕",
+      "changePassword": "修改密码",
+      "language": "界面语言",
       "logout": "退出登录"
     },
     "guide": {
@@ -31,6 +56,10 @@
       "menu": "开启顶栏菜单",
       "description": "等更多配置"
     }
+  },
+  "sidebar": {
+    "searchPlaceholder": "搜索或跳转…",
+    "mainNav": "主导航"
   },
   "common": {
     "tips": "提示",
@@ -41,6 +70,7 @@
   "search": {
     "placeholder": "搜索页面",
     "historyTitle": "搜索历史",
+    "empty": "未找到匹配页面",
     "switchKeydown": "切换",
     "selectKeydown": "选择",
     "exitKeydown": "关闭"

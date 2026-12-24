@@ -89,7 +89,7 @@
         <button type="button" class="sidebar-cmd-btn" @click="openCommandPalette">
           <span class="flex-c gap-2">
             <ArtSvgIcon icon="ri:search-line" class="text-[14px]" />
-            <span>搜索或跳转…</span>
+            <span>{{ $t('sidebar.searchPlaceholder') }}</span>
           </span>
           <span class="sidebar-cmd-kbd art-mono">{{ isWindows ? 'Ctrl K' : '⌘K' }}</span>
         </button>
@@ -97,7 +97,7 @@
 
       <!-- 展开态：静态不可折叠分组小标题 + 可折叠多级子树（1px 竖向引导线） -->
       <ElScrollbar v-if="useFlatGroupedNav" class="obs-nav-scroll">
-        <nav ref="navRef" class="obs-nav-groups" aria-label="主导航">
+        <nav ref="navRef" class="obs-nav-groups" :aria-label="$t('sidebar.mainNav')">
           <div v-for="group in flatNavGroups" :key="group.key" class="obs-nav-group">
             <div v-if="group.label" class="obs-nav-group-label">{{ group.label }}</div>
 
@@ -299,8 +299,24 @@
     return null
   }
 
+  const findNodeAncestors = (items: AppRouteRecord[], targetKey: string): string[] | null => {
+    for (const item of items) {
+      const nodeKey = item.path || String(item.name || item.meta?.title || '')
+      if (nodeKey === targetKey) {
+        return []
+      }
+      if (item.children && item.children.length > 0) {
+        const found = findNodeAncestors(item.children, targetKey)
+        if (found) {
+          return [nodeKey, ...found]
+        }
+      }
+    }
+    return null
+  }
+
   const syncExpandedBranches = () => {
-    const nextBranches = new Set(expandedBranchKeys.value)
+    const nextBranches = uniqueOpened.value ? new Set<string>() : new Set(expandedBranchKeys.value)
     for (const g of flatNavGroups.value) {
       const ancestors = findBranchAncestors(g.items, routerPath.value)
       if (ancestors) {
@@ -314,6 +330,17 @@
     const next = new Set(expandedBranchKeys.value)
     if (next.has(key)) {
       next.delete(key)
+    } else if (uniqueOpened.value) {
+      // 手风琴模式：只保留当前分支及其祖先链
+      next.clear()
+      for (const g of flatNavGroups.value) {
+        const ancestors = findNodeAncestors(g.items, key)
+        if (ancestors) {
+          for (const ancestorKey of ancestors) next.add(ancestorKey)
+          break
+        }
+      }
+      next.add(key)
     } else {
       next.add(key)
     }

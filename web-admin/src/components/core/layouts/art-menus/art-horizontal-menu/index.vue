@@ -91,9 +91,16 @@
 </script>
 
 <style scoped>
-  /* Remove el-menu bottom border */
+  /* Remove el-menu bottom border and align with 54px header height */
   :deep(.el-menu) {
+    height: var(--art-header-height);
     border-bottom: none !important;
+  }
+
+  :deep(.el-menu--horizontal > .el-menu-item),
+  :deep(.el-menu--horizontal > .el-sub-menu .el-sub-menu__title) {
+    height: var(--art-header-height) !important;
+    line-height: var(--art-header-height) !important;
   }
 
   /* Remove default styles for first-level menu items */

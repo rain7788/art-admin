@@ -321,6 +321,11 @@
       background: var(--art-hover-color);
       border-color: var(--default-border-dashed);
     }
+
+    &:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--theme-color) 65%, transparent);
+      outline-offset: 2px;
+    }
   }
 
   .perm-tree-scroll {

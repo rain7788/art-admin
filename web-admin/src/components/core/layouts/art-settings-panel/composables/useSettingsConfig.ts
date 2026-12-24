@@ -220,15 +220,6 @@ export function useSettingsConfig() {
         options: motionLevelOptions.value,
         style: { width: '120px' },
         headerBarKey: null // 不依赖headerBar配置
-      },
-      {
-        key: 'customRadius',
-        label: t('setting.basics.list.borderRadius'),
-        type: 'select' as const,
-        handler: 'customRadius',
-        options: customRadiusOptions,
-        style: { width: '120px' },
-        headerBarKey: null // 不依赖headerBar配置
       }
     ]
 

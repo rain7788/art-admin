@@ -526,12 +526,21 @@ html.dark .el-card {
   margin: -3px 0 0 2px;
 }
 
-// 去除 el-dropdown 及弹窗/抽屉关闭按钮残留浏览器默认粗蓝焦点框
+// 鼠标点击不残留默认焦点框，键盘导航保留清晰焦点环
+.el-tooltip__trigger:focus:not(:focus-visible),
+.el-dialog__headerbtn:focus:not(:focus-visible),
+.el-drawer__close-btn:focus:not(:focus-visible),
+.el-message-box__headerbtn:focus:not(:focus-visible) {
+  outline: none !important;
+}
+
 .el-tooltip__trigger:focus-visible,
 .el-dialog__headerbtn:focus-visible,
 .el-drawer__close-btn:focus-visible,
 .el-message-box__headerbtn:focus-visible {
-  outline: none !important;
+  outline: 2px solid color-mix(in srgb, var(--theme-color) 65%, transparent) !important;
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 // ipad 表单右侧按钮优化

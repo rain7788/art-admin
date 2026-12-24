@@ -3,7 +3,7 @@
   <ElDrawer
     v-model="drawerVisible"
     title="日志详情"
-    size="60%"
+    size="min(47.5rem, 100%)"
     :close-on-click-modal="true"
     :close-on-press-escape="true"
     direction="rtl"
@@ -19,7 +19,7 @@
 
     <div v-if="logData" class="log-detail-content">
       <!-- 基础信息 -->
-      <ElDescriptions :column="2" border>
+      <ElDescriptions :column="isMobile ? 1 : 2" border>
         <ElDescriptionsItem label="日志ID">{{ logData.id || '-' }}</ElDescriptionsItem>
         <ElDescriptionsItem label="时间">{{
           formatTimestamp(logData.timestamp)
@@ -153,6 +153,9 @@
 
   const props = defineProps<Props>()
   const emit = defineEmits<Emits>()
+
+  const { width } = useWindowSize()
+  const isMobile = computed(() => width.value <= 640)
 
   const drawerVisible = computed({
     get: () => props.visible,

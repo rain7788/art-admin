@@ -283,6 +283,11 @@
       color: var(--art-gray-800);
       border-color: var(--default-border-dashed);
     }
+
+    &:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--theme-color) 65%, transparent);
+      outline-offset: 2px;
+    }
   }
 
   .sidebar-cmd-kbd {
@@ -413,6 +418,11 @@
       .obs-nav-icon {
         color: var(--art-gray-800);
       }
+    }
+
+    &:focus-visible {
+      outline: 2px solid color-mix(in srgb, var(--theme-color) 65%, transparent);
+      outline-offset: -2px;
     }
 
     &.has-active {

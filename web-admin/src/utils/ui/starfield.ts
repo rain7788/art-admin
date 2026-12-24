@@ -105,8 +105,8 @@ void main(){
     c=mix(uBg,c,.28+.72*quiet);
   }else{
     c=uBg;
-    c=mix(c,vec3(.62,.84,.81),pow(k.r,1.25)*.50*uAmt);
-    c=mix(c,vec3(.68,.79,.91),pow(k.g,1.35)*.46*uAmt);
+    c=mix(c,vec3(.66,.87,.84),pow(k.r,1.25)*.46*uAmt);
+    c=mix(c,vec3(.74,.86,.93),pow(k.g,1.35)*.36*uAmt);
     c=mix(c,vec3(1),exp(-r2*6.)*(.16+uWarp*.4));
     c=mix(c,vec3(.93,.80,.80),exp(-r2*3.)*uAlert*.6);
     c=mix(uBg,c,.25+.75*quiet);

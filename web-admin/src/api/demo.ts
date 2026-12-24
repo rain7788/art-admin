@@ -19,10 +19,11 @@ export function fetchBatchEnqueueMessage(data: { messages: string[] }) {
 }
 
 // 查询队列状态
-export function fetchQueueStatus() {
-    return request.get<{ queueLength: number }>({
-        url: '/admin/demo/queue/status'
-    })
+export function fetchQueueStatus(options?: { silent?: boolean }) {
+  return request.get<{ queueLength: number }>({
+    url: '/admin/demo/queue/status',
+    showErrorMessage: !options?.silent
+  })
 }
 
 // ===================== Demo 分布式锁 =====================
@@ -54,14 +55,15 @@ export function fetchWaitLock(data: { holdSeconds?: number; waitSeconds?: number
 }
 
 // 查询锁状态
-export function fetchLockStatus() {
-    return request.get<{
-        isLocked: boolean
-        lockKey: string
-        remainingTtlSeconds: number
-    }>({
-        url: '/admin/demo/lock/status'
-    })
+export function fetchLockStatus(options?: { silent?: boolean }) {
+  return request.get<{
+    isLocked: boolean
+    lockKey: string
+    remainingTtlSeconds: number
+  }>({
+    url: '/admin/demo/lock/status',
+    showErrorMessage: !options?.silent
+  })
 }
 
 // ===================== Demo 延迟消息队列 =====================
@@ -99,15 +101,16 @@ export function fetchDelayBatchEnqueue(data: {
 }
 
 // 查询延迟队列状态
-export function fetchDelayQueueStatus() {
-    return request.get<{
-        totalCount: number
-        readyCount: number
-        pendingCount: number
-        nextFireAtUtc: string | null
-    }>({
-        url: '/admin/demo/delay-queue/status'
-    })
+export function fetchDelayQueueStatus(options?: { silent?: boolean }) {
+  return request.get<{
+    totalCount: number
+    readyCount: number
+    pendingCount: number
+    nextFireAtUtc: string | null
+  }>({
+    url: '/admin/demo/delay-queue/status',
+    showErrorMessage: !options?.silent
+  })
 }
 
 // 预览队列消息
