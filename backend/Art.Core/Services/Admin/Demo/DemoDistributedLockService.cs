@@ -14,6 +14,7 @@ public class DemoDistributedLockService
 {
     private readonly RedisClient _cache;
     private const string DemoLockKey = "demo:lock:shared";
+    private const int WaitRetryIntervalMs = 200;
 
     public DemoDistributedLockService(RedisClient cache)
     {
@@ -61,12 +62,14 @@ public class DemoDistributedLockService
         var holdSeconds = Math.Clamp(request.HoldSeconds ?? 3, 1, 15);
         var waitSeconds = Math.Clamp(request.WaitSeconds ?? 10, 1, 30);
 
+        var waitWatch = global::System.Diagnostics.Stopwatch.StartNew();
         await using var locker = await _cache.LockAsync(
             DemoLockKey,
             timeout: TimeSpan.FromSeconds(holdSeconds + 5),
             waitTimeout: TimeSpan.FromSeconds(waitSeconds),
-            retryInterval: 200,
+            retryInterval: WaitRetryIntervalMs,
             enableWatchdog: true);
+        var waitedMs = waitWatch.ElapsedMilliseconds;
 
         if (locker == null)
         {
@@ -75,6 +78,7 @@ public class DemoDistributedLockService
                 Acquired = false,
                 Message = $"获取锁失败：等待 {waitSeconds}s 超时，锁仍被其他人持有",
                 LockKey = DemoLockKey,
+                WaitedMs = waitedMs,
                 HeldForMs = 0
             };
         }
@@ -84,11 +88,15 @@ public class DemoDistributedLockService
         await Task.Delay(TimeSpan.FromSeconds(holdSeconds));
         sw.Stop();
 
+        // 至少重试过一次才算排过队
+        var waitText = waitedMs < WaitRetryIntervalMs ? "无需等待" : $"排队等待 {waitedMs}ms";
+
         return new DemoLockResultResponse
         {
             Acquired = true,
-            Message = $"获取锁成功（等待后获得），持有 {sw.ElapsedMilliseconds}ms 后释放（await using 自动释放）",
+            Message = $"获取锁成功（{waitText}），持有 {sw.ElapsedMilliseconds}ms 后释放（await using 自动释放）",
             LockKey = DemoLockKey,
+            WaitedMs = waitedMs,
             HeldForMs = sw.ElapsedMilliseconds
         };
     }
@@ -137,6 +145,15 @@ public class DemoLockResultResponse
     public bool Acquired { get; set; }
     public string Message { get; set; } = "";
     public string LockKey { get; set; } = "";
+
+    /// <summary>
+    /// 拿到锁（或等待超时）之前等了多久；TryLock 不等待，始终为 0
+    /// </summary>
+    public long WaitedMs { get; set; }
+
+    /// <summary>
+    /// 拿到锁后持有了多久
+    /// </summary>
     public long HeldForMs { get; set; }
 }
 

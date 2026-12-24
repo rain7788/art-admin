@@ -34,6 +34,7 @@ export function fetchTryLock(data: { holdSeconds?: number }) {
         acquired: boolean
         message: string
         lockKey: string
+        waitedMs: number
         heldForMs: number
     }>({
         url: '/admin/demo/lock/try',
@@ -47,6 +48,7 @@ export function fetchWaitLock(data: { holdSeconds?: number; waitSeconds?: number
         acquired: boolean
         message: string
         lockKey: string
+        waitedMs: number
         heldForMs: number
     }>({
         url: '/admin/demo/lock/wait',

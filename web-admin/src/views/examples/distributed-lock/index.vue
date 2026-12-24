@@ -259,10 +259,7 @@ await DoSomethingAsync();</code></pre>
     tryLocking.value = true
     try {
       const res = await track('try', fetchTryLock({ holdSeconds: tryLockHoldSeconds.value }))
-      appendLog(
-        `TryLock: ${res.message}${res.acquired ? ` (持有 ${res.heldForMs}ms)` : ''}`,
-        Boolean(res.acquired)
-      )
+      appendLog(`TryLock: ${res.message}`, Boolean(res.acquired))
       await refreshStatus()
     } catch {
       // 全局拦截器已处理
@@ -281,10 +278,7 @@ await DoSomethingAsync();</code></pre>
           waitSeconds: waitLockWaitSeconds.value
         })
       )
-      appendLog(
-        `LockAsync: ${res.message}${res.acquired ? ` (持有 ${res.heldForMs}ms)` : ''}`,
-        Boolean(res.acquired)
-      )
+      appendLog(`LockAsync: ${res.message}`, Boolean(res.acquired))
       await refreshStatus()
     } catch {
       // 全局拦截器已处理
@@ -293,23 +287,27 @@ await DoSomethingAsync();</code></pre>
     }
   }
 
+  /** 同时发出 3 路请求，每一路返回时立即写回执，时间才能反映先后顺序 */
+  const runConcurrent = (
+    name: string,
+    kind: 'try' | 'wait',
+    send: () => Promise<{ acquired: boolean; message: string }>
+  ) =>
+    Promise.all(
+      Array.from({ length: 3 }, async (_, i) => {
+        const res = await track(kind, send()).catch(() => ({
+          acquired: false,
+          message: '请求失败'
+        }))
+        appendLog(`并发 ${name} #${i + 1}: ${res.message}`, Boolean(res.acquired))
+      })
+    )
+
   const handleConcurrentTryLock = async () => {
     if (concurrentTryLocking.value || concurrentWaitLocking.value) return
     concurrentTryLocking.value = true
     try {
-      const results = await Promise.all(
-        Array.from({ length: 3 }, () =>
-          track('try', fetchTryLock({ holdSeconds: 5 })).catch(() => ({
-            acquired: false,
-            message: '请求失败',
-            lockKey: '',
-            heldForMs: 0
-          }))
-        )
-      )
-      results.forEach((r, i) =>
-        appendLog(`并发 TryLock #${i + 1}: ${r.message}`, Boolean(r.acquired))
-      )
+      await runConcurrent('TryLock', 'try', () => fetchTryLock({ holdSeconds: 5 }))
       await refreshStatus()
     } finally {
       concurrentTryLocking.value = false
@@ -320,18 +318,8 @@ await DoSomethingAsync();</code></pre>
     if (concurrentTryLocking.value || concurrentWaitLocking.value) return
     concurrentWaitLocking.value = true
     try {
-      const results = await Promise.all(
-        Array.from({ length: 3 }, () =>
-          track('wait', fetchWaitLock({ holdSeconds: 2, waitSeconds: 15 })).catch(() => ({
-            acquired: false,
-            message: '请求失败',
-            lockKey: '',
-            heldForMs: 0
-          }))
-        )
-      )
-      results.forEach((r, i) =>
-        appendLog(`并发 WaitLock #${i + 1}: ${r.message}`, Boolean(r.acquired))
+      await runConcurrent('WaitLock', 'wait', () =>
+        fetchWaitLock({ holdSeconds: 2, waitSeconds: 15 })
       )
       await refreshStatus()
     } finally {
