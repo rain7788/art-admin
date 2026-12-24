@@ -13,7 +13,7 @@ public class ConfigurationDefaultsTests
     [InlineData("Development")]
     public void DemoMode_IsOffUnlessExplicitlyEnabled(string environment)
     {
-        // 演示模式会放开 Swagger、跳过登录失败锁定，只应由演示站显式开启（Settings__DemoMode=true）
+        // 演示模式会跳过登录失败锁定，只应由演示站显式开启（Settings__DemoMode=true）
         var configuration = new ConfigurationBuilder()
             .SetBasePath(AppContext.BaseDirectory)
             .AddJsonFile("appsettings.json", optional: false)

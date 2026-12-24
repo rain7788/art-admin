@@ -18,9 +18,6 @@ export const WEB_LINKS = {
   // 项目文档官网
   DOCS: 'https://aftbay.com',
 
-  // Swagger 接口文档
-  SWAGGER: 'https://api.aftbay.com/swagger',
-
   // 精简版本
   LiteVersion: 'https://github.com/rain7788/art-admin',
 

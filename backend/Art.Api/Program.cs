@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
-using Microsoft.OpenApi;
 using Art.Api.Hosting;
 using Art.Core.Services.Admin.System;
 using Art.Core.Workers;
@@ -17,7 +16,6 @@ using Serilog;
 using Serilog.Events;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Art.Infra.Cache;
-using SwaggerSloop;
 using Art.Infra.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -116,38 +114,6 @@ services.AddCors(options =>
     });
 });
 
-// Swagger
-services.AddEndpointsApiExplorer();
-services.AddSwaggerGen(options =>
-{
-    options.SwaggerDoc(ApiGroups.Admin, new() { Title = "Art 管理端 API", Version = "v1" });
-    options.SwaggerDoc(ApiGroups.App, new() { Title = "Art 应用端 API", Version = "v1" });
-    options.SwaggerDoc(ApiGroups.Common, new() { Title = "Art 公共端 API", Version = "v1" });
-    options.DocInclusionPredicate((docName, apiDesc) => apiDesc.GroupName == docName);
-    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-    {
-        Description = "JWT Authorization header using the Bearer scheme",
-        Name = "Authorization",
-        In = ParameterLocation.Header,
-        Type = SecuritySchemeType.Http,
-        Scheme = "Bearer",
-        BearerFormat = "JWT"
-    });
-    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
-    {
-        {
-            new OpenApiSecuritySchemeReference("Bearer", document, null),
-            new List<string>()
-        }
-    });
-
-    // 加载 XML 注释文档
-    var xmlFile = $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
-    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
-    if (File.Exists(xmlPath))
-        options.IncludeXmlComments(xmlPath);
-});
-
 // ========== 构建应用 ==========
 var app = builder.Build();
 
@@ -174,23 +140,6 @@ app.UseMiddleware<ExceptionMiddleware>();
 app.UseMiddleware<RequestResponseLoggingMiddleware>();
 app.UseMiddleware<AuthorizationMiddleware>();
 app.UseMiddleware<DemoModeMiddleware>();
-
-// Swagger：开发环境、演示模式或显式开启 Settings:EnableSwagger 时提供，正式生产默认关闭
-var enableSwagger = app.Environment.IsDevelopment()
-                    || configuration.GetValue<bool>("Settings:DemoMode")
-                    || configuration.GetValue<bool>("Settings:EnableSwagger");
-if (enableSwagger)
-{
-    app.UseSwagger();
-    app.UseSwaggerSloop(options =>
-    {
-        options.DocumentTitle = "Art API";
-        options.DefaultTheme = SwaggerSloopTheme.Auto;
-        options.SwaggerEndpoint($"/swagger/{ApiGroups.Admin}/swagger.json", "管理端");
-        options.SwaggerEndpoint($"/swagger/{ApiGroups.App}/swagger.json", "应用端");
-        options.SwaggerEndpoint($"/swagger/{ApiGroups.Common}/swagger.json", "公共端");
-    });
-}
 
 // ========== 路由配置 ==========
 app.ConfigureApiGroups();

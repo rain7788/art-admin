@@ -113,21 +113,20 @@
           <span class="obs-muted">{{ NODE_STATE_LABEL[node.state] }}</span>
         </div>
 
-        <div class="obs-panel-head mt-8"><h2>实验室</h2></div>
-        <div class="obs-labs">
-          <button v-if="canViewLock" type="button" @click="goPath('/demo/distributed-lock')">
-            <ArtSvgIcon icon="ri:lock-line" />分布式锁
-          </button>
-          <button v-if="canViewDelay" type="button" @click="goPath('/demo/delay-queue')">
-            <ArtSvgIcon icon="ri:timer-line" />延迟队列
-          </button>
-          <button v-if="canViewQueue" type="button" @click="goPath('/demo/message-queue')">
-            <ArtSvgIcon icon="ri:mail-send-line" />消息队列
-          </button>
-          <button type="button" @click="openExternal(WEB_LINKS.SWAGGER)">
-            <ArtSvgIcon icon="ri:code-s-slash-line" />API 文档
-          </button>
-        </div>
+        <template v-if="canViewLock || canViewDelay || canViewQueue">
+          <div class="obs-panel-head mt-8"><h2>实验室</h2></div>
+          <div class="obs-labs">
+            <button v-if="canViewLock" type="button" @click="goPath('/demo/distributed-lock')">
+              <ArtSvgIcon icon="ri:lock-line" />分布式锁
+            </button>
+            <button v-if="canViewDelay" type="button" @click="goPath('/demo/delay-queue')">
+              <ArtSvgIcon icon="ri:timer-line" />延迟队列
+            </button>
+            <button v-if="canViewQueue" type="button" @click="goPath('/demo/message-queue')">
+              <ArtSvgIcon icon="ri:mail-send-line" />消息队列
+            </button>
+          </div>
+        </template>
       </div>
     </section>
   </div>
@@ -141,7 +140,6 @@
   import { useUiScale } from '@/hooks/core/useUiScale'
   import { useMenuStore } from '@/store/modules/menu'
   import type { AppRouteRecord } from '@/types/router'
-  import { WEB_LINKS } from '@/utils/constants'
   import { useMotion } from '@/hooks/core/useMotion'
   import { useSky } from '@/hooks/core/useSky'
   import RequestTrend, { type HourlyCount } from './modules/request-trend.vue'
@@ -544,10 +542,6 @@
     goPath('/system/log')
   }
 
-  const openExternal = (url: string) => {
-    window.open(url, '_blank', 'noopener,noreferrer')
-  }
-
   onMounted(() => {
     void loadCockpitData()
   })
@@ -924,6 +918,11 @@
       &:focus-visible {
         outline: 2px solid color-mix(in srgb, var(--theme-color) 65%, transparent);
         outline-offset: 2px;
+      }
+
+      // 个数为奇数时，最后一个占满整行
+      &:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
       }
     }
   }

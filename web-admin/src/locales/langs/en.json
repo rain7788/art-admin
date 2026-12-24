@@ -21,7 +21,6 @@
     "actions": {
       "collapseSidebar": "Collapse sidebar",
       "expandSidebar": "Expand sidebar",
-      "swaggerDocs": "Swagger API docs",
       "lightMode": "Switch to light mode",
       "darkMode": "Switch to dark mode",
       "settings": "Interface settings"

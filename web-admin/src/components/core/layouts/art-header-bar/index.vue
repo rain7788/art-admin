@@ -56,15 +56,6 @@
           <span>{{ healthLabel }}</span>
         </div>
 
-        <!-- Swagger API 文档快捷入口 -->
-        <ArtIconButton
-          icon="ri:code-s-slash-line"
-          class="!size-7.5 !text-[17px] max-md:!hidden"
-          :title="$t('topBar.actions.swaggerDocs')"
-          :aria-label="$t('topBar.actions.swaggerDocs')"
-          @click="openSwaggerDocs"
-        />
-
         <!-- 搜索（顶部/折叠菜单时在顶栏保留 ⌘K 入口；左侧展开时已内置在侧栏） -->
         <button
           v-if="shouldShowGlobalSearch && (!isLeftMenu || !menuOpen)"
@@ -151,7 +142,6 @@
   import { useCommon } from '@/hooks/core/useCommon'
   import { useHeaderBar } from '@/hooks/core/useHeaderBar'
   import { usePagePolling } from '@/hooks/core/usePagePolling'
-  import { WEB_LINKS } from '@/utils/constants'
   import { fetchHealthReady } from '@/api/common'
   import ArtUserMenu from './widget/ArtUserMenu.vue'
 
@@ -214,10 +204,6 @@
   }
 
   usePagePolling(checkBackendHealth, HEALTH_POLL_INTERVAL)
-
-  const openSwaggerDocs = () => {
-    window.open(WEB_LINKS.SWAGGER, '_blank', 'noopener,noreferrer')
-  }
 
   // 菜单类型判断
   const isLeftMenu = computed(() => menuType.value === MenuTypeEnum.LEFT)
