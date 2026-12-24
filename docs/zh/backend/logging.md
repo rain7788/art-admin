@@ -84,10 +84,10 @@ group.MapGroup("health").SkipRequestLogging();
 
 | 接口 | 说明 |
 | --- | --- |
-| `POST /admin/system/log/list` | 按天分页查询，支持级别、时间、路径、状态码等条件 |
+| `POST /admin/system/log/list` | 按天分页查询，支持级别、时间、路径、状态码等条件；`requestsOnly: true` 只返回请求日志，口径与 `trend` 一致 |
 | `GET /admin/system/log/trend` | 最近 12 小时（含当前小时）每小时的请求数 `[{ hour, count }]`，按时间升序，没有请求的小时为 0 |
 
-`trend` 只统计带状态码的请求日志，应用自身的日志不计入；窗口跨过零点时会同时查询前一天的分表。总览页的请求曲线使用这个接口。
+`trend` 只统计带状态码的请求日志，应用自身的日志不计入；窗口跨过零点时会同时查询前一天的分表。总览页的请求曲线使用这个接口，请求总数使用 `list` 加 `requestsOnly`。
 
 ## 日志清理
 

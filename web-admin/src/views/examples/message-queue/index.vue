@@ -34,7 +34,7 @@
       </div>
       <div class="lab-ribbon-cell">
         <div class="lab-ribbon-label">单轮窗口 / 处理间隔</div>
-        <div class="art-mono text-sm font-medium text-g-800 mt-2.5">30s / 20ms</div>
+        <div class="art-mono text-sm font-medium text-g-800 mt-2.5">30s / 100ms</div>
       </div>
     </section>
 
@@ -75,7 +75,7 @@
           </div>
           <div class="lab-terminal art-mono">
             <div v-if="!logs.length" class="text-g-500">
-              待命：发送消息后，后台 Worker 每秒自动 RPOP 消费（日志关键字 [DemoQueue]）…
+              待命：发送消息后，后台 Worker 每 100ms 自动 RPOP 一批（日志关键字 [DemoQueue]）…
             </div>
             <div v-for="(line, i) in logs" :key="i" class="text-g-800">
               <span class="text-g-500 mr-2">[{{ line.time }}]</span>

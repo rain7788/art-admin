@@ -145,6 +145,10 @@ GROUP BY HOUR(_ts)";
         // 排除日志查询接口自身的日志
         conditions.Add($"(request_path IS NULL OR request_path NOT LIKE {LogQueryPath})");
 
+        // 只有请求日志带状态码
+        if (model.RequestsOnly)
+            conditions.Add("status_code IS NOT NULL AND request_path IS NOT NULL");
+
         if (!string.IsNullOrWhiteSpace(model.Level))
             conditions.Add("level = @level");
 

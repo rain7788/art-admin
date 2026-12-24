@@ -233,7 +233,9 @@
           label: '耗时',
           width: 190,
           formatter: (row: SysLogItem) => {
-            const elapsed = Math.round(row.elapsed || 0)
+            // 应用自身的日志没有耗时
+            if (row.elapsed == null) return '-'
+            const elapsed = Math.round(row.elapsed)
             // 耗时条以 100ms 为满格，与总览页一致；超过 1 秒标红
             const width = `${Math.min(100, Math.max(3, elapsed))}%`
             return h('div', { class: ['log-elapsed', elapsed > 1000 ? 'is-error' : ''] }, [

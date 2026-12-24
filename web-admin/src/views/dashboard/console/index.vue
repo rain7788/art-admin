@@ -144,7 +144,7 @@
   import { useSky } from '@/hooks/core/useSky'
   import RequestTrend, { type HourlyCount } from './modules/request-trend.vue'
   import RollingNumber from './modules/rolling-number.vue'
-  import { isRequestLog, useRequestStream } from './modules/useRequestStream'
+  import { useRequestStream } from './modules/useRequestStream'
 
   defineOptions({ name: 'Console' })
 
@@ -380,11 +380,19 @@
         canViewMenuTree.value ? fetchGetMenuTree({ silent: true }) : Promise.resolve(null),
         canViewLogs.value
           ? fetchLogList(
-              { queryDate: getLocalToday(), pageIndex: 1, pageSize: SAMPLE_SIZE },
+              {
+                queryDate: getLocalToday(),
+                requestsOnly: true,
+                pageIndex: 1,
+                pageSize: SAMPLE_SIZE
+              },
               { silent: true }
             )
           : Promise.resolve(null),
-        fetchHealthReady(),
+        // 只计探针自身的耗时，不受其他统计接口影响
+        fetchHealthReady().finally(() => {
+          metrics.healthLatency = Math.max(1, Math.round(performance.now() - healthStart))
+        }),
         canViewLock.value ? fetchLockStatus({ silent: true }) : Promise.resolve(null),
         canViewQueue.value ? fetchQueueStatus({ silent: true }) : Promise.resolve(null),
         canViewDelay.value ? fetchDelayQueueStatus({ silent: true }) : Promise.resolve(null),
@@ -407,11 +415,10 @@
     if (canViewLogs.value && logRes.status === 'fulfilled' && logRes.value) {
       const list = Array.isArray(logRes.value.data) ? logRes.value.data : []
       metrics.todayLogTotal = logRes.value.total ?? list.length
-      logs.value = list.filter(isRequestLog)
+      logs.value = list
       markSeen(list)
     }
 
-    metrics.healthLatency = Math.max(1, Math.round(performance.now() - healthStart))
     if (healthRes.status === 'fulfilled' && healthRes.value) {
       const toState = (status?: string): NodeState =>
         String(status || '').toLowerCase() === 'healthy' ? 'healthy' : 'unhealthy'
@@ -452,7 +459,15 @@
   })
 
   const heroSubtitle = computed(() => {
-    if (!canViewLogs.value) return '基础设施探针正常，当前账号未分配日志查看权限'
+    if (!canViewLogs.value) {
+      const states = infraNodes.value.map((node) => node.state)
+      const probe = states.includes('unhealthy')
+        ? '基础设施探针异常'
+        : states.includes('unknown')
+          ? '无法获取基础设施状态'
+          : '基础设施探针正常'
+      return `${probe}，当前账号未分配日志查看权限`
+    }
     const { size, failed, avgElapsed } = sample.value
     if (logsFailed.value) return '请稍后刷新重试'
     if (!size) return '今天还没有请求记录'

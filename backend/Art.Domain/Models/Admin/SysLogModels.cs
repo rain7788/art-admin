@@ -57,6 +57,11 @@ public class SysLogListRequest
     public int? StatusCode { get; set; }
 
     /// <summary>
+    /// 只查请求日志，不含应用自身的日志；口径与每小时请求量一致
+    /// </summary>
+    public bool RequestsOnly { get; set; }
+
+    /// <summary>
     /// 页码（从 1 开始）
     /// </summary>
     public int PageIndex { get; set; } = 1;

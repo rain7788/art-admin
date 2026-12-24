@@ -1,4 +1,5 @@
 using Art.Core.Services.Admin.System;
+using Art.Domain.Models.Admin;
 using Art.Infra.Framework;
 using Art.Infra.Logging;
 using MySqlConnector;
@@ -56,7 +57,38 @@ public class MySqlLogTrendTests
         Assert.All(trend, x => Assert.Equal(0, x.Count));
     }
 
-    private static async Task<List<Domain.Models.Admin.SysLogTrendItem>> GetTrendAsync(DateTime now)
+    [IntegrationFact(IntegrationDependency.MySql)]
+    public async Task List_RequestsOnly_MatchesTrendAndExcludesApplicationLogs()
+    {
+        var day = new DateTime(2099, 9, 1);
+        var tables = new DailyLogTableManager(MySql!);
+        try
+        {
+            await tables.EnsureTableExistsAsync(day);
+            await InsertAsync(day.AddHours(1), "/admin/system/user/list", 200);
+            await InsertAsync(day.AddHours(2), "/admin/system/role/list", 500);
+            await InsertAsync(day.AddHours(2), "/admin/system/log/list", 200);
+            for (var i = 0; i < 5; i++)
+                await InsertAsync(day.AddHours(3), null, null);
+
+            await using var context = CreateMySqlContext();
+            var service = new SysLogService(new RequestContext(), context);
+            var all = await service.GetListAsync(new SysLogListRequest { QueryDate = day });
+            var requests = await service.GetListAsync(new SysLogListRequest { QueryDate = day, RequestsOnly = true });
+            var trend = await service.GetTrendAsync(day.AddHours(3));
+
+            Assert.Equal(7, all.Total);
+            Assert.Equal(2, requests.Total);
+            Assert.Equal(["/admin/system/role/list", "/admin/system/user/list"], requests.Data.Select(x => x.RequestPath));
+            Assert.Equal(requests.Total, trend.Sum(x => x.Count));
+        }
+        finally
+        {
+            await tables.DropTableAsync(day);
+        }
+    }
+
+    private static async Task<List<SysLogTrendItem>> GetTrendAsync(DateTime now)
     {
         await using var context = CreateMySqlContext();
         return await new SysLogService(new RequestContext(), context).GetTrendAsync(now);

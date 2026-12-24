@@ -108,7 +108,7 @@
             <div>
               <h3 class="lab-block-title">队列消息预览（只读不消费）</h3>
               <p class="text-xs text-g-500 mt-0.5">
-                后台 Worker 每秒自动原子拉取到期消息，可在系统日志检索 [DemoDelayQueue]
+                后台 Worker 每 500ms 自动原子拉取到期消息，可在系统日志检索 [DemoDelayQueue]
               </p>
             </div>
           </div>
@@ -231,6 +231,13 @@ foreach (var msg in messages)
     return d.toLocaleTimeString('zh-CN', { hour12: false })
   }
 
+  /** 内容相同的消息会互相覆盖，精确到毫秒以免连续投递的两批重名 */
+  const timeStamp = () => {
+    const d = new Date()
+    const ms = String(d.getMilliseconds()).padStart(3, '0')
+    return `${d.toLocaleTimeString('zh-CN', { hour12: false })}.${ms}`
+  }
+
   const refreshStatus = async () => {
     try {
       status.value = await fetchDelayQueueStatus()
@@ -275,9 +282,10 @@ foreach (var msg in messages)
   const handleBatchSend = async (count: number, delay: number) => {
     batchSending.value = true
     try {
+      const stamp = timeStamp()
       const messages = Array.from(
         { length: count },
-        (_, i) => `延迟测试 ${i + 1}/${count} - ${new Date().toLocaleTimeString()}`
+        (_, i) => `延迟测试 ${i + 1}/${count} - ${stamp}`
       )
       await fetchDelayBatchEnqueue({ messages, delaySeconds: delay })
       ElMessage.success(`已批量投递 ${count} 条，${delay}s 后到期`)
@@ -295,7 +303,7 @@ foreach (var msg in messages)
       const delays = [5, 15, 30, 60]
       for (const d of delays) {
         await fetchDelayEnqueue({
-          message: `梯度消息 · ${d}s 后到期 - ${new Date().toLocaleTimeString()}`,
+          message: `梯度消息 · ${d}s 后到期 - ${timeStamp()}`,
           delaySeconds: d
         })
       }

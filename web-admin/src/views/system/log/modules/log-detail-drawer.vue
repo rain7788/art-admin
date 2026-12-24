@@ -43,7 +43,7 @@
         </ElDescriptionsItem>
         <ElDescriptionsItem label="耗时">
           <span :class="getElapsedClass(logData.elapsed)">
-            {{ Math.round(logData.elapsed || 0) }}ms
+            {{ logData.elapsed == null ? '-' : `${Math.round(logData.elapsed)}ms` }}
           </span>
         </ElDescriptionsItem>
       </ElDescriptions>

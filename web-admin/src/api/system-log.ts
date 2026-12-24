@@ -21,6 +21,8 @@ export interface SysLogListRequest {
   ipAddress?: string
   /** 状态码 */
   statusCode?: number
+  /** 只查请求日志，不含应用自身的日志 */
+  requestsOnly?: boolean
   /** 页码 */
   pageIndex?: number
   /** 每页数量 */

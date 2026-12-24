@@ -84,10 +84,10 @@ The admin endpoints live in `SysLogRouter`. Both require the system log menu per
 
 | Endpoint | Description |
 | --- | --- |
-| `POST /admin/system/log/list` | Paged query for a single day, with filters such as level, time, path, and status code |
+| `POST /admin/system/log/list` | Paged query for a single day, with filters such as level, time, path, and status code. `requestsOnly: true` returns only request logs, counted the same way as `trend` |
 | `GET /admin/system/log/trend` | Requests per hour for the last 12 hours, including the current one, as `[{ hour, count }]` in chronological order. Hours without requests return 0 |
 
-`trend` counts only request logs, which carry a status code, and ignores application logs. When the window crosses midnight it also reads the previous day's table. The request curve on the overview page uses this endpoint.
+`trend` counts only request logs, which carry a status code, and ignores application logs. When the window crosses midnight it also reads the previous day's table. The request curve on the overview page uses this endpoint, and the request total uses `list` with `requestsOnly`.
 
 ## Log Cleanup
 
