@@ -611,7 +611,9 @@
     text-wrap: balance;
   }
 
+  // 图表铺满首屏且为绝对定位，按钮需要定位才能浮在它上方接收点击
   .obs-hero-actions {
+    position: relative;
     display: flex;
     pointer-events: auto;
     gap: 8px;
