@@ -18,12 +18,12 @@ body {
 
 ::-webkit-scrollbar-thumb {
   border-radius: 99px;
-  background-color: rgba(100, 116, 139, 0.26) !important;
+  background-color: rgba(100, 118, 107, 0.26) !important;
   transition: background-color 0.2s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(100, 116, 139, 0.44) !important;
+  background-color: rgba(100, 118, 107, 0.44) !important;
 }
 
 ::-webkit-scrollbar-button {
@@ -37,10 +37,10 @@ body {
   }
 
   ::-webkit-scrollbar-thumb {
-    background-color: rgba(148, 163, 184, 0.22) !important;
+    background-color: rgba(148, 166, 155, 0.22) !important;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(148, 163, 184, 0.38) !important;
+    background-color: rgba(148, 166, 155, 0.38) !important;
   }
 }

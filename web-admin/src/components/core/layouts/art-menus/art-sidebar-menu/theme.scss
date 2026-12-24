@@ -29,7 +29,7 @@ $popup-menu-radius: 7px;
   }
 }
 
-// 通用选中样式（Obsidian 左侧 2.5px Indigo 极细指示条 + 高对比中性底）
+// 通用选中样式（Obsidian 左侧 2.5px 丹橙极细指示条 + 高对比中性底）
 @mixin menu-active($color, $bg-color, $icon-color: var(--theme-color)) {
   .el-menu-item.is-active {
     position: relative;
@@ -43,7 +43,7 @@ $popup-menu-radius: 7px;
       left: 0;
       width: 2.5px;
       content: '';
-      background: var(--theme-color);
+      background: var(--art-spark);
       border-radius: 99px;
     }
 
@@ -216,7 +216,7 @@ $popup-menu-radius: 7px;
         width: 4px;
         height: 100%;
         content: '';
-        background: var(--theme-color);
+        background: var(--art-spark);
       }
     }
 

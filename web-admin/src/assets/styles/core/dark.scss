@@ -1,30 +1,30 @@
 /*
-* 深色主题（Graphite Neutral · 中性石墨）
+* 深色主题（Pine Night · 松夜）
 * 单页面移除深色主题 document.getElementsByTagName("html")[0].removeAttribute('class')
 */
 
-$font-color: rgba(#f1f5f9, 0.88);
+$font-color: rgba(#f1f6f3, 0.88);
 
 /* 覆盖 element-plus 默认深色背景色与边框变量 */
 html.dark {
-  // element-plus 核心表面变量对齐中性石墨深色体系
+  // element-plus 核心表面变量对齐松夜深色体系
   --el-bg-color: var(--art-surface-elev);
   --el-bg-color-page: var(--default-bg-color);
   --el-bg-color-overlay: var(--art-surface-elev);
   --el-fill-color-blank: transparent;
   --el-fill-color-light: var(--art-surface-subtle);
-  --el-fill-color-lighter: #181d22;
-  --el-border-color: rgb(226 232 240 / 14%);
-  --el-border-color-hover: rgb(226 232 240 / 24%);
-  --el-border-color-light: rgb(226 232 240 / 9%);
-  --el-border-color-lighter: rgb(226 232 240 / 6%);
-  --el-text-color-primary: #f1f5f9;
+  --el-fill-color-lighter: var(--art-surface-elev);
+  --el-border-color: rgb(224 232 227 / 14%);
+  --el-border-color-hover: rgb(224 232 227 / 24%);
+  --el-border-color-light: rgb(224 232 227 / 9%);
+  --el-border-color-lighter: rgb(224 232 227 / 6%);
+  --el-text-color-primary: var(--art-gray-900);
   --el-text-color-regular: #{$font-color};
-  --el-text-color-secondary: #9da8b7;
-  --el-text-color-placeholder: #8592a2;
+  --el-text-color-secondary: var(--art-gray-600);
+  --el-text-color-placeholder: var(--art-gray-500);
 
   // 输入与选择控件铺极淡内嵌底色，与页面背景和弹窗浮层拉开触感层次（低优先级，不干扰特殊样式覆盖）
   :where(.el-input__wrapper, .el-select__wrapper, .el-textarea__inner) {
-    background-color: rgb(226 232 240 / 3.5%);
+    background-color: rgb(224 232 227 / 3.5%);
   }
 }

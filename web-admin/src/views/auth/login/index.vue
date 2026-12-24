@@ -344,11 +344,11 @@
     }
 
     html:not(.dark) & :deep(.el-input__wrapper) {
-      box-shadow: 0 1px 0 rgb(15 23 42 / 24%) !important;
+      box-shadow: 0 1px 0 rgb(14 27 20 / 24%) !important;
     }
 
     html:not(.dark) &:hover :deep(.el-input__wrapper) {
-      box-shadow: 0 1px 0 rgb(15 23 42 / 46%) !important;
+      box-shadow: 0 1px 0 rgb(14 27 20 / 46%) !important;
     }
 
     :deep(.el-input__inner) {

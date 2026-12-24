@@ -18,9 +18,9 @@
           y2="60"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#0d2c28" />
-          <stop offset="48%" stop-color="#0f5f57" />
-          <stop offset="100%" stop-color="#14b8a6" />
+          <stop offset="0%" stop-color="#062619" />
+          <stop offset="48%" stop-color="#085f41" />
+          <stop offset="100%" stop-color="#09bb83" />
         </linearGradient>
         <linearGradient
           :id="`${uid}-left`"
@@ -31,7 +31,7 @@
           gradientUnits="userSpaceOnUse"
         >
           <stop offset="0%" stop-color="#FFFFFF" />
-          <stop offset="100%" stop-color="#c9ece5" />
+          <stop offset="100%" stop-color="#cdeed9" />
         </linearGradient>
         <linearGradient
           :id="`${uid}-right`"
@@ -41,8 +41,8 @@
           y2="50"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#e3f5f1" />
-          <stop offset="100%" stop-color="#7fd6c8" />
+          <stop offset="0%" stop-color="#e4f6ea" />
+          <stop offset="100%" stop-color="#79d7ad" />
         </linearGradient>
         <linearGradient
           :id="`${uid}-bar`"
@@ -52,9 +52,9 @@
           y2="38"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stop-color="#99e6da" />
-          <stop offset="50%" stop-color="#FFFFFF" />
-          <stop offset="100%" stop-color="#99e6da" />
+          <stop offset="0%" stop-color="#f5862e" />
+          <stop offset="50%" stop-color="#f8d8b4" />
+          <stop offset="100%" stop-color="#f5862e" />
         </linearGradient>
       </defs>
       <rect x="2" y="2" width="60" height="60" rx="16" :fill="`url(#${uid}-bg)`" />

@@ -312,6 +312,11 @@ html.dark .el-card {
     }
   }
 
+  // 朴素和链接按钮的文字取主题色的可读明度
+  &.el-button--primary:is(.is-plain, .is-link, .is-text) {
+    --el-button-text-color: var(--theme-color);
+  }
+
   &.el-button--text {
     background-color: transparent !important;
     padding: 0 !important;
@@ -346,7 +351,7 @@ html.dark .el-card {
     background-color: var(--default-box-color) !important;
     border-radius: 6px !important;
     box-shadow:
-      0 1px 3px rgba(15, 23, 42, 0.09),
+      0 1px 3px rgba(14, 27, 20, 0.09),
       0 0 0 1px var(--art-card-border) !important;
   }
 
@@ -394,25 +399,25 @@ html.dark .el-card {
   }
 
   &.el-tag--primary:not(.el-tag--dark) {
-    color: color-mix(in srgb, var(--theme-color) 62%, #0f172a);
+    color: color-mix(in srgb, var(--theme-color) 84%, var(--art-gray-900));
     background-color: var(--art-el-active-color);
     border-color: color-mix(in srgb, var(--theme-color) 20%, transparent);
   }
 
   &.el-tag--success:not(.el-tag--dark) {
-    color: var(--art-success);
+    color: color-mix(in srgb, var(--art-success) 84%, var(--art-gray-900));
     background-color: color-mix(in srgb, var(--art-success) 11%, transparent);
     border-color: color-mix(in srgb, var(--art-success) 20%, transparent);
   }
 
   &.el-tag--warning:not(.el-tag--dark) {
-    color: var(--art-warning);
+    color: color-mix(in srgb, var(--art-warning) 84%, var(--art-gray-900));
     background-color: color-mix(in srgb, var(--art-warning) 11%, transparent);
     border-color: color-mix(in srgb, var(--art-warning) 20%, transparent);
   }
 
   &.el-tag--danger:not(.el-tag--dark) {
-    color: var(--art-danger);
+    color: color-mix(in srgb, var(--art-danger) 84%, var(--art-gray-900));
     background-color: color-mix(in srgb, var(--art-danger) 11%, transparent);
     border-color: color-mix(in srgb, var(--art-danger) 20%, transparent);
   }
@@ -424,15 +429,15 @@ html.dark .el-card {
   }
 
   &.el-tag--success:not(.el-tag--dark) {
-    color: #6ee7b7;
+    color: color-mix(in srgb, var(--art-success) 60%, white);
   }
 
   &.el-tag--warning:not(.el-tag--dark) {
-    color: #fcd34d;
+    color: color-mix(in srgb, var(--art-warning) 72%, white);
   }
 
   &.el-tag--danger:not(.el-tag--dark) {
-    color: #fca5a5;
+    color: color-mix(in srgb, var(--art-danger) 60%, white);
   }
 }
 
@@ -717,7 +722,7 @@ html.dark .el-card {
   font-size: 14px;
 }
 
-// 描述列表标签底色跟随青石灰阶
+// 描述列表标签底色跟随灰阶
 .el-descriptions__label.el-descriptions__cell.is-bordered-label {
   background: var(--art-gray-100);
 }

@@ -96,17 +96,17 @@ void main(){
   vec3 c;
   if(uDay<.5){
     c=uBg*(1.-.22*uAmt);
-    c+=vec3(.026,.205,.192)*pow(k.r,1.35)*uAmt;
-    c+=vec3(.036,.105,.190)*pow(k.g,1.3)*uAmt;
-    c+=vec3(.150,.330,.315)*k.b*k.b*k.b*.75*uAmt;
+    c+=vec3(.030,.200,.125)*pow(k.r,1.35)*uAmt;
+    c+=vec3(.020,.115,.120)*pow(k.g,1.3)*uAmt;
+    c+=vec3(.180,.340,.225)*k.b*k.b*k.b*.75*uAmt;
     c*=1.-.40*smoothstep(.2,1.5,r2);
-    c+=vec3(.060,.190,.180)*exp(-r2*7.)*(.08*uAmt+uWarp*.55);
+    c+=vec3(.060,.190,.115)*exp(-r2*7.)*(.08*uAmt+uWarp*.55);
     c+=vec3(.200,.050,.060)*exp(-r2*3.)*uAlert*.5;
     c=mix(uBg,c,.28+.72*quiet);
   }else{
     c=uBg;
-    c=mix(c,vec3(.66,.87,.84),pow(k.r,1.25)*.46*uAmt);
-    c=mix(c,vec3(.74,.86,.93),pow(k.g,1.35)*.36*uAmt);
+    c=mix(c,vec3(.70,.88,.76),pow(k.r,1.25)*.46*uAmt);
+    c=mix(c,vec3(.79,.90,.86),pow(k.g,1.35)*.36*uAmt);
     c=mix(c,vec3(1),exp(-r2*6.)*(.16+uWarp*.4));
     c=mix(c,vec3(.93,.80,.80),exp(-r2*3.)*uAlert*.6);
     c=mix(uBg,c,.25+.75*quiet);
@@ -180,12 +180,13 @@ const CURVE_FS = `#version 300 es
 precision highp float;
 in float vV,vY,vH;uniform float uPass,uDay,uShow;out vec4 o;
 void main(){
-  vec3 c=mix(vec3(.47,.60,.69),vec3(.49,.71,.68),smoothstep(0.,.5,vH));
-  c=mix(c,vec3(.80,.73,.60),smoothstep(.62,1.,vH));
+  vec3 c=mix(vec3(.40,.58,.50),vec3(.44,.78,.60),smoothstep(0.,.5,vH));
+  // 热端是丹橙点睛色，取值同管理端 --art-spark 的深、浅两套
+  c=mix(c,vec3(.961,.525,.180),smoothstep(.62,1.,vH));
   float a;
   if(uPass<.5)a=.17*exp(-vY*4.2)*smoothstep(0.,.10,vV-vY);
   else a=smoothstep(1.35,.35,abs(vV))*.85+exp(-vV*vV*.22)*.13*smoothstep(5.,3.,abs(vV));
-  if(uDay>.5){c=mix(vec3(.38,.60,.58),vec3(.72,.60,.42),smoothstep(.62,1.,vH));a*=1.1;}
+  if(uDay>.5){c=mix(vec3(.24,.57,.42),vec3(.878,.373,.0),smoothstep(.62,1.,vH));a*=1.1;}
   a*=uShow;o=vec4(c*a,a);
 }`
 
@@ -194,22 +195,22 @@ precision highp float;
 uniform vec3 uBg;uniform vec2 uFade;out vec4 o;
 void main(){float k=clamp((gl_FragCoord.y-uFade.x)/(uFade.y-uFade.x),0.,1.),a=1.-k*k*(3.-2.*k);o=vec4(uBg*a,a);}`
 
-/** 星体颜色：以柔和的灰白为主，少量低饱和的青、蓝与沙色 */
+/** 星体颜色：以柔和的灰白为主，少量低饱和的绿、蓝与丹橙 */
 const TINTS = [
   [0.86, 0.91, 0.93],
   [0.86, 0.91, 0.93],
   [0.74, 0.83, 0.87],
-  [0.58, 0.78, 0.74],
+  [0.56, 0.8, 0.66],
   [0.6, 0.71, 0.84],
-  [0.84, 0.78, 0.68]
+  [0.98, 0.66, 0.4]
 ]
 
-/** 亮色主题：白色光点，点缀灰青与灰蓝 */
+/** 亮色主题：白色光点，点缀灰绿、丹橙与灰蓝 */
 const DAY_TINTS = [
   [1, 1, 1],
   [1, 1, 1],
-  [0.32, 0.58, 0.55],
-  [0.42, 0.62, 0.6],
+  [0.28, 0.56, 0.42],
+  [0.88, 0.48, 0.24],
   [0.44, 0.57, 0.72]
 ]
 
@@ -515,7 +516,7 @@ export class Starfield {
     const colors: number[] = []
     const add = (head: number[], tail: number[], size: number, alpha: number, bad: boolean) => {
       points.push(...head, ...tail)
-      const color = bad ? [0.86, 0.55, 0.56] : day ? [0.24, 0.5, 0.47] : [0.84, 0.92, 0.92]
+      const color = bad ? [0.86, 0.55, 0.56] : day ? [0.2, 0.5, 0.36] : [0.84, 0.92, 0.92]
       // 透明度取整数位、粗细取小数位，合并在一个分量里
       colors.push(
         ...color,

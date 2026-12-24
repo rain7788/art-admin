@@ -268,7 +268,7 @@
     height: 2px;
     margin: auto;
     content: '';
-    background-color: var(--theme-color);
+    background-color: var(--art-spark);
   }
 
   @media (width <= 1440px) {

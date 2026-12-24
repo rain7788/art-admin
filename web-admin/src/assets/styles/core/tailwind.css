@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ==================== Light Mode Variables (Graphite Mineral · Light) ==================== */
+/* ==================== Light Mode Variables (Pine · 松针绿浅色) ==================== */
 :root {
   /* Typography */
   --art-font-sans:
@@ -15,121 +15,127 @@
   --art-color: #ffffff;
   --theme-color: var(--main-color);
 
-  /* Theme Colors — Graphite Neutral + Emerald Teal Accent */
-  --art-primary: #0d9488;
-  --art-secondary: #14b8a6;
-  --art-error: #dc2626;
-  --art-info: #5b697c;
-  --art-success: #059669;
-  --art-warning: #d97706;
-  --art-danger: #dc2626;
+  /* Theme Colors — Pine Neutral + Emerald Accent */
+  --art-primary: #008a5f;
+  --art-secondary: #09bb83;
+  --art-error: #bd1f3d;
+  --art-info: #57685e;
+  --art-success: #00704c;
+  --art-warning: #a16601;
+  --art-danger: #bd1f3d;
+
+  /* 丹橙点睛色：只标出当前菜单和“现在”，不表示状态，也不随主题色变化 */
+  --art-spark: #e05f00;
 
   /* 主按钮：不支持相对色的浏览器使用以下固定值 */
-  --art-primary-btn-bg: #0b7d72;
-  --art-primary-btn-hover: #096c62;
-  --art-primary-btn-active: #075a52;
+  --art-primary-btn-bg: #007e54;
+  --art-primary-btn-hover: #006f46;
+  --art-primary-btn-active: #006039;
   --art-primary-btn-fg: #ffffff;
 
-  /* Gray Scale — Neutral Slate */
-  --art-gray-100: #f8fafc;
-  --art-gray-200: #f1f5f9;
-  --art-gray-300: #e2e8f0;
-  --art-gray-400: #cbd5e1;
-  --art-gray-500: #5b697c;
-  --art-gray-600: #475569;
-  --art-gray-700: #334155;
-  --art-gray-800: #1e293b;
-  --art-gray-900: #0f172a;
+  /* Gray Scale — Pine Neutral */
+  --art-gray-100: #f8fbf9;
+  --art-gray-200: #edf4f0;
+  --art-gray-300: #dfe8e2;
+  --art-gray-400: #c8d5cd;
+  --art-gray-500: #57685e;
+  --art-gray-600: #45574d;
+  --art-gray-700: #304338;
+  --art-gray-800: #1b2c23;
+  --art-gray-900: #0e1b14;
 
   /* Hairline Border Colors */
-  --art-card-border: rgb(15 23 42 / 8.5%);
-  --default-border: rgb(15 23 42 / 11%);
-  --default-border-dashed: rgb(15 23 42 / 16%);
-  --art-overlay-border: rgb(15 23 42 / 13%);
+  --art-card-border: rgb(14 27 20 / 9%);
+  --default-border: rgb(14 27 20 / 11.5%);
+  --default-border-dashed: rgb(14 27 20 / 17%);
+  --art-overlay-border: rgb(14 27 20 / 13%);
 
-  /* Surfaces — Crisp Mineral Light */
-  --art-shell-bg: #f1f3f6;
-  --art-surface-subtle: #f1f3f6;
+  /* Surfaces — Pine Mist */
+  --art-shell-bg: #edf4f0;
+  --art-surface-subtle: #edf4f0;
   --art-surface-elev: #ffffff;
-  --art-glass-bg: rgb(248 249 251 / 96%);
-  --art-table-row-hover: #f1f5f9;
+  --art-glass-bg: rgb(248 251 249 / 96%);
+  --art-table-row-hover: #eaf2ed;
   --art-window-shadow: none;
   --art-popover-shadow:
-    0 12px 36px rgb(15 23 42 / 10%), 0 2px 8px rgb(15 23 42 / 5%);
+    0 12px 36px rgb(14 27 20 / 10%), 0 2px 8px rgb(14 27 20 / 5%);
 
   --art-full-height: calc(100vh - 70px);
   --art-header-height: 3.375rem;
-  --default-bg-color: #f8f9fb;
+  --default-bg-color: #f8fbf9;
   --default-box-color: #ffffff;
 
   /* Hover & Active Colors（中性悬停 + 跟随系统主题色的激活底色） */
-  --art-hover-color: rgb(15 23 42 / 4.5%);
+  --art-hover-color: rgb(14 27 20 / 4.5%);
   --art-active-color: color-mix(in srgb, var(--theme-color) 10%, transparent);
   --art-el-active-color: color-mix(in srgb, var(--theme-color) 10%, transparent);
 }
 
-/* ==================== Dark Mode Variables (Graphite Neutral · 中性石墨) ==================== */
+/* ==================== Dark Mode Variables (Pine Night · 松夜) ==================== */
 .dark {
   /* Base Colors */
-  --art-color: #0e1114;
-  --art-primary: #2dd4bf;
-  --art-secondary: #14b8a6;
-  --art-info: #8592a2;
-  --art-success: #34d399;
+  --art-color: #0d1310;
+  --art-primary: #4fdaa3;
+  --art-secondary: #09bb83;
+  --art-info: #89988f;
+  --art-success: #4fdaa3;
   --art-warning: #fbbf24;
-  --art-danger: #f87171;
-  --art-error: #f87171;
+  --art-danger: #f25f76;
+  --art-error: #f25f76;
+  --art-spark: #f5862e;
 
   /* 主按钮：不支持相对色的浏览器使用以下固定值 */
-  --art-primary-btn-bg: #46d6c2;
-  --art-primary-btn-hover: #66e3d1;
-  --art-primary-btn-active: #35bfac;
-  --art-primary-btn-fg: #090b0d;
+  --art-primary-btn-bg: #67d7a7;
+  --art-primary-btn-hover: #78e7b7;
+  --art-primary-btn-active: #52c394;
+  --art-primary-btn-fg: #080c0a;
 
-  /* Gray Scale — Neutral Cool Graphite */
-  --art-gray-100: #12161a;
-  --art-gray-200: #181d23;
-  --art-gray-300: #222931;
-  --art-gray-400: #3a4450;
-  --art-gray-500: #8592a2;
-  --art-gray-600: #9da8b7;
-  --art-gray-700: #c3ccd7;
-  --art-gray-800: #e2e8f0;
-  --art-gray-900: #f1f5f9;
+  /* Gray Scale — Pine Night */
+  --art-gray-100: #111814;
+  --art-gray-200: #19211c;
+  --art-gray-300: #222d27;
+  --art-gray-400: #404e46;
+  --art-gray-500: #89988f;
+  --art-gray-600: #a0aea6;
+  --art-gray-700: #c4d0c9;
+  --art-gray-800: #e0e8e3;
+  --art-gray-900: #f1f6f3;
 
   /* Hairline Border Colors */
-  --art-card-border: rgb(226 232 240 / 8.5%);
-  --default-border: rgb(226 232 240 / 8.5%);
-  --default-border-dashed: rgb(226 232 240 / 16%);
-  --art-overlay-border: rgb(226 232 240 / 12%);
+  --art-card-border: rgb(224 232 227 / 9%);
+  --default-border: rgb(224 232 227 / 9%);
+  --default-border-dashed: rgb(224 232 227 / 16%);
+  --art-overlay-border: rgb(224 232 227 / 12%);
 
-  /* Surfaces — Full-Bleed Graphite Neutral (shell < bg < subtle < elev 清晰四级阶梯) */
-  --art-shell-bg: #090b0d;
-  --art-surface-subtle: #13171b;
-  --art-surface-elev: #181d22;
-  --art-glass-bg: rgb(14 17 20 / 96%);
-  --art-table-row-hover: #14191f;
+  /* Surfaces — Full-Bleed Pine Night (shell < bg < subtle < box < elev 逐级提亮) */
+  --art-shell-bg: #080c0a;
+  --art-surface-subtle: #131a16;
+  --art-surface-elev: #19211c;
+  --art-glass-bg: rgb(13 19 16 / 96%);
+  --art-table-row-hover: #161e1a;
   --art-window-shadow: none;
   --art-popover-shadow: 0 20px 56px rgb(0 0 0 / 58%);
 
-  --default-bg-color: #0e1114;
-  --default-box-color: #14191e;
+  --default-bg-color: #0d1310;
+  --default-box-color: #141c18;
 
   /* Hover & Active Colors（中性悬停 + 跟随系统主题色的激活底色） */
-  --art-hover-color: rgb(226 232 240 / 5%);
-  --art-active-color: rgb(226 232 240 / 9%);
+  --art-hover-color: rgb(224 232 227 / 5%);
+  --art-active-color: rgb(224 232 227 / 9%);
   --art-el-active-color: color-mix(in srgb, var(--theme-color) 14%, transparent);
 }
 
-/* 主按钮跟随系统主题色；固定明度，保证任意主题色下文字都清晰 */
+/* 主按钮和浅色下的主题色文字跟随系统主题色；固定明度，保证任意主题色下都清晰 */
 @supports (color: oklch(from red l c h)) {
   :root {
+    --theme-color: oklch(from var(--main-color) 0.48 c h);
     --art-primary-btn-bg: oklch(from var(--main-color) 0.52 c h);
     --art-primary-btn-hover: oklch(from var(--main-color) 0.47 c h);
     --art-primary-btn-active: oklch(from var(--main-color) 0.42 c h);
   }
 
   .dark {
+    --theme-color: var(--main-color);
     --art-primary-btn-bg: oklch(from var(--main-color) 0.8 min(c, 0.125) h);
     --art-primary-btn-hover: oklch(from var(--main-color) 0.85 min(c, 0.125) h);
     --art-primary-btn-active: oklch(from var(--main-color) 0.74 min(c, 0.125) h);

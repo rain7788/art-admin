@@ -385,7 +385,7 @@ const highlightOnHoverHistory = (index: number) => {
 <style lang="scss" scoped>
   .layout-search {
     :deep(.search-modal) {
-      background-color: rgb(8 13 23 / 32%);
+      background-color: rgb(8 16 12 / 32%);
       backdrop-filter: blur(5px);
     }
 
@@ -438,7 +438,7 @@ const highlightOnHoverHistory = (index: number) => {
 
   .dark .layout-search {
     :deep(.search-modal) {
-      background-color: rgb(4 8 16 / 58%);
+      background-color: rgb(4 9 6 / 58%);
       backdrop-filter: blur(6px);
     }
   }

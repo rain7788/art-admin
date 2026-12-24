@@ -1,7 +1,23 @@
+// 暗色使用提亮的语义色，与 tailwind.css 的深色 --art-* 一致；不单独配置会沿用浅色的深调基色
+@use 'element-plus/theme-chalk/src/dark/var.scss' with (
+  $colors: (
+    'primary': (
+      'base': #4fdaa3
+    ),
+    'success': (
+      'base': #4fdaa3
+    ),
+    'warning': (
+      'base': #fbbf24
+    ),
+    'danger': (
+      'base': #f25f76
+    ),
+    'error': (
+      'base': #f25f76
+    )
+  )
+);
+
 // 导入暗黑主题
 @use 'element-plus/theme-chalk/src/dark/css-vars.scss' as *;
-
-// 暗色下成功色使用提亮的青绿，与 --art-success 保持一致
-html.dark {
-  --el-color-success: var(--art-success);
-}

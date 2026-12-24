@@ -1,25 +1,53 @@
 // https://github.com/element-plus/element-plus/blob/dev/packages/theme-chalk/src/common/var.scss
-// 自定义 Element 亮色主题（对齐 Graphite Neutral + Emerald Teal 语义色板）
+// 自定义 Element 亮色主题（对齐 tailwind.css 的浅色语义色）
+// 中性色与 --art-gray-* 同一色相，替换 Element 默认的蓝灰
 
 @forward 'element-plus/theme-chalk/src/common/var.scss' with (
   $colors: (
     'white': #ffffff,
-    'black': #0f172a,
+    'black': #0e1b14,
     'primary': (
-      'base': #0d9488
+      'base': #008a5f
     ),
     'success': (
-      'base': #059669
+      'base': #00704c
     ),
     'warning': (
-      'base': #f59e0b
+      'base': #a16601
     ),
     'danger': (
-      'base': #ef4444
+      'base': #bd1f3d
     ),
     'error': (
-      'base': #ef4444
+      'base': #bd1f3d
     )
+  ),
+  $text-color: (
+    'primary': #1b2c23,
+    'regular': #304338,
+    'secondary': #57685e,
+    'placeholder': #57685e,
+    'disabled': #b4c1b9
+  ),
+  $border-color: (
+    '': #d5dfd9,
+    'light': #dfe8e2,
+    'lighter': #e8efeb,
+    'extra-light': #f1f6f3,
+    'dark': #cbd7d0,
+    'darker': #c2cfc8
+  ),
+  $fill-color: (
+    '': #edf3ef,
+    'light': #f3f8f5,
+    'lighter': #f8fbf9,
+    'extra-light': #fbfdfc,
+    'dark': #e7eeea,
+    'darker': #e1e9e4,
+    'blank': #ffffff
+  ),
+  $bg-color: (
+    'page': #edf4f0
   ),
   $messagebox: (
     'border-radius': '12px'

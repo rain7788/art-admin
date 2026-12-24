@@ -16,7 +16,7 @@
 
   :deep(.el-scrollbar__thumb) {
     right: -2px;
-    background-color: rgba(100, 116, 139, 0.25);
+    background-color: rgba(100, 118, 107, 0.25);
     border-radius: 99px;
   }
 
@@ -146,9 +146,9 @@
 
   // 深色侧栏：纯色底面，把注意力留给内容区的光
   .menu-left-dark {
-    --theme-color: #35d9c2;
+    --theme-color: #61d8a6;
 
-    // 跟随用户选择的主题色提亮；不支持相对颜色语法的浏览器使用上面的默认青绿
+    // 跟随用户选择的主题色提亮；不支持相对颜色语法的浏览器使用上面的默认翡翠绿
     @supports (color: oklch(from red l c h)) {
       // stylelint-disable-next-line hue-degree-notation -- 0.8 为亮度而非色相
       --theme-color: oklch(from var(--main-color) 0.8 0.13 h);
@@ -162,12 +162,12 @@
     }
 
     .sidebar-cmd-btn {
-      background: rgb(226 232 240 / 5%);
+      background: var(--art-hover-color);
     }
 
     // 深色激活项融入极淡主题色底色，与浅色选中态保持同一材质语言
     :deep(.obs-nav-item.is-active) {
-      color: #f1f5f9;
+      color: var(--art-gray-900);
       background: color-mix(in srgb, var(--theme-color) 12%, transparent);
     }
   }
@@ -196,7 +196,7 @@
       }
 
       &.is-active {
-        color: color-mix(in srgb, var(--theme-color) 50%, #0f172a);
+        color: color-mix(in srgb, var(--theme-color) 50%, var(--art-gray-900));
         background: color-mix(in srgb, var(--theme-color) 10%, transparent);
 
         // 一级菜单靠底色和图标颜色区分，不再加竖线
@@ -447,7 +447,7 @@
         left: 0;
         width: 2.5px;
         content: '';
-        background: var(--theme-color);
+        background: var(--art-spark);
         border-radius: 99px;
       }
 

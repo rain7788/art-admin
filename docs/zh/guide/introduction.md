@@ -32,7 +32,7 @@ Art Admin 是一个 **让 AI 来写的全栈后台框架**，基于 **.NET 10 Mi
 
 ### 轻量现代管理端
 
-前端基于 Vue 3 + TypeScript + Element Plus + TailwindCSS 4 打造 **中性石墨 + 翡翠青（Graphite Neutral + Emerald）全幅发丝线工作台**（默认深色，可切换亮色或跟随系统），零冗余模板负担，内置真实后端遥测总览指挥舱、Code-First 三层静态分组导航、自适应收起的筛选栏、右侧贴边抽屉与前端发版无感更新检测。
+前端基于 Vue 3 + TypeScript + Element Plus + TailwindCSS 4 打造 **松针绿 + 丹橙点睛（Pine + Ember）全幅发丝线工作台**（默认深色，可切换亮色或跟随系统），零冗余模板负担，内置真实后端遥测总览指挥舱、Code-First 三层静态分组导航、自适应收起的筛选栏、右侧贴边抽屉与前端发版无感更新检测。
 
 ### 多端 API 支持
 

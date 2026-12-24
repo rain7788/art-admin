@@ -39,10 +39,10 @@ import { getDarkColor, getLightColor, setElementThemeColor } from '@/utils/ui'
 import { usePreferredDark } from '@vueuse/core'
 import { watch } from 'vue'
 
-// 默认翡翠青强调色在暗色模式下自动提亮为高可视度的极光翡翠青 (#2DD4BF)
+// 默认翡翠绿强调色在暗色模式下自动提亮为 #4FDAA3
 const resolveAdaptiveThemeColor = (color: string, isDark: boolean): string => {
-  if (isDark && color?.toUpperCase() === '#0D9488') {
-    return '#2DD4BF'
+  if (isDark && color?.toUpperCase() === '#008A5F') {
+    return '#4FDAA3'
   }
   return color
 }
@@ -84,7 +84,7 @@ export function useTheme() {
       el.classList.toggle(SystemThemeEnum.DARK, isDark)
     }
 
-    // 设置按钮颜色加深或变浅（默认翡翠青强调色按明暗自动适配）
+    // 设置按钮颜色加深或变浅（默认翡翠绿强调色按明暗自动适配）
     const primary = resolveAdaptiveThemeColor(settingStore.systemThemeColor, isDark)
     setElementThemeColor(primary)
 
@@ -136,6 +136,7 @@ export function useTheme() {
  * 初始化主题系统
  */
 const LEGACY_DEFAULT_THEME_COLORS = ['#5D87FF', '#2563EB', '#6366F1', '#4F46E5']
+const RETIRED_DEFAULT_THEME_COLOR = '#0D9488'
 const OBSIDIAN_MIGRATION_KEY = 'art-obsidian-precision-v1'
 const STARFIELD_MIGRATION_KEY = 'art-starfield-v1'
 const DARK_DEFAULT_MIGRATION_KEY = 'art-dark-default-v1'
@@ -143,6 +144,11 @@ const DARK_DEFAULT_MIGRATION_KEY = 'art-dark-default-v1'
 export function initializeTheme() {
   const settingStore = useSettingStore()
   const prefersDark = usePreferredDark()
+
+  // 旧默认青绿已不在预设中，仍在使用的换成新的默认色
+  if (settingStore.systemThemeColor?.toUpperCase() === RETIRED_DEFAULT_THEME_COLOR) {
+    settingStore.systemThemeColor = AppConfig.systemMainColor[0]
+  }
 
   // 仅在首次迁移到新版默认主题时重置旧版默认色，避免覆盖用户主动选择的 #6366F1 等官方预设色
   try {
@@ -193,7 +199,7 @@ export function initializeTheme() {
       el.classList.toggle(SystemThemeEnum.DARK, isDark)
     }
 
-    // 设置主题颜色（默认翡翠青暗色自动使用极光翡翠青 #2DD4BF）
+    // 设置主题颜色（默认翡翠绿在暗色下自动提亮）
     const primary = resolveAdaptiveThemeColor(settingStore.systemThemeColor, isDark)
     setElementThemeColor(primary)
 

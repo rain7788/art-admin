@@ -32,7 +32,7 @@ Traditional admin frameworks have redundant code, inconsistent styles, and many 
 
 ### Lightweight Modern Frontend
 
-The frontend is built with Vue 3 + TypeScript + Element Plus + TailwindCSS 4 as a **Graphite Neutral + Emerald full-bleed hairline workspace** (dark by default, with light and follow-system options) with zero template bloat — featuring a live backend telemetry cockpit, Code-First 3-level grouped sidebar, a filter bar that collapses to fit, flush right drawers, and seamless release update detection.
+The frontend is built with Vue 3 + TypeScript + Element Plus + TailwindCSS 4 as a **Pine + Ember full-bleed hairline workspace** (dark by default, with light and follow-system options) with zero template bloat — featuring a live backend telemetry cockpit, Code-First 3-level grouped sidebar, a filter bar that collapses to fit, flush right drawers, and seamless release update detection.
 
 ### Multi-Client API Support
 

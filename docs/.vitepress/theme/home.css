@@ -1,28 +1,28 @@
-/* 首页（.lp）共用样式：色值与管理端中性石墨 + 翡翠青体系保持一致 */
+/* 首页（.lp）共用样式：色值与管理端的松针绿、翡翠绿和丹橙保持一致 */
 .lp {
   /* 通栏元素里的文字与居中版心左对齐 */
   --lp-inset: max(var(--lp-gutter), calc((100vw - var(--lp-width)) / 2));
-  --lp-ground: #f4f6f9;
-  --lp-raise: #eaedf2;
-  --lp-bar-from: #d5dce4;
-  --lp-bar-to: #5ba89e;
-  --lp-text-1: #0f172a;
-  --lp-text-2: #475569;
-  --lp-text-3: #5b697c;
-  --lp-line: rgb(15 23 42 / 9.5%);
-  --lp-line-strong: rgb(15 23 42 / 18%);
-  --lp-window-line: rgb(15 23 42 / 14%);
-  --lp-window-shadow: 0 2.5rem 7rem rgb(15 23 42 / 16%), 0 0.5rem 1.5rem rgb(15 23 42 / 8%);
-  --lp-accent: #0b7f74;
-  --lp-spark: #0fb5a3;
+  --lp-ground: #edf4f0;
+  --lp-raise: #e4eee8;
+  --lp-bar-from: #cddcd3;
+  --lp-bar-to: #60aa88;
+  --lp-text-1: #0e1b14;
+  --lp-text-2: #45574d;
+  --lp-text-3: #57685e;
+  --lp-line: rgb(14 27 20 / 9.5%);
+  --lp-line-strong: rgb(14 27 20 / 18%);
+  --lp-window-line: rgb(14 27 20 / 14%);
+  --lp-window-shadow: 0 2.5rem 7rem rgb(14 27 20 / 16%), 0 0.5rem 1.5rem rgb(14 27 20 / 8%);
+  --lp-accent: #00704c;
+  --lp-spark: #e05f00;
   --lp-sky: #2563eb;
   --lp-violet: #7c4ddb;
-  --lp-danger: #dc2626;
-  --lp-tint: rgb(13 148 136 / 10%);
-  --lp-tint-strong: rgb(13 148 136 / 24%);
-  --lp-chip: #e8ecf1;
-  --lp-code: #f8fafc;
-  --lp-tok-keyword: #0b7f74;
+  --lp-danger: #bd1f3d;
+  --lp-tint: rgb(0 138 95 / 10%);
+  --lp-tint-strong: rgb(0 138 95 / 24%);
+  --lp-chip: #e4eee8;
+  --lp-code: #f8fbf9;
+  --lp-tok-keyword: #00704c;
   --lp-tok-type: #1f5fa8;
   --lp-tok-call: #6a45b8;
   --lp-tok-string: #a3591a;
@@ -35,27 +35,27 @@
 }
 
 .dark .lp {
-  --lp-ground: #090b0d;
-  --lp-raise: #12161b;
-  --lp-bar-from: #1d252e;
-  --lp-bar-to: #46b8aa;
-  --lp-text-1: #f1f5f9;
-  --lp-text-2: #9da8b7;
-  --lp-text-3: #8592a2;
-  --lp-line: rgb(226 232 240 / 9.5%);
-  --lp-line-strong: rgb(226 232 240 / 18%);
-  --lp-window-line: rgb(226 232 240 / 16%);
+  --lp-ground: #080c0a;
+  --lp-raise: #111814;
+  --lp-bar-from: #222d27;
+  --lp-bar-to: #4ab689;
+  --lp-text-1: #f1f6f3;
+  --lp-text-2: #a0aea6;
+  --lp-text-3: #89988f;
+  --lp-line: rgb(224 232 227 / 9.5%);
+  --lp-line-strong: rgb(224 232 227 / 18%);
+  --lp-window-line: rgb(224 232 227 / 16%);
   --lp-window-shadow: 0 -1rem 5rem rgb(0 0 0 / 50%), 0 3rem 7rem rgb(0 0 0 / 62%);
-  --lp-accent: #4fdcc4;
-  --lp-spark: #c8fff3;
+  --lp-accent: #6ce2af;
+  --lp-spark: #f5862e;
   --lp-sky: #7db4ff;
   --lp-violet: #b79cff;
-  --lp-danger: #f87171;
-  --lp-tint: rgb(79 220 196 / 12%);
-  --lp-tint-strong: rgb(79 220 196 / 28%);
-  --lp-chip: #181d23;
-  --lp-code: #12161b;
-  --lp-tok-keyword: #4fdcc4;
+  --lp-danger: #f25f76;
+  --lp-tint: rgb(79 218 163 / 12%);
+  --lp-tint-strong: rgb(79 218 163 / 28%);
+  --lp-chip: #19211c;
+  --lp-code: #111814;
+  --lp-tok-keyword: #6ce2af;
   --lp-tok-type: #8cc4ff;
   --lp-tok-call: #c3b1ff;
   --lp-tok-string: #f2c078;
@@ -124,22 +124,22 @@ html:has(.lp) {
 
 .lp-btn-main {
   color: #fff;
-  background: #0b7a70;
+  background: #007650;
   border-color: transparent;
 }
 
 .lp-btn-main:hover {
-  background: #096a61;
+  background: #006645;
   border-color: transparent;
 }
 
 .dark .lp-btn-main {
-  color: #090b0d;
-  background: #4fdcc4;
+  color: #080c0a;
+  background: #4fdaa3;
 }
 
 .dark .lp-btn-main:hover {
-  background: #74ead6;
+  background: #7cebb9;
 }
 
 .lp-link {
