@@ -22,8 +22,14 @@
       </div>
       <div class="lab-ribbon-cell">
         <div class="lab-ribbon-label">后台消费者</div>
-        <div class="art-mono text-sm font-medium text-success mt-2.5">
-          DemoMessageQueueWorker · Active
+        <div class="flex-c gap-2 mt-2.5 min-w-0">
+          <span class="size-2 rounded-full bg-success shrink-0" />
+          <span
+            class="art-mono text-sm font-medium text-success whitespace-nowrap truncate"
+            title="DemoMessageQueueWorker · Active"
+          >
+            DemoMessageQueueWorker
+          </span>
         </div>
       </div>
       <div class="lab-ribbon-cell">

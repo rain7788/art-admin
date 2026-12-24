@@ -130,14 +130,14 @@ html.dark .el-card {
 .el-dialog {
   background-color: var(--art-surface-elev) !important;
   border-radius: 12px !important;
-  border: 1px solid var(--default-border-dashed) !important;
+  border: 1px solid var(--art-overlay-border) !important;
   box-shadow: var(--art-popover-shadow) !important;
   overflow: hidden;
 }
 
 .el-drawer {
   background-color: var(--art-surface-elev) !important;
-  border-left: 1px solid var(--default-border-dashed) !important;
+  border-left: 1px solid var(--art-overlay-border) !important;
   box-shadow: var(--art-popover-shadow) !important;
   overflow: hidden !important;
 
@@ -186,16 +186,19 @@ html.dark .el-card {
 
 // el-message 样式优化
 .el-message {
-  background-color: var(--default-box-color) !important;
-  border: 0 !important;
-  box-shadow:
-    0 6px 16px 0 rgba(0, 0, 0, 0.08),
-    0 3px 6px -4px rgba(0, 0, 0, 0.12),
-    0 9px 28px 8px rgba(0, 0, 0, 0.05) !important;
+  background-color: var(--art-surface-elev) !important;
+  border: 1px solid var(--art-overlay-border) !important;
+  box-shadow: var(--art-popover-shadow) !important;
 
   p {
     font-size: 14px;
   }
+}
+
+.dark .el-notification {
+  background-color: var(--art-surface-elev) !important;
+  border: 1px solid var(--art-overlay-border) !important;
+  box-shadow: var(--art-popover-shadow) !important;
 }
 
 // 修改 el-dropdown 样式
@@ -354,13 +357,16 @@ html.dark .el-card {
 }
 
 .dark .el-segmented {
-  --el-segmented-bg-color: var(--art-gray-100);
-  --el-segmented-item-selected-bg-color: var(--art-surface-subtle);
+  --el-segmented-bg-color: var(--art-shell-bg);
+  --el-segmented-item-selected-bg-color: var(--art-surface-elev);
   --el-segmented-item-selected-color: var(--art-gray-900);
-  background-color: var(--art-gray-100) !important;
+  background-color: var(--art-shell-bg) !important;
 
   .el-segmented__item-selected {
-    background-color: var(--art-surface-subtle) !important;
+    background-color: var(--art-surface-elev) !important;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 36%),
+      0 0 0 1px var(--art-overlay-border) inset !important;
   }
 }
 
@@ -388,7 +394,7 @@ html.dark .el-card {
   }
 
   &.el-tag--primary:not(.el-tag--dark) {
-    color: var(--theme-color);
+    color: color-mix(in srgb, var(--theme-color) 62%, #0f172a);
     background-color: var(--art-el-active-color);
     border-color: color-mix(in srgb, var(--theme-color) 20%, transparent);
   }
@@ -414,7 +420,7 @@ html.dark .el-card {
 
 .dark .el-tag {
   &.el-tag--primary:not(.el-tag--dark) {
-    color: #7ee9dc;
+    color: color-mix(in srgb, var(--theme-color) 55%, white);
   }
 
   &.el-tag--success:not(.el-tag--dark) {

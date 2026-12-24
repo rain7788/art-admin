@@ -84,24 +84,24 @@ const appConfig: SystemConfig = {
       theme: MenuThemeEnum.DESIGN,
       background: 'var(--art-shell-bg)',
       systemNameColor: 'var(--art-gray-900)',
-      iconColor: '#6E8380',
-      textColor: '#425250',
+      iconColor: '#5B697C',
+      textColor: '#334155',
       img: configImages.menuStyles.design
     },
     {
       theme: MenuThemeEnum.DARK,
-      background: '#060f11',
-      systemNameColor: '#EAF1F0',
-      iconColor: '#A9BDB9',
-      textColor: '#BCCBC9',
+      background: '#090B0D',
+      systemNameColor: '#F1F5F9',
+      iconColor: '#9DA8B7',
+      textColor: '#C3CCD7',
       img: configImages.menuStyles.dark
     },
     {
       theme: MenuThemeEnum.LIGHT,
       background: '#FFFFFF',
       systemNameColor: 'var(--art-gray-900)',
-      iconColor: '#6E8380',
-      textColor: '#425250',
+      iconColor: '#5B697C',
+      textColor: '#334155',
       img: configImages.menuStyles.light
     }
   ],
@@ -109,13 +109,13 @@ const appConfig: SystemConfig = {
   darkMenuStyles: [
     {
       theme: MenuThemeEnum.DARK,
-      background: '#060f11',
-      systemNameColor: '#EAF1F0',
-      iconColor: '#A9BDB9',
-      textColor: '#BCCBC9'
+      background: '#090B0D',
+      systemNameColor: '#F1F5F9',
+      iconColor: '#9DA8B7',
+      textColor: '#C3CCD7'
     }
   ],
-  // 系统强调色（默认松林青石 · 极光翡翠青，暗色自动提亮为 #2DD4BF）
+  // 系统强调色（默认中性石墨底色 + 翡翠青主色，暗色自动提亮为 #2DD4BF）
   systemMainColor: [
     '#0D9488',
     '#2DD4BF',

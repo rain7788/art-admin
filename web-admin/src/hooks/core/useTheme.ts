@@ -39,7 +39,7 @@ import { getDarkColor, getLightColor, setElementThemeColor } from '@/utils/ui'
 import { usePreferredDark } from '@vueuse/core'
 import { watch } from 'vue'
 
-// 默认松林青石主题在暗色模式下自动切换为高可视度的极光翡翠青 (#2DD4BF)
+// 默认翡翠青强调色在暗色模式下自动提亮为高可视度的极光翡翠青 (#2DD4BF)
 const resolveAdaptiveThemeColor = (color: string, isDark: boolean): string => {
   if (isDark && color?.toUpperCase() === '#0D9488') {
     return '#2DD4BF'
@@ -84,7 +84,7 @@ export function useTheme() {
       el.classList.toggle(SystemThemeEnum.DARK, isDark)
     }
 
-    // 设置按钮颜色加深或变浅（松林青石默认强调色按明暗自动适配）
+    // 设置按钮颜色加深或变浅（默认翡翠青强调色按明暗自动适配）
     const primary = resolveAdaptiveThemeColor(settingStore.systemThemeColor, isDark)
     setElementThemeColor(primary)
 
@@ -193,7 +193,7 @@ export function initializeTheme() {
       el.classList.toggle(SystemThemeEnum.DARK, isDark)
     }
 
-    // 设置主题颜色（松林青石暗色自动使用极光翡翠青 #2DD4BF）
+    // 设置主题颜色（默认翡翠青暗色自动使用极光翡翠青 #2DD4BF）
     const primary = resolveAdaptiveThemeColor(settingStore.systemThemeColor, isDark)
     setElementThemeColor(primary)
 

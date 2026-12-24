@@ -579,8 +579,8 @@
 
   // 光由布局中的常驻画布绘制，首屏自身保持透明
   .obs-hero {
-    --light-ink: #f3faf8;
-    --light-dim: #a5bfba;
+    --light-ink: #f1f5f9;
+    --light-dim: #9da8b7;
 
     position: relative;
     height: 440px;
@@ -590,8 +590,8 @@
   }
 
   html:not(.dark) .obs-hero {
-    --light-ink: #06302c;
-    --light-dim: #41665f;
+    --light-ink: #0f172a;
+    --light-dim: #475569;
   }
 
   .obs-hero-chart {

@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ==================== Light Mode Variables (Obsidian Precision · Light) ==================== */
+/* ==================== Light Mode Variables (Graphite Mineral · Light) ==================== */
 :root {
   /* Typography */
   --art-font-sans:
@@ -15,12 +15,12 @@
   --art-color: #ffffff;
   --theme-color: var(--main-color);
 
-  /* Theme Colors — Nordic Emerald Slate & Semantic */
+  /* Theme Colors — Graphite Neutral + Emerald Teal Accent */
   --art-primary: #0d9488;
   --art-secondary: #14b8a6;
   --art-error: #dc2626;
-  --art-info: #647472;
-  --art-success: #0b8074;
+  --art-info: #5b697c;
+  --art-success: #059669;
   --art-warning: #d97706;
   --art-danger: #dc2626;
 
@@ -30,50 +30,52 @@
   --art-primary-btn-active: #075a52;
   --art-primary-btn-fg: #ffffff;
 
-  /* Gray Scale — Crisp Mineral Neutral */
-  --art-gray-100: #f8faf9;
-  --art-gray-200: #f1f5f4;
-  --art-gray-300: #e1e8e6;
-  --art-gray-400: #cbd5d3;
-  --art-gray-500: #56716d;
-  --art-gray-600: #456460;
-  --art-gray-700: #2f4d49;
-  --art-gray-800: #153330;
-  --art-gray-900: #08231f;
+  /* Gray Scale — Neutral Slate */
+  --art-gray-100: #f8fafc;
+  --art-gray-200: #f1f5f9;
+  --art-gray-300: #e2e8f0;
+  --art-gray-400: #cbd5e1;
+  --art-gray-500: #5b697c;
+  --art-gray-600: #475569;
+  --art-gray-700: #334155;
+  --art-gray-800: #1e293b;
+  --art-gray-900: #0f172a;
 
   /* Hairline Border Colors */
-  --art-card-border: rgba(8, 72, 66, 0.1);
-  --default-border: rgba(8, 72, 66, 0.12);
-  --default-border-dashed: rgba(16, 23, 24, 0.16);
+  --art-card-border: rgb(15 23 42 / 8.5%);
+  --default-border: rgb(15 23 42 / 11%);
+  --default-border-dashed: rgb(15 23 42 / 16%);
+  --art-overlay-border: rgb(15 23 42 / 13%);
 
-  /* Surfaces — Nordic Mineral Light */
-  --art-shell-bg: #e9f4f1;
-  --art-surface-subtle: #eaf4f2;
+  /* Surfaces — Crisp Mineral Light */
+  --art-shell-bg: #f1f3f6;
+  --art-surface-subtle: #f1f3f6;
   --art-surface-elev: #ffffff;
-  --art-glass-bg: rgb(244 250 248 / 96%);
-  --art-table-row-hover: #e7f4f1;
+  --art-glass-bg: rgb(248 249 251 / 96%);
+  --art-table-row-hover: #f1f5f9;
   --art-window-shadow: none;
   --art-popover-shadow:
-    0 12px 36px rgba(16, 23, 24, 0.1), 0 2px 8px rgba(16, 23, 24, 0.05);
+    0 12px 36px rgb(15 23 42 / 10%), 0 2px 8px rgb(15 23 42 / 5%);
 
   --art-full-height: calc(100vh - 70px);
   --art-header-height: 3.375rem;
-  --default-bg-color: #f4faf8;
+  --default-bg-color: #f8f9fb;
   --default-box-color: #ffffff;
 
-  /* Hover & Active Colors */
-  --art-hover-color: rgba(13, 148, 136, 0.06);
-  --art-active-color: rgba(13, 148, 136, 0.11);
-  --art-el-active-color: rgba(13, 148, 136, 0.09);
+  /* Hover & Active Colors（中性悬停 + 跟随系统主题色的激活底色） */
+  --art-hover-color: rgb(15 23 42 / 4.5%);
+  --art-active-color: color-mix(in srgb, var(--theme-color) 10%, transparent);
+  --art-el-active-color: color-mix(in srgb, var(--theme-color) 10%, transparent);
 }
 
-/* ==================== Dark Mode Variables (Nordic Emerald Slate · 松林青石) ==================== */
+/* ==================== Dark Mode Variables (Graphite Neutral · 中性石墨) ==================== */
 .dark {
   /* Base Colors */
-  --art-color: #081413;
+  --art-color: #0e1114;
   --art-primary: #2dd4bf;
   --art-secondary: #14b8a6;
-  --art-success: #4fdcc4;
+  --art-info: #8592a2;
+  --art-success: #34d399;
   --art-warning: #fbbf24;
   --art-danger: #f87171;
   --art-error: #f87171;
@@ -82,40 +84,41 @@
   --art-primary-btn-bg: #46d6c2;
   --art-primary-btn-hover: #66e3d1;
   --art-primary-btn-active: #35bfac;
-  --art-primary-btn-fg: #06201d;
+  --art-primary-btn-fg: #090b0d;
 
-  /* Gray Scale — Nordic Emerald Slate (护眼冷峻青石阶梯) */
-  --art-gray-100: #0d1b1a;
-  --art-gray-200: #132422;
-  --art-gray-300: #1d3330;
-  --art-gray-400: #35504c;
-  --art-gray-500: #7f9b95;
-  --art-gray-600: #98b2ac;
-  --art-gray-700: #bdd0cb;
-  --art-gray-800: #dce6e5;
-  --art-gray-900: #eaf1f0;
+  /* Gray Scale — Neutral Cool Graphite */
+  --art-gray-100: #12161a;
+  --art-gray-200: #181d23;
+  --art-gray-300: #222931;
+  --art-gray-400: #3a4450;
+  --art-gray-500: #8592a2;
+  --art-gray-600: #9da8b7;
+  --art-gray-700: #c3ccd7;
+  --art-gray-800: #e2e8f0;
+  --art-gray-900: #f1f5f9;
 
   /* Hairline Border Colors */
-  --art-card-border: rgba(210, 240, 235, 0.088);
-  --default-border: rgba(210, 240, 235, 0.088);
-  --default-border-dashed: rgba(210, 240, 235, 0.17);
+  --art-card-border: rgb(226 232 240 / 8.5%);
+  --default-border: rgb(226 232 240 / 8.5%);
+  --default-border-dashed: rgb(226 232 240 / 16%);
+  --art-overlay-border: rgb(226 232 240 / 12%);
 
-  /* Surfaces — Full-Bleed Nordic Emerald Slate */
-  --art-shell-bg: #050d0d;
-  --art-surface-subtle: #112220;
-  --art-surface-elev: #112220;
-  --art-glass-bg: rgb(8 20 19 / 96%);
-  --art-table-row-hover: #0f201e;
+  /* Surfaces — Full-Bleed Graphite Neutral (shell < bg < subtle < elev 清晰四级阶梯) */
+  --art-shell-bg: #090b0d;
+  --art-surface-subtle: #13171b;
+  --art-surface-elev: #181d22;
+  --art-glass-bg: rgb(14 17 20 / 96%);
+  --art-table-row-hover: #14191f;
   --art-window-shadow: none;
-  --art-popover-shadow: 0 20px 56px rgba(4, 10, 11, 0.55);
+  --art-popover-shadow: 0 20px 56px rgb(0 0 0 / 58%);
 
-  --default-bg-color: #081413;
-  --default-box-color: #0e1d1b;
+  --default-bg-color: #0e1114;
+  --default-box-color: #14191e;
 
-  /* Hover & Active Colors */
-  --art-hover-color: rgba(210, 240, 235, 0.048);
-  --art-active-color: rgba(210, 240, 235, 0.09);
-  --art-el-active-color: rgba(45, 212, 191, 0.14);
+  /* Hover & Active Colors（中性悬停 + 跟随系统主题色的激活底色） */
+  --art-hover-color: rgb(226 232 240 / 5%);
+  --art-active-color: rgb(226 232 240 / 9%);
+  --art-el-active-color: color-mix(in srgb, var(--theme-color) 14%, transparent);
 }
 
 /* 主按钮跟随系统主题色；固定明度，保证任意主题色下文字都清晰 */

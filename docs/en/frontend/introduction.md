@@ -1,6 +1,6 @@
 # Frontend Overview
 
-Art Admin frontend is built with **Vue 3 + TypeScript + Element Plus + TailwindCSS 4** as a **Nordic Emerald Slate full-bleed hairline workspace**, focused exclusively on production admin capabilities (live telemetry cockpit, system CRUD, Code-First menu orchestration, and distributed infrastructure demos) with seamless release update detection (`version.json` + stale chunk recovery).
+Art Admin frontend is built with **Vue 3 + TypeScript + Element Plus + TailwindCSS 4** as a **Graphite Neutral + Emerald full-bleed hairline workspace**, focused exclusively on production admin capabilities (live telemetry cockpit, system CRUD, Code-First menu orchestration, and distributed infrastructure demos) with seamless release update detection (`version.json` + stale chunk recovery).
 
 ## Tech Stack
 
@@ -132,7 +132,7 @@ Pages without a content area, such as login and error pages, use the component d
 
 ## Highlights & Seamless Release Updates
 
-- **Nordic Emerald Slate Full-Bleed UI**: Dark by default, with light and follow-system options (`#081413` Nordic Emerald Slate dark / pale teal `#F4FAF8` light with Aurora Teal accent), an animated starfield on the login page and across the top of the content area, 3-level static-group navigation, `1px` hairline-divided full-bleed canvas, primary buttons that follow the theme color, a filter bar that collapses to fit, and flush right drawers.
+- **Graphite Neutral + Emerald Full-Bleed UI**: Dark by default, with light and follow-system options (`#0E1114` neutral graphite dark / crisp mineral `#F8F9FB` light with Emerald Teal accent and full multi-accent linkage), an animated starfield on the login page and across the top of the content area, 3-level static-group navigation, `1px` hairline-divided full-bleed canvas, primary buttons that follow the theme color, a filter bar that collapses to fit, and flush right drawers.
 - **Zero Template Bloat**: Ships only real admin modules and Redis infrastructure demos with no unused gallery pages or heavy legacy dependencies, keeping production builds fast and lean.
 - **Live Engineering Cockpit**: Home dashboard wired directly to `/common/health/ready`, RBAC counts, a 12-hour Serilog request curve with a live request stream, and Redis queue/lock telemetry.
 - **Zero-Refresh-Pain Releases**: Production builds emit an uncached `dist/version.json` manifest; stale browser tabs detect new deployments on tab focus or route transitions and reload seamlessly straight to the clicked menu/worktab, backed by `vite:preloadError` and `router.onError` chunk recovery.

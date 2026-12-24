@@ -154,7 +154,7 @@
       --theme-color: oklch(from var(--main-color) 0.8 0.13 h);
     }
 
-    background: #050d0d !important;
+    background: var(--art-shell-bg) !important;
 
     .header,
     :deep(.el-menu) {
@@ -162,7 +162,13 @@
     }
 
     .sidebar-cmd-btn {
-      background: rgb(214 255 247 / 5%);
+      background: rgb(226 232 240 / 5%);
+    }
+
+    // 深色激活项融入极淡主题色底色，与浅色选中态保持同一材质语言
+    :deep(.obs-nav-item.is-active) {
+      color: #f1f5f9;
+      background: color-mix(in srgb, var(--theme-color) 12%, transparent);
     }
   }
 
@@ -176,22 +182,22 @@
     }
 
     .sidebar-cmd-btn {
-      background: rgb(255 255 255 / 66%);
+      background: rgb(255 255 255 / 72%);
     }
 
-    // 选中与悬停用同一色相、仅深浅不同，融入底色而不浮起
+    // 中性悬停 + 跟随系统主题色的激活态，切换任意强调色都保持高可读
     :deep(.obs-nav-item) {
       transition:
         background-color 0.2s ease,
         color 0.2s ease;
 
       &:hover {
-        background: rgb(13 148 136 / 5%);
+        background: var(--art-hover-color);
       }
 
       &.is-active {
-        color: #0a5c54;
-        background: rgb(13 148 136 / 10%);
+        color: color-mix(in srgb, var(--theme-color) 50%, #0f172a);
+        background: color-mix(in srgb, var(--theme-color) 10%, transparent);
 
         // 一级菜单靠底色和图标颜色区分，不再加竖线
         &::before {
