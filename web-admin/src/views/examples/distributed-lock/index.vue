@@ -10,9 +10,13 @@
       :ticks="ticks"
     >
       <template #figure>
-        <template v-if="held">
-          <b>{{ Math.ceil(remaining) }} 秒</b>
+        <template v-if="lockStatus.isLocked">
+          <b>{{ Math.max(1, Math.ceil(remaining)) }} 秒</b>
           <span>剩余 TTL，{{ waiting }} 个请求在等</span>
+        </template>
+        <template v-else-if="held">
+          <b>加锁中</b>
+          <span>正在确认剩余 TTL，{{ waiting }} 个请求在等</span>
         </template>
         <template v-else>
           <b>空闲</b>

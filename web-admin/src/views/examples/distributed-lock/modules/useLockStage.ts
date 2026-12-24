@@ -2,6 +2,8 @@ import type { SkyPoint, SkyPulse } from '@/utils/ui/starfield'
 
 /** TryLock 抢不到会立刻返回；超过这个时间仍未返回，说明已经拿到锁 */
 const TRY_GRACE_MS = 260
+/** 锁换人时的重查间隔；后端每 200 毫秒重试一次加锁，不必等到下一次轮询 */
+const HANDOFF_MS = 250
 /** 画面展示最近多少毫秒 */
 const WINDOW = 45_000
 const STEP = 200
@@ -26,14 +28,17 @@ export function useLockStage(
   const localHold = ref(false)
   let expiresAt = 0
   let total = 1
+  let handoff: ReturnType<typeof setTimeout> | undefined
 
   const held = computed(() => status.value.isLocked || localHold.value)
   const waiting = computed(() => Math.max(0, inFlight.value - (localHold.value ? 1 : 0)))
 
   watch(status, ({ isLocked, remainingTtlSeconds: ttl }) => {
+    clearTimeout(handoff)
     if (!isLocked) {
       expiresAt = 0
       remaining.value = 0
+      if (localHold.value) handoff = setTimeout(options.refresh, HANDOFF_MS)
       return
     }
     // 新一轮持有，或看门狗续期后变长，都以当前 TTL 为满格
@@ -64,7 +69,8 @@ export function useLockStage(
       inFlight.value--
       if (acquired) tally.acquired++
       else tally.rejected++
-      if (acquired) localHold.value = kind === 'wait' && inFlight.value > 0
+      if (!inFlight.value) localHold.value = false
+      else if (acquired) localHold.value = kind === 'wait'
       options.pulse({ x: 0.985, bad: !acquired })
       options.refresh()
     }
